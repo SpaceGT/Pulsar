@@ -148,6 +148,8 @@ internal sealed class WindowManager(IClassicDesktopStyleApplicationLifetime desk
             Opacity = 0;
             ShowInTaskbar = dialog;
             ShowActivated = dialog;
+            // The game window is topmost in FullscreenWindow mode and would cover the picker.
+            Topmost = dialog;
             SystemDecorations = SystemDecorations.None;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Show();
