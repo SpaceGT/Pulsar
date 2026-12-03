@@ -14,11 +14,16 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
     private const int ExitTimeout = 2000;
     private const int StartupTimeout = 10000;
 
+    // Splash updates and other calls that don't wait for the player. The launch must never
+    // hang on the splash: a stuck interface gets stopped and the game starts without it.
+    private const int ResponseTimeout = 10000;
+
     private readonly object processLock = new();
 
     private Process process;
     private IpcStream ipc;
     private Task<string> errorOutput;
+    private bool unresponsive;
 
     public void ShowSplash() => Send(InterfaceOperation.SplashShow);
 
@@ -93,22 +98,38 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         if (Flags.Current.NoPrompt && operation >= InterfaceOperation.PromptShow)
             return new();
 
+        bool waitsForPlayer =
+            operation
+            is InterfaceOperation.PromptShow
+                or InterfaceOperation.FileOpen
+                or InterfaceOperation.FolderOpen;
+
         lock (processLock)
         {
+            if (unresponsive && !waitsForPlayer)
+                return new();
+
             try
             {
                 EnsureStarted();
-                return Exchange(
-                    new InterfaceRequest
-                    {
-                        Operation = operation,
-                        Prompt = prompt,
-                        FilePicker = filePicker,
-                        FolderPicker = folderPicker,
-                        Text = text,
-                        Progress = progress,
-                    }
-                );
+                InterfaceRequest request = new()
+                {
+                    Operation = operation,
+                    Prompt = prompt,
+                    FilePicker = filePicker,
+                    FolderPicker = folderPicker,
+                    Text = text,
+                    Progress = progress,
+                };
+
+                return waitsForPlayer ? Exchange(request) : Exchange(request, ResponseTimeout);
+            }
+            catch (TimeoutException e) when (!waitsForPlayer)
+            {
+                Stop();
+                unresponsive = true;
+                LogFile.Error(e.Message + " Continuing without the splash screen.");
+                return new();
             }
             catch
             {
@@ -154,18 +175,7 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
                 process.StandardInput.BaseStream
             );
 
-            Task<InterfaceResponse> hello = Task.Run(() =>
-                Exchange(new InterfaceRequest { Operation = InterfaceOperation.Hello })
-            );
-            Task completed = Task.WhenAny(hello, Task.Delay(StartupTimeout))
-                .GetAwaiter()
-                .GetResult();
-            if (completed != hello)
-                throw new TimeoutException(
-                    "The Pulsar interface process timed out during startup."
-                );
-
-            hello.GetAwaiter().GetResult();
+            Exchange(new InterfaceRequest { Operation = InterfaceOperation.Hello }, StartupTimeout);
         }
         catch (Exception e)
         {
@@ -175,6 +185,18 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
 
             throw;
         }
+    }
+
+    private InterfaceResponse Exchange(InterfaceRequest request, int timeout)
+    {
+        Task<InterfaceResponse> exchange = Task.Run(() => Exchange(request));
+        Task completed = Task.WhenAny(exchange, Task.Delay(timeout)).GetAwaiter().GetResult();
+        if (completed != exchange)
+            throw new TimeoutException(
+                $"The Pulsar interface did not answer {request.Operation} within {timeout} ms."
+            );
+
+        return exchange.GetAwaiter().GetResult();
     }
 
     private InterfaceResponse Exchange(InterfaceRequest request)
