@@ -137,8 +137,36 @@ public static class LoaderTools
     {
         Shared.Launcher.ReleaseInstanceLock();
         Launcher.Game.DiscordRpc?.Dispose();
+        SaveTextureCache();
         Start(autoRejoin, debugger ?? Debugger.IsAttached);
         Process.GetCurrentProcess().Kill();
+    }
+
+    /// <summary>
+    /// Killing the process skips MyFileTextureManager.DisposeAll, the only place
+    /// the game saves its low mip texture cache (mipMapTextureCache2.B5).
+    /// Call this before every kill so the cache is still written.
+    /// </summary>
+    public static void SaveTextureCache()
+    {
+        try
+        {
+            object manager = AccessTools
+                .Field("VRage.Render11.Common.MyManagers:FileTextures")
+                ?.GetValue(null);
+            object cache = AccessTools
+                .Field("VRage.Render11.Resources.MyFileTextureManager:m_lowMipMapTextureCache")
+                ?.GetValue(manager);
+            if (cache is null)
+                return;
+
+            AccessTools.Method(cache.GetType(), "Save").Invoke(cache, [false]);
+            LogFile.WriteLine("Saved the low mip texture cache");
+        }
+        catch (Exception e)
+        {
+            LogFile.Warn($"Failed to save the low mip texture cache: {e}");
+        }
     }
 
     private static void Start(bool autoRejoin, bool debugger)
