@@ -54,9 +54,7 @@ internal static class GitHubPluginExtensions
 
     public static void Show(this GitHubPlugin gitHubPlugin)
     {
-        MyGuiSandbox.OpenUrl(
-            $"https://github.com/{gitHubPlugin.RepoId}",
-            UrlOpenMode.SteamOrExternalWithConfirm
-        );
+        if (gitHubPlugin.WebUrl is not null)
+            MyGuiSandbox.OpenUrl(gitHubPlugin.WebUrl, UrlOpenMode.SteamOrExternalWithConfirm);
     }
 }

@@ -2,6 +2,7 @@
 using System.Text;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Network;
 using Sandbox.Graphics.GUI;
 using VRageMath;
 
@@ -54,7 +55,7 @@ internal class AddRemotePlugin(Action<RemotePluginConfig> onAdd)
 
         MyGuiControlLabel userLabel = new(
             position: new Vector2(0, caption.PositionY + caption.Size.Y + 1.5f * GuiSpacing),
-            text: "GitHub User",
+            text: "GitHub User or Git URL",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
         UserInput = new MyGuiControlTextbox(
@@ -137,8 +138,8 @@ internal class AddRemotePlugin(Action<RemotePluginConfig> onAdd)
     {
         RemotePluginConfig source = new()
         {
-            Name = RepoInput.Text,
-            Repo = UserInput.Text + "/" + RepoInput.Text,
+            Name = Git.SourceName(UserInput.Text, RepoInput.Text),
+            Repo = Git.SourceRepo(UserInput.Text, RepoInput.Text),
             Branch = BranchInput.Text,
             File = FileInput.Text,
             LastCheck = null,

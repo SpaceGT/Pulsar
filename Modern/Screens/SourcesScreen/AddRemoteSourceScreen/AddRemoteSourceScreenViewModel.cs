@@ -2,6 +2,7 @@
 using Keen.VRage.UI.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Network;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
 
@@ -47,7 +48,7 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
                     string.IsNullOrWhiteSpace(DisplayName) && SourceType == RemoteSourceType.Hub
                 )
                     || string.IsNullOrWhiteSpace(GithubUser)
-                    || string.IsNullOrWhiteSpace(RepoName)
+                    || (string.IsNullOrWhiteSpace(RepoName) && !Git.IsUrl(GithubUser))
                     || string.IsNullOrWhiteSpace(BranchName)
                     || (
                         string.IsNullOrWhiteSpace(MetadataFile)
@@ -128,7 +129,7 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
                 RemoteHubConfig hubSource = new()
                 {
                     Name = DisplayName,
-                    Repo = GithubUser + "/" + RepoName,
+                    Repo = Git.SourceRepo(GithubUser, RepoName),
                     Branch = BranchName,
                     LastCheck = null,
                     Hash = null,
@@ -140,8 +141,8 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
             case RemoteSourceType.Plugin:
                 RemotePluginConfig pluginSource = new()
                 {
-                    Name = RepoName,
-                    Repo = GithubUser + "/" + RepoName,
+                    Name = Git.SourceName(GithubUser, RepoName),
+                    Repo = Git.SourceRepo(GithubUser, RepoName),
                     Branch = BranchName,
                     File = MetadataFile,
                     LastCheck = null,

@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Media;
@@ -64,14 +64,14 @@ public partial class AddRemoteSourceScreen : PluginScreenBase
     private void AddHubControls()
     {
         AddInputField("Display Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
-        AddInputField("GitHub User", nameof(AddRemoteSourceScreenViewModel.GithubUser));
+        AddInputField("GitHub User or Git URL", nameof(AddRemoteSourceScreenViewModel.GithubUser));
         AddInputField("Repo Name", nameof(AddRemoteSourceScreenViewModel.RepoName));
         AddInputField("Branch Name", nameof(AddRemoteSourceScreenViewModel.BranchName), "main");
     }
 
     private void AddPluginControls()
     {
-        AddInputField("GitHub User", nameof(AddRemoteSourceScreenViewModel.GithubUser));
+        AddInputField("GitHub User or Git URL", nameof(AddRemoteSourceScreenViewModel.GithubUser));
         AddInputField("Repo Name", nameof(AddRemoteSourceScreenViewModel.RepoName));
         AddInputField("Branch Name", nameof(AddRemoteSourceScreenViewModel.BranchName), "main");
         AddInputField(
