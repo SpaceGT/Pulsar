@@ -7,6 +7,7 @@ internal static class GitHubPluginExtensions
 {
     public static void Show(this GitHubPlugin gitHubPlugin)
     {
-        ScreenTools.GetSharedUIComponent().OpenUrl($"https://github.com/{gitHubPlugin.RepoId}");
+        if (gitHubPlugin.WebUrl is not null)
+            ScreenTools.GetSharedUIComponent().OpenUrl(gitHubPlugin.WebUrl);
     }
 }
