@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Pulsar.Protocol;
 using Pulsar.Protocol.Interface;
@@ -19,6 +20,9 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
     private Process process;
     private IpcStream ipc;
     private Task<string> errorOutput;
+
+    [DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int processId);
 
     public void ShowSplash() => Send(InterfaceOperation.SplashShow);
 
@@ -98,6 +102,19 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
             try
             {
                 EnsureStarted();
+
+                // Windows lets only the foreground process bring a window to the front.
+                // The game is that process when the player clicks, so it has to pass the
+                // right on; otherwise the dialog opens behind the game. A failed call is harmless.
+                if (
+                    operation
+                        is InterfaceOperation.PromptShow
+                            or InterfaceOperation.FileOpen
+                            or InterfaceOperation.FolderOpen
+                    && Tools.IsWindows()
+                )
+                    AllowSetForegroundWindow(process.Id);
+
                 return Exchange(
                     new InterfaceRequest
                     {
