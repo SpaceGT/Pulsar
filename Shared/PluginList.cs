@@ -179,7 +179,7 @@ public class PluginList : IEnumerable<PluginData>
             remoteHubPlugins.Add(source.Repo, []);
 
         PluginData[] list;
-        string hubFile = Path.Combine(HubSourceDir, source.Repo.Replace('/', '-') + ".bin");
+        string hubFile = Path.Combine(HubSourceDir, Tools.CleanFileName(source.Repo) + ".bin");
 
         // Invalidate the source if its file is deleted
         if (!File.Exists(hubFile))
@@ -192,7 +192,7 @@ public class PluginList : IEnumerable<PluginData>
             source.LastCheck is not null
                 && DateTime.UtcNow - source.LastCheck
                     <= TimeSpan.FromHours(SourcesConfig.MaxSourceAge)
-            || !GitHub.GetRepoHash(source.Repo, source.Branch, out string currentHash)
+            || !GetRepoHash(source.Repo, source.Branch, out string currentHash)
         )
         {
             if (!TryReadHubFile(hubFile, out list))
@@ -250,7 +250,10 @@ public class PluginList : IEnumerable<PluginData>
     private void InitRemotePlugin(RemotePluginConfig source)
     {
         PluginData pluginData;
-        string pluginFile = Path.Combine(PluginSourceDir, source.Repo.Replace('/', '-') + ".bin");
+        string pluginFile = Path.Combine(
+            PluginSourceDir,
+            Tools.CleanFileName(source.Repo) + ".bin"
+        );
 
         // Invalidate the source if its file is deleted
         if (!File.Exists(pluginFile))
@@ -281,8 +284,19 @@ public class PluginList : IEnumerable<PluginData>
                 return;
         }
 
+        AddRemotePlugin(source, pluginData);
+    }
+
+    private void AddRemotePlugin(RemotePluginConfig source, PluginData pluginData)
+    {
+        bool git = Git.IsUrl(source.Repo);
+
+        // A git source builds from its own repository unless its metadata names another URL
+        if (git && pluginData is GitHubPlugin github && !Git.IsUrl(github.RepoId))
+            github.RepoId = source.Repo;
+
         LoadPluginData(pluginData);
-        pluginData.Source = "GitHub";
+        pluginData.Source = git ? "Git" : "GitHub";
         purePlugins[source.Repo] = pluginData;
     }
 
@@ -297,10 +311,15 @@ public class PluginList : IEnumerable<PluginData>
         devFolderPlugins[folder] = local;
     }
 
+    private static bool GetRepoHash(string repo, string branch, out string hash) =>
+        Git.IsUrl(repo)
+            ? Git.GetRepoHash(repo, branch, out hash)
+            : GitHub.GetRepoHash(repo, branch, out hash);
+
     private void UpdateRemoteHub(RemoteHubConfig source)
     {
-        string hubFile = Path.Combine(HubSourceDir, source.Repo.Replace('/', '-') + ".bin");
-        GitHub.GetRepoHash(source.Repo, source.Branch, out string currentHash);
+        string hubFile = Path.Combine(HubSourceDir, Tools.CleanFileName(source.Repo) + ".bin");
+        GetRepoHash(source.Repo, source.Branch, out string currentHash);
         source.LastCheck = DateTime.UtcNow;
 
         if (source.Hash is not null && currentHash == source.Hash)
@@ -316,7 +335,10 @@ public class PluginList : IEnumerable<PluginData>
 
     private void UpdateRemotePlugin(RemotePluginConfig source)
     {
-        string pluginFile = Path.Combine(PluginSourceDir, source.Repo.Replace('/', '-') + ".bin");
+        string pluginFile = Path.Combine(
+            PluginSourceDir,
+            Tools.CleanFileName(source.Repo) + ".bin"
+        );
 
         source.LastCheck = DateTime.UtcNow;
 
@@ -331,9 +353,7 @@ public class PluginList : IEnumerable<PluginData>
         )
             return;
 
-        LoadPluginData(pluginData);
-        pluginData.Source = "GitHub";
-        purePlugins[source.Repo] = pluginData;
+        AddRemotePlugin(source, pluginData);
     }
 
     private void AddMod(ModConfig source)
@@ -551,7 +571,11 @@ public class PluginList : IEnumerable<PluginData>
 
         try
         {
-            using (Stream zipFileStream = GitHub.GetRepoArchive(repoName, branch))
+            using (
+                Stream zipFileStream = Git.IsUrl(repoName)
+                    ? Git.GetRepoArchive(repoName, branch)
+                    : GitHub.GetRepoArchive(repoName, branch)
+            )
             using (ZipArchive zipFile = new(zipFileStream))
             {
                 XmlSerializer xml = new(typeof(PluginData));
@@ -663,7 +687,11 @@ public class PluginList : IEnumerable<PluginData>
 
         try
         {
-            using (Stream dataStream = GitHub.GetRepoFile(repoName, branch, infoFile))
+            using (
+                Stream dataStream = Git.IsUrl(repoName)
+                    ? Git.GetRepoFile(repoName, branch, infoFile)
+                    : GitHub.GetRepoFile(repoName, branch, infoFile)
+            )
             using (StreamReader dataStreamReader = new(dataStream))
             {
                 try

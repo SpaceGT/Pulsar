@@ -48,6 +48,12 @@ public class GitHubPlugin : PluginData
     [XmlElement("Asset")]
     public PluginAsset[] Assets { get; set; }
 
+    // Web page of the source code, null for a git URL that is not a web address
+    public string WebUrl =>
+        !Git.IsUrl(RepoId) ? "https://github.com/" + RepoId
+        : RepoId.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? RepoId
+        : null;
+
     private GitHubPluginConfig settings;
     private string cacheName;
     private PluginCache cache;
@@ -156,7 +162,11 @@ public class GitHubPlugin : PluginData
     {
         ICompiler compiler = Tools.Compiler.Create();
         AssetResolution resolution;
-        using (Stream s = GitHub.GetRepoArchive(repo, commit))
+        using (
+            Stream s = Git.IsUrl(repo)
+                ? Git.GetRepoArchive(repo, commit)
+                : GitHub.GetRepoArchive(repo, commit)
+        )
         using (ZipArchive zip = new(s))
         {
             callback?.Invoke(0);

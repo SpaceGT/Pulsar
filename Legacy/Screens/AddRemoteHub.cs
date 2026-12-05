@@ -2,6 +2,7 @@
 using System.Text;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Network;
 using Sandbox.Graphics.GUI;
 using VRageMath;
 
@@ -71,7 +72,7 @@ internal class AddRemoteHub(Action<RemoteHubConfig> onAdd)
                 0,
                 NameInput.PositionY + NameInput.Size.Y + GuiSpacing + vPadding
             ),
-            text: "GitHub User",
+            text: "GitHub User or Git URL",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
         UserInput = new MyGuiControlTextbox(
@@ -137,7 +138,7 @@ internal class AddRemoteHub(Action<RemoteHubConfig> onAdd)
         RemoteHubConfig source = new()
         {
             Name = NameInput.Text,
-            Repo = UserInput.Text + "/" + RepoInput.Text,
+            Repo = Git.SourceRepo(UserInput.Text, RepoInput.Text),
             Branch = BranchInput.Text,
             LastCheck = null,
             Hash = null,
