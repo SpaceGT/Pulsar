@@ -1,0 +1,10 @@
+{
+  "configProperties": {
+    "DEV_PLUGINS": "../Game2.ContentBuilder/Game2.ContentBuilder.csproj",
+    "System.GC.RetainVM": true,
+    "System.GC.Concurrent": true,
+    "System.GC.Server": true,
+    "System.GC.DynamicAdaptationMode": 0,
+    "CSWINRT_USE_WINDOWS_UI_XAML_PROJECTIONS": false
+  }
+}
