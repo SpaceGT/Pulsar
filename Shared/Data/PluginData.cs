@@ -128,9 +128,6 @@ public abstract class PluginData : IEquatable<PluginData>
                 return false;
             }
 
-            // Precompile the entire assembly in order to force any missing method exceptions
-            //LogFile.WriteLine("Precompiling " + a);
-            //LoaderTools.Precompile(a);
             return true;
         }
         catch (Exception e)
