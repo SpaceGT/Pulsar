@@ -134,6 +134,7 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         ProcessStartInfo startInfo = new()
         {
             FileName = interfacePath,
+            Arguments = Tools.IsProton() ? "-software" : string.Empty,
             WorkingDirectory = Path.GetDirectoryName(interfacePath),
             UseShellExecute = false,
             RedirectStandardInput = true,

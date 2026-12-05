@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Avalonia;
 
 namespace Pulsar.Interface;
@@ -29,7 +30,7 @@ internal static class Program
         // Avoid WinUI compositor callbacks during .NET Framework shutdown.
         options.CompositionMode = [Win32CompositionMode.RedirectionSurface];
 
-        if (Environment.GetEnvironmentVariable("STEAM_COMPAT_PROTON") is not null)
+        if (Environment.GetCommandLineArgs().Contains("-software"))
             options.RenderingMode = [Win32RenderingMode.Software];
 
         builder.UseWin32().With(options);

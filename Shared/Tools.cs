@@ -29,6 +29,12 @@ public static class Tools
     public static ICompilerFactory Compiler { get; private set; }
     public static InterfaceClient Interface { get; private set; }
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr GetModuleHandle(string moduleName);
+
+    [DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern IntPtr GetProcAddress(IntPtr module, string procName);
+
     public static void EarlyInit(InterfaceClient interfaceClient)
     {
         Interface = interfaceClient;
@@ -407,7 +413,8 @@ public static class Tools
             .Any(x => x.Trim().Equals(value, StringComparison.OrdinalIgnoreCase));
 
     public static bool IsProton() =>
-        IsWindows() && Environment.GetEnvironmentVariable("STEAM_COMPAT_PROTON") is not null;
+        IsWindows()
+        && GetProcAddress(GetModuleHandle("ntdll.dll"), "wine_get_version") != IntPtr.Zero;
 
     public static string ExecutableExtension => IsWindows() ? ".exe" : ".bin";
 }
