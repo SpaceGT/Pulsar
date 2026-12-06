@@ -69,7 +69,23 @@ internal static class NetworkClient
     {
         using Stream input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         using CancellationTokenSource timeout = DownloadTimeout();
-        await input.CopyToAsync(output, CopyBufferSize, timeout.Token).ConfigureAwait(false);
+#if NETFRAMEWORK
+        // Framework streams can ignore cancellation once a read has started.
+        using CancellationTokenRegistration registration = timeout.Token.Register(input.Dispose);
+#endif
+        byte[] buffer = new byte[CopyBufferSize];
+
+        while (true)
+        {
+            int read = await input
+                .ReadAsync(buffer, 0, buffer.Length, timeout.Token)
+                .ConfigureAwait(false);
+            if (read == 0)
+                return;
+
+            timeout.CancelAfter(ConfigManager.Instance.Core.DownloadTimeout);
+            await output.WriteAsync(buffer, 0, read, timeout.Token).ConfigureAwait(false);
+        }
     }
 
     private static async Task<string> SendStringRequestAsync(HttpRequestMessage request)
