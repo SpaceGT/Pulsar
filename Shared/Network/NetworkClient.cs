@@ -16,9 +16,6 @@ internal static class NetworkClient
     private static CancellationTokenSource ResponseTimeout() =>
         new(TimeSpan.FromMilliseconds(ConfigManager.Instance.Core.NetworkTimeout));
 
-    private static CancellationTokenSource DownloadTimeout() =>
-        new(TimeSpan.FromMilliseconds(ConfigManager.Instance.Core.DownloadTimeout));
-
     public static async Task<string> GetStringAsync(Uri uri)
     {
         using HttpRequestMessage request = CreateRequest(HttpMethod.Get, uri);
@@ -68,7 +65,7 @@ internal static class NetworkClient
     private static async Task CopyDownloadAsync(HttpResponseMessage response, Stream output)
     {
         using Stream input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-        using CancellationTokenSource timeout = DownloadTimeout();
+        using CancellationTokenSource timeout = ResponseTimeout();
 #if NETFRAMEWORK
         // Framework streams can ignore cancellation once a read has started.
         using CancellationTokenRegistration registration = timeout.Token.Register(input.Dispose);
@@ -83,7 +80,7 @@ internal static class NetworkClient
             if (read == 0)
                 return;
 
-            timeout.CancelAfter(ConfigManager.Instance.Core.DownloadTimeout);
+            timeout.CancelAfter(ConfigManager.Instance.Core.NetworkTimeout);
             await output.WriteAsync(buffer, 0, read, timeout.Token).ConfigureAwait(false);
         }
     }

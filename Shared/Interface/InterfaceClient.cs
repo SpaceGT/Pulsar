@@ -202,19 +202,10 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         ipc = null;
         errorOutput = null;
 
-        try
-        {
-            child.StandardInput.Close();
-        }
-        catch (Exception e)
-        {
-            LogFile.Error("Failed to close Pulsar interface input: " + e);
-        }
-
         bool exited = false;
         try
         {
-            exited = child.HasExited || child.WaitForExit(ExitTimeout);
+            exited = child.HasExited;
             if (!exited)
             {
                 child.Kill();
@@ -224,6 +215,15 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         catch (Exception e)
         {
             LogFile.Error("Failed to stop Pulsar interface process: " + e);
+        }
+
+        try
+        {
+            child.StandardInput.BaseStream.Close();
+        }
+        catch (Exception e)
+        {
+            LogFile.Error("Failed to close Pulsar interface input: " + e);
         }
 
         string error = null;

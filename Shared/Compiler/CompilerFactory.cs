@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using Pulsar.Protocol;
 using Pulsar.Protocol.Compiler;
 using Pulsar.Shared;
-using Pulsar.Shared.Config;
 
 namespace Pulsar.Compiler;
 
@@ -21,6 +20,7 @@ public class CompilerFactory(
 ) : ICompilerFactory
 {
     private const int ExitTimeout = 2000;
+    private const int StartupTimeout = 10000;
 
     private readonly object processLock = new();
 
@@ -76,10 +76,7 @@ public class CompilerFactory(
                     LogFile = logFile,
                 };
 
-                InitializeCompilerResponse response = Exchange<
-                    InitializeCompilerRequest,
-                    InitializeCompilerResponse
-                >(request);
+                InitializeCompilerResponse response = Initialize(request);
 
                 if (!string.IsNullOrWhiteSpace(response.Error))
                     throw new InvalidOperationException(response.Error);
@@ -136,7 +133,8 @@ public class CompilerFactory(
                 if (process is null || process.HasExited)
                     throw new InvalidOperationException("The compiler process is not running.");
 
-                return Exchange<CompileRequest, CompileResponse>(request);
+                ipc.Write(request);
+                return ipc.Read<CompileResponse>();
             }
             catch (Exception e)
             {
@@ -163,19 +161,10 @@ public class CompilerFactory(
         if (process is null)
             return null;
 
-        try
-        {
-            process.StandardInput.Close();
-        }
-        catch (Exception e)
-        {
-            LogFile.Warn($"Failed to close compiler input: {e}");
-        }
-
         bool exited = false;
         try
         {
-            exited = process.HasExited || process.WaitForExit(ExitTimeout);
+            exited = process.HasExited;
             if (!exited)
             {
                 process.Kill();
@@ -185,6 +174,15 @@ public class CompilerFactory(
         catch (Exception e)
         {
             LogFile.Warn($"Failed to stop compiler process: {e}");
+        }
+
+        try
+        {
+            process.StandardInput.BaseStream.Close();
+        }
+        catch (Exception e)
+        {
+            LogFile.Warn($"Failed to close compiler input: {e}");
         }
 
         string error = null;
@@ -209,19 +207,16 @@ public class CompilerFactory(
         return error;
     }
 
-    private TResponse Exchange<TRequest, TResponse>(TRequest value)
+    private InitializeCompilerResponse Initialize(InitializeCompilerRequest request)
     {
         IpcStream connection = ipc;
-        Task<TResponse> exchange = Task.Run(() =>
+        Task<InitializeCompilerResponse> exchange = Task.Run(() =>
         {
-            connection.Write(value);
-            return connection.Read<TResponse>();
+            connection.Write(request);
+            return connection.Read<InitializeCompilerResponse>();
         });
 
-        int timeout = ConfigManager.Instance.Core.CompilerTimeout;
-        Task completed = Task.WhenAny(exchange, Task.Delay(timeout)).GetAwaiter().GetResult();
-
-        if (completed != exchange)
+        if (Task.WaitAny([exchange], StartupTimeout) < 0)
         {
             string error = Stop();
             string message = "The compiler process timed out.";
