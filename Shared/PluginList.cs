@@ -189,7 +189,8 @@ public class PluginList : IEnumerable<PluginData>
         }
 
         if (
-            source.LastCheck is not null
+            !source.Trusted
+                && source.LastCheck is not null
                 && DateTime.UtcNow - source.LastCheck
                     <= TimeSpan.FromHours(SourcesConfig.MaxSourceAge)
             || !GitHub.GetRepoHash(source.Repo, source.Branch, out string currentHash)
@@ -205,10 +206,9 @@ public class PluginList : IEnumerable<PluginData>
             if (source.Hash is null || currentHash != source.Hash)
             {
                 // Plugin list changed, try downloading new version first
-                if (
-                    !TryDownloadHubFile(source.Repo, source.Branch, hubFile, out list)
-                    && !TryReadHubFile(hubFile, out list)
-                )
+                if (TryDownloadHubFile(source.Repo, source.Branch, hubFile, out list))
+                    source.Hash = currentHash;
+                else if (!TryReadHubFile(hubFile, out list))
                     return;
             }
             else
@@ -220,8 +220,6 @@ public class PluginList : IEnumerable<PluginData>
                 )
                     return;
             }
-
-            source.Hash = currentHash;
         }
 
         AddHubPluginData(ref remoteHubPlugins, list, source.Repo, source.Name);

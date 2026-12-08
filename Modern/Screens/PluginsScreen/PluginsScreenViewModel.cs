@@ -99,13 +99,6 @@ internal class PluginsScreenViewModel : ScreenViewModel
         RefreshPluginLists();
     }
 
-    public void RefreshSources()
-    {
-        pluginlist.UpdateRemoteList();
-        pluginlist.UpdateLocalList();
-        configManager.Sources.Save();
-    }
-
     public void ShowConsentScreen() =>
         PlayerConsent.ShowDialog(() =>
         {

@@ -29,7 +29,6 @@ public partial class PluginsScreen : PluginScreenBase
         if (!Design.IsDesignMode)
         {
             SourcesButton.IsVisible = Flags.Current.CustomSources;
-            RefreshButton.IsVisible = !Flags.Current.CustomSources;
             ConsentBox.IsVisible = StatsClient.CanSend;
         }
         else
@@ -108,12 +107,6 @@ public partial class PluginsScreen : PluginScreenBase
         ScreenTools
             .GetSharedUIComponent()
             .CreateScreen<ProfilesScreen.ProfilesScreen>(viewModel, true);
-    }
-
-    private void RefreshButton_Click(object sender, RoutedEventArgs e)
-    {
-        ((PluginsScreenViewModel)DataContext).RefreshSources();
-        RefreshButton.IsEnabled = false;
     }
 
     private void PluginAddButton_Click(object sender, RoutedEventArgs e)

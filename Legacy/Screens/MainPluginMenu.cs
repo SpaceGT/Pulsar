@@ -303,30 +303,18 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
         );
         AdvanceLayout(ref layout);
 
-        MyGuiControlButton sourceButton = null;
-
         if (Flags.Current.CustomSources)
-            sourceButton = new MyGuiControlButton(
-                text: new StringBuilder("Sources"),
-                toolTip: "Add or remove plugin sources",
-                onButtonClick: OnSourcesClick
+        {
+            layout.Add(
+                new MyGuiControlButton(
+                    text: new StringBuilder("Sources"),
+                    toolTip: "Add or remove plugin sources",
+                    onButtonClick: OnSourcesClick
+                ),
+                MyAlignH.Center
             );
-        else
-            sourceButton = new MyGuiControlButton(
-                text: new StringBuilder("Refresh"),
-                toolTip: "Refresh all plugin sources",
-                onButtonClick: (x) =>
-                {
-                    pluginList.UpdateRemoteList(force: true);
-                    pluginList.UpdateLocalList();
-                    sources.Save();
-                    // Prevent network spam from non-technical users
-                    sourceButton.Enabled = false;
-                }
-            );
-
-        layout.Add(sourceButton, MyAlignH.Center);
-        AdvanceLayout(ref layout);
+            AdvanceLayout(ref layout);
+        }
 
         if (!StatsClient.CanSend)
             return;
