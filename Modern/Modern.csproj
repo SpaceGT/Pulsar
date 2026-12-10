@@ -60,11 +60,13 @@
       <DeployLibraryFile Include="$(TargetDir)Pulsar.Protocol.dll" />
       <DeployLibraryFile Include="$(TargetDir)0Harmony.dll" />
       <DeployLibraryFile Include="$(TargetDir)DiscordRPC.dll" />
+      <DeployLibraryFile Include="$(TargetDir)LibGit2Sharp.dll" />
+      <DeployLibraryFile Include="$(TargetDir)git2-5853918.dll" Condition="'$(TargetPlatform)' == 'Windows'" />
+      <DeployLibraryFile Include="$(TargetDir)libgit2-5853918.so" Condition="'$(TargetPlatform)' == 'Linux'" />
       <DeployLibraryFile Include="$(TargetDir)Mono.Cecil.dll" />
       <DeployLibraryFile Include="$(TargetDir)Newtonsoft.Json.dll" />
       <DeployLibraryFile Include="$(TargetDir)Gameloop.Vdf.dll" />
       <DeployLibraryFile Include="$(TargetDir)NLog.dll" />
-      <DeployLibraryFile Include="$(TargetDir)protobuf-net.dll" />
       <DeployLibraryFile Include="$(TargetDir)SharpCompress.dll" />
       <DeployLibraryFile Include="$(TargetDir)McMaster.Extensions.CommandLineUtils.dll" />
       <DeployLibraryFile Include="$(TargetDir)FuzzySharp.dll" />

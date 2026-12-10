@@ -291,7 +291,14 @@ file static class LinuxUpdater
     private const string DebugArg = "-debug";
     private const int MaxEntries = 15;
 
-    private static readonly HashSet<string> Preserve = ["Legacy", "Interim", "Modern", "NuGet"];
+    private static readonly HashSet<string> Preserve =
+    [
+        "Legacy",
+        "Interim",
+        "Modern",
+        "NuGet",
+        "Sources",
+    ];
     private static readonly HashSet<string> Check = ["Interim.bin", "Modern.bin", "LICENSE"];
 
     public static void Update(string remote, string destination)

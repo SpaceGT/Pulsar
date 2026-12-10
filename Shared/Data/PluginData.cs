@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 using FuzzySharp;
-using ProtoBuf;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Config;
@@ -16,10 +15,6 @@ namespace Pulsar.Shared.Data;
 
 [XmlInclude(typeof(GitHubPlugin))]
 [XmlInclude(typeof(ModPlugin))]
-[ProtoContract]
-[ProtoInclude(100, typeof(ObsoletePlugin))]
-[ProtoInclude(103, typeof(GitHubPlugin))]
-[ProtoInclude(104, typeof(ModPlugin))]
 public abstract class PluginData : IEquatable<PluginData>
 {
     protected IReadOnlyDictionary<string, string> namedAssets = new Dictionary<string, string>();
@@ -49,34 +44,24 @@ public abstract class PluginData : IEquatable<PluginData>
         }
     }
 
-    [ProtoMember(1)]
     public virtual string Id { get; set; }
 
-    [ProtoMember(2)]
     public string FriendlyName { get; set; } = "Unknown";
 
-    [ProtoMember(3)]
     public bool Hidden { get; set; } = false;
 
-    [ProtoMember(4)]
     public string GroupId { get; set; }
 
-    [ProtoMember(5)]
     public string Tooltip { get; set; }
 
-    [ProtoMember(6)]
     public string Author { get; set; }
 
-    [ProtoMember(7)]
     public string Description { get; set; }
 
-    [ProtoMember(8)]
     public string Runtimes { get; set; }
 
-    [ProtoMember(10)]
     public string Platforms { get; set; }
 
-    [ProtoMember(9)]
     [XmlArray]
     [XmlArrayItem("Id")]
     public string[] DependencyIds { get; set; }

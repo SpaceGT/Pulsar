@@ -9,6 +9,7 @@ public class RemotePluginConfig
     public string Branch { get; set; }
     public string File { get; set; }
     public DateTime? LastCheck { get; set; }
+    public string Hash { get; set; }
     public bool Enabled { get; set; }
     public bool Trusted { get; set; }
 }

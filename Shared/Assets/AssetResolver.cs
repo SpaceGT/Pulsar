@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using LibGit2Sharp;
 using Newtonsoft.Json;
 using Pulsar.Shared.Data;
 using Pulsar.Shared.Network;
@@ -67,7 +67,7 @@ internal sealed class AssetResolver(PluginCache cache)
     public AssetResolution Resolve(
         IEnumerable<PluginAsset> assets,
         string anchor = null,
-        ZipArchive archive = null
+        GitRepo git = null
     )
     {
         Dictionary<string, string> result = new(StringComparer.OrdinalIgnoreCase);
@@ -78,8 +78,8 @@ internal sealed class AssetResolver(PluginCache cache)
             string destination;
             if (!string.IsNullOrWhiteSpace(asset.Url))
                 destination = ResolveUrlAsset(asset);
-            else if (archive is not null)
-                destination = ResolveGithubAsset(asset, archive.Entries);
+            else if (git is not null)
+                destination = ResolveGitAsset(asset, git);
             else
                 destination = ResolveDevfolderAsset(asset, anchor);
 
@@ -144,72 +144,52 @@ internal sealed class AssetResolver(PluginCache cache)
             : Path.Combine(cache.BinDirectory, asset.GetOutputFileName());
     }
 
-    private string ResolveGithubAsset(PluginAsset asset, IEnumerable<ZipArchiveEntry> entries)
+    private string ResolveGitAsset(PluginAsset asset, GitRepo git)
     {
-        string sourcePath = asset.Path.Trim('/');
-        var files = entries.Where(entry => entry.Name.Length != 0); // Ignore directory entries
+        string path = asset.Path.Trim('/');
+        if (git.GetFile(path) is not Blob blob)
+            return ResolveGitFolder(asset, path, git);
 
-        ZipArchiveEntry file = files.FirstOrDefault(entry =>
-            RemoveArchiveRoot(entry.FullName) == sourcePath
-        );
-
-        if (file is null)
-            return ResolveGithubFolder(asset, sourcePath, files);
+        void CopyAsset(string file)
+        {
+            CopyBlob(blob, file);
+            VerifyHash(asset, file);
+        }
 
         if (asset.Extract)
-            return ExtractTemporaryArchive(
-                asset,
-                destination => CopyGithubFile(asset, file, destination)
-            );
+            return ExtractTemporaryArchive(asset, CopyAsset);
 
         string destination = GetDestination(asset, isDirectory: false);
-        CopyGithubFile(asset, file, destination);
+        CopyAsset(destination);
         return destination;
     }
 
-    private string ResolveGithubFolder(
-        PluginAsset asset,
-        string sourcePath,
-        IEnumerable<ZipArchiveEntry> files
-    )
+    private string ResolveGitFolder(PluginAsset asset, string path, GitRepo git)
     {
-        string prefix = sourcePath + "/";
-        IEnumerable<ZipArchiveEntry> children = files.Where(entry =>
-        {
-            string path = RemoveArchiveRoot(entry.FullName);
-            return path.StartsWith(prefix, StringComparison.Ordinal);
-        });
-
-        if (!children.Any())
+        var files = git.GetFiles(path);
+        if (!files.Any())
             throw new FileNotFoundException($"Repository asset '{asset.Name}' was not found.");
 
         string directory = GetDestination(asset, isDirectory: true);
-        foreach (ZipArchiveEntry entry in children)
+        char[] invalid = Path.GetInvalidFileNameChars();
+        foreach (var (relativePath, file) in files)
         {
-            string path = RemoveArchiveRoot(entry.FullName);
-            string relativePath = path.Substring(prefix.Length);
-            CopyEntry(entry, Path.Combine(directory, relativePath));
+            string[] parts = relativePath.Split('/');
+            if (parts.Any(part => part is "." or ".." || part.IndexOfAny(invalid) >= 0))
+                throw new InvalidDataException($"Invalid repository asset path: {relativePath}");
+
+            CopyBlob(file, Path.Combine(directory, relativePath));
         }
 
         return directory;
     }
 
-    private static void CopyGithubFile(PluginAsset asset, ZipArchiveEntry entry, string destination)
-    {
-        CopyEntry(entry, destination);
-        VerifyHash(asset, destination);
-    }
-
-    internal static string RemoveArchiveRoot(string path)
-    {
-        int separator = path.IndexOf('/');
-        return separator < 0 ? path : path.Substring(separator + 1);
-    }
-
-    private static void CopyEntry(ZipArchiveEntry entry, string destination)
+    private static void CopyBlob(Blob blob, string destination)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(destination));
-        entry.ExtractToFile(destination);
+        using Stream input = blob.GetContentStream();
+        using FileStream output = new(destination, FileMode.CreateNew);
+        input.CopyTo(output);
     }
 
     private static void VerifyHash(PluginAsset asset, string file)

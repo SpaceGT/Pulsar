@@ -1,10 +1,8 @@
 ﻿using System;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Xml.Serialization;
-using ProtoBuf;
 using Pulsar.Compiler;
 using Pulsar.Shared.Assets;
 using Pulsar.Shared.Config;
@@ -13,38 +11,31 @@ using Pulsar.Shared.Splash;
 
 namespace Pulsar.Shared.Data;
 
-[ProtoContract]
 public class GitHubPlugin : PluginData
 {
     public override bool IsLocal => false;
     public override bool IsCompiled => true;
 
-    [ProtoMember(1)]
     public string Commit { get; set; }
 
-    [ProtoMember(2)]
     [XmlArray]
     [XmlArrayItem("Directory")]
     public string[] SourceDirectories { get; set; }
 
-    [ProtoMember(3)]
     [XmlArray]
     [XmlArrayItem("Version")]
     public GitHubSource[] AlternateVersions { get; set; }
 
-    [ProtoMember(5)]
     public NuGetPackageList NuGetReferences { get; set; }
 
     private string _repoId;
 
-    [ProtoMember(6)]
     public string RepoId
     {
         get => _repoId ?? Id;
         set => _repoId = value;
     }
 
-    [ProtoMember(7)]
     [XmlElement("Asset")]
     public PluginAsset[] Assets { get; set; }
 
@@ -156,15 +147,16 @@ public class GitHubPlugin : PluginData
     {
         ICompiler compiler = Tools.Compiler.Create();
         AssetResolution resolution;
-        using (Stream s = GitHub.GetRepoArchive(repo, commit))
-        using (ZipArchive zip = new(s))
+        using (GitRepo git = new(repo, commit))
         {
             callback?.Invoke(0);
-            for (int i = 0; i < zip.Entries.Count; i++)
+            var files = git.GetFiles().Where(entry => AllowedSourcePath(entry.Path)).ToArray();
+            int filesLoaded = 0;
+            foreach (var (path, file) in files)
             {
-                ZipArchiveEntry entry = zip.Entries[i];
-                CompileFromSource(compiler, entry);
-                callback?.Invoke(i / (float)zip.Entries.Count);
+                using Stream stream = file.GetContentStream();
+                compiler.Load(stream, path);
+                callback?.Invoke(filesLoaded++ / (float)files.Length);
             }
 
             if (NuGetReferences?.HasPackages == true)
@@ -189,7 +181,7 @@ public class GitHubPlugin : PluginData
             }
 
             AssetResolver resolver = new(cache);
-            resolution = resolver.Resolve(assets, archive: zip);
+            resolution = resolver.Resolve(assets, git: git);
         }
 
         foreach (string reference in resolution.References)
@@ -201,17 +193,7 @@ public class GitHubPlugin : PluginData
         return resolution;
     }
 
-    private void CompileFromSource(ICompiler compiler, ZipArchiveEntry entry)
-    {
-        string path = AssetResolver.RemoveArchiveRoot(entry.FullName);
-        if (AllowedZipPath(path))
-        {
-            using Stream entryStream = entry.Open();
-            compiler.Load(entryStream, path, embedFile: null);
-        }
-    }
-
-    private bool AllowedZipPath(string path)
+    private bool AllowedSourcePath(string path)
     {
         if (!path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
             return false;
@@ -267,16 +249,12 @@ public class GitHubPlugin : PluginData
         }
     }
 
-    [ProtoContract]
     public class GitHubSource
     {
-        [ProtoMember(1)]
         public string Name { get; set; }
 
-        [ProtoMember(2)]
         public string Commit { get; set; }
 
-        [ProtoMember(3)]
         public string Repo { get; set; }
 
         public GitHubSource() { }

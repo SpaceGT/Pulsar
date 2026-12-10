@@ -2,10 +2,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
+using System.Xml;
 using System.Xml.Serialization;
-using ProtoBuf;
+using LibGit2Sharp;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 using Pulsar.Shared.Network;
@@ -19,8 +19,10 @@ public class PluginList : IEnumerable<PluginData>
         ? StringComparer.OrdinalIgnoreCase
         : StringComparer.Ordinal;
 
-    private Dictionary<string, Dictionary<string, PluginData>> remoteHubPlugins = [];
-    private Dictionary<string, Dictionary<string, PluginData>> localHubPlugins = new(PathComparer);
+    private readonly Dictionary<string, Dictionary<string, PluginData>> remoteHubPlugins = [];
+    private readonly Dictionary<string, Dictionary<string, PluginData>> localHubPlugins = new(
+        PathComparer
+    );
     private readonly Dictionary<string, PluginData> modPlugins = [];
     private readonly Dictionary<string, PluginData> purePlugins = [];
     private readonly Dictionary<string, PluginData> localPlugins = new(PathComparer);
@@ -52,9 +54,6 @@ public class PluginList : IEnumerable<PluginData>
 
     private readonly SourcesConfig SourcesConfig;
     private readonly ProfilesConfig ProfilesConfig;
-    private readonly string SourceDir;
-    private string PluginSourceDir => Path.Combine(SourceDir, "Plugins");
-    private string HubSourceDir => Path.Combine(SourceDir, "Hubs");
     private readonly string LocalPluginDir;
 
     public bool Contains(string id) => Plugins.ContainsKey(id);
@@ -65,11 +64,10 @@ public class PluginList : IEnumerable<PluginData>
     public PluginList(string mainDirectory, SourcesConfig sources, ProfilesConfig profiles)
     {
         LocalPluginDir = Path.Combine(mainDirectory, "Local");
-        SourceDir = Path.Combine(mainDirectory, "Sources");
         SourcesConfig = sources;
         ProfilesConfig = profiles;
 
-        EnsureDirectories();
+        Directory.CreateDirectory(LocalPluginDir);
 
         SplashManager.Instance?.SetText("Downloading plugin list...");
         InitRemoteList();
@@ -173,115 +171,22 @@ public class PluginList : IEnumerable<PluginData>
         }
     }
 
-    private void InitRemoteHub(RemoteHubConfig source)
-    {
-        if (!remoteHubPlugins.ContainsKey(source.Repo))
-            remoteHubPlugins.Add(source.Repo, []);
-
-        PluginData[] list;
-        string hubFile = Path.Combine(HubSourceDir, source.Repo.Replace('/', '-') + ".bin");
-
-        // Invalidate the source if its file is deleted
-        if (!File.Exists(hubFile))
-        {
-            source.Hash = null;
-            source.LastCheck = null;
-        }
-
-        if (
-            !source.Trusted
-                && source.LastCheck is not null
-                && DateTime.UtcNow - source.LastCheck
-                    <= TimeSpan.FromHours(SourcesConfig.MaxSourceAge)
-            || !GitHub.GetRepoHash(source.Repo, source.Branch, out string currentHash)
-        )
-        {
-            if (!TryReadHubFile(hubFile, out list))
-                return;
-        }
-        else
-        {
-            source.LastCheck = DateTime.UtcNow;
-
-            if (source.Hash is null || currentHash != source.Hash)
-            {
-                // Plugin list changed, try downloading new version first
-                if (TryDownloadHubFile(source.Repo, source.Branch, hubFile, out list))
-                    source.Hash = currentHash;
-                else if (!TryReadHubFile(hubFile, out list))
-                    return;
-            }
-            else
-            {
-                // Plugin list did not change, try reading the current version first
-                if (
-                    !TryReadHubFile(hubFile, out list)
-                    && !TryDownloadHubFile(source.Repo, source.Branch, hubFile, out list)
-                )
-                    return;
-            }
-        }
-
-        AddHubPluginData(ref remoteHubPlugins, list, source.Repo, source.Name);
-    }
-
     private void AddHubPluginData(
-        ref Dictionary<string, Dictionary<string, PluginData>> dict,
-        PluginData[] list,
+        Dictionary<string, Dictionary<string, PluginData>> dict,
+        Dictionary<string, PluginData> plugins,
         string sourceKey,
         string sourceLabel
     )
     {
-        if (list is null)
+        if (plugins is null)
             return;
 
-        var plugins = new Dictionary<string, PluginData>();
-        foreach (PluginData data in list)
+        foreach (PluginData data in plugins.Values)
         {
             LoadPluginData(data);
             data.Source = sourceLabel;
-            plugins[data.Id] = data;
         }
         dict[sourceKey] = plugins;
-    }
-
-    private void InitRemotePlugin(RemotePluginConfig source)
-    {
-        PluginData pluginData;
-        string pluginFile = Path.Combine(PluginSourceDir, source.Repo.Replace('/', '-') + ".bin");
-
-        // Invalidate the source if its file is deleted
-        if (!File.Exists(pluginFile))
-            source.LastCheck = null;
-
-        if (
-            source.LastCheck is not null
-            && DateTime.UtcNow - source.LastCheck <= TimeSpan.FromHours(SourcesConfig.MaxSourceAge)
-        )
-        {
-            if (!TryReadPluginFile(pluginFile, out pluginData))
-                return;
-        }
-        else
-        {
-            source.LastCheck = DateTime.UtcNow;
-
-            // Plugin list changed, try downloading new version first
-            if (
-                !TryDownloadPluginFile(
-                    source.Repo,
-                    source.Branch,
-                    source.File,
-                    pluginFile,
-                    out pluginData
-                ) && !TryReadPluginFile(pluginFile, out pluginData)
-            )
-                return;
-        }
-
-        LoadPluginData(pluginData);
-        pluginData.Source = "GitHub";
-        purePlugins[source.Repo] = pluginData;
     }
 
     private void AddLocalPlugin(LocalPluginConfig source)
@@ -293,45 +198,6 @@ public class PluginList : IEnumerable<PluginData>
         LocalFolderPlugin local = new(folder, source.File) { Source = "DevFolder" };
         LoadPluginData(local);
         devFolderPlugins[folder] = local;
-    }
-
-    private void UpdateRemoteHub(RemoteHubConfig source)
-    {
-        string hubFile = Path.Combine(HubSourceDir, source.Repo.Replace('/', '-') + ".bin");
-        GitHub.GetRepoHash(source.Repo, source.Branch, out string currentHash);
-        source.LastCheck = DateTime.UtcNow;
-
-        if (source.Hash is not null && currentHash == source.Hash)
-            return;
-
-        if (!TryDownloadHubFile(source.Repo, source.Branch, hubFile, out PluginData[] list))
-            return;
-
-        source.Hash = currentHash;
-
-        AddHubPluginData(ref remoteHubPlugins, list, source.Repo, source.Name);
-    }
-
-    private void UpdateRemotePlugin(RemotePluginConfig source)
-    {
-        string pluginFile = Path.Combine(PluginSourceDir, source.Repo.Replace('/', '-') + ".bin");
-
-        source.LastCheck = DateTime.UtcNow;
-
-        if (
-            !TryDownloadPluginFile(
-                source.Repo,
-                source.Branch,
-                source.File,
-                pluginFile,
-                out PluginData pluginData
-            )
-        )
-            return;
-
-        LoadPluginData(pluginData);
-        pluginData.Source = "GitHub";
-        purePlugins[source.Repo] = pluginData;
     }
 
     private void AddMod(ModConfig source)
@@ -349,22 +215,15 @@ public class PluginList : IEnumerable<PluginData>
         modPlugins[modPlugin.Id] = modPlugin;
     }
 
-    private void EnsureDirectories()
-    {
-        foreach (var dir in new[] { SourceDir, HubSourceDir, PluginSourceDir, LocalPluginDir })
-            if (!Directory.Exists(dir))
-                Directory.CreateDirectory(dir);
-    }
-
     private void InitRemoteList()
     {
         foreach (RemoteHubConfig source in SourcesConfig.RemoteHubSources)
             if (source.Enabled)
-                InitRemoteHub(source);
+                LoadRemoteHub(source, source.Trusted);
 
         foreach (RemotePluginConfig source in SourcesConfig.RemotePluginSources)
             if (source.Enabled)
-                InitRemotePlugin(source);
+                LoadRemotePlugin(source, false);
 
         foreach (ModConfig source in SourcesConfig.ModSources)
             if (source.Enabled)
@@ -378,17 +237,7 @@ public class PluginList : IEnumerable<PluginData>
         )
         {
             if (source.Enabled)
-            {
-                if (!remoteHubPlugins.ContainsKey(source.Repo))
-                    InitRemoteHub(source);
-                else if (
-                    force
-                    || source.LastCheck is null
-                    || DateTime.UtcNow - source.LastCheck
-                        > TimeSpan.FromHours(SourcesConfig.MaxSourceAge)
-                )
-                    UpdateRemoteHub(source);
-            }
+                LoadRemoteHub(source, force);
             else
                 remoteHubPlugins.Remove(source.Repo);
         }
@@ -403,17 +252,7 @@ public class PluginList : IEnumerable<PluginData>
         )
         {
             if (source.Enabled)
-            {
-                if (!purePlugins.ContainsKey(source.Repo))
-                    InitRemotePlugin(source);
-                else if (
-                    force
-                    || source.LastCheck is null
-                    || DateTime.UtcNow - source.LastCheck
-                        > TimeSpan.FromHours(SourcesConfig.MaxSourceAge)
-                )
-                    UpdateRemotePlugin(source);
-            }
+                LoadRemotePlugin(source, force);
             else
                 purePlugins.Remove(source.Repo);
         }
@@ -494,204 +333,131 @@ public class PluginList : IEnumerable<PluginData>
         }
     }
 
-    private static bool TryReadHubFile(string file, out PluginData[] list)
+    private void LoadRemoteHub(RemoteHubConfig source, bool refresh)
     {
-        list = null;
+        if (!remoteHubPlugins.TryGetValue(source.Repo, out Dictionary<string, PluginData> current))
+            remoteHubPlugins.Add(source.Repo, []);
 
-        if (File.Exists(file) && new FileInfo(file).Length > 0)
+        void Load(GitRepo git)
         {
-            LogFile.WriteLine("Reading whitelist from cache");
-            try
+            XmlSerializer xml = new(typeof(PluginData));
+            Dictionary<string, PluginData> plugins = [];
+            foreach (var (path, file) in git.GetFiles())
             {
-                PluginData[] rawData;
-                using (Stream binFile = File.OpenRead(file))
-                {
-                    rawData = Serializer.Deserialize<PluginData[]>(binFile);
-                }
+                if (!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+                    continue;
 
-                int obsolete = 0;
-                List<PluginData> tempList = new(rawData.Length);
-                foreach (PluginData data in rawData)
-                {
-                    if (data is ObsoletePlugin)
-                        obsolete++;
-                    else
-                        tempList.Add(data);
-                }
-                LogFile.WriteLine("Whitelist retrieved from disk");
-                list = [.. tempList];
-                if (obsolete > 0)
-                    LogFile.Warn(obsolete + " obsolete plugins found in the whitelist file.");
-                return true;
+                if (ReadDescriptor(xml, file, path) is PluginData data)
+                    plugins[data.Id] = data;
             }
-            catch (Exception e)
-            {
-                LogFile.Error("Error while reading whitelist: " + e);
-            }
-        }
-        else
-        {
-            LogFile.WriteLine("No whitelist cache exists");
+
+            if (plugins.Count == 0)
+                throw new InvalidDataException("No plugin descriptors found.");
+
+            AddHubPluginData(remoteHubPlugins, plugins, source.Repo, source.Name);
         }
 
-        return false;
+        (source.Hash, source.LastCheck) = LoadRemoteSource(
+            source.Repo,
+            source.Branch,
+            source.Hash,
+            refresh ? null : source.LastCheck,
+            current?.Count > 0,
+            Load
+        );
     }
 
-    private bool TryDownloadHubFile(
-        string repoName,
-        string branch,
-        string file,
-        out PluginData[] list
-    )
+    private void LoadRemotePlugin(RemotePluginConfig source, bool refresh)
     {
-        list = null;
-        Dictionary<string, PluginData> newPlugins = [];
-
-        try
+        void Load(GitRepo git)
         {
-            using (Stream zipFileStream = GitHub.GetRepoArchive(repoName, branch))
-            using (ZipArchive zipFile = new(zipFileStream))
-            {
-                XmlSerializer xml = new(typeof(PluginData));
-                foreach (ZipArchiveEntry entry in zipFile.Entries)
-                {
-                    if (!entry.FullName.EndsWith("xml", StringComparison.OrdinalIgnoreCase))
-                        continue;
+            if (git.GetFile(source.File.TrimStart('/')) is not Blob file)
+                throw new FileNotFoundException("Plugin descriptor not found.", source.File);
 
-                    using Stream entryStream = entry.Open();
-                    using StreamReader entryReader = new(entryStream);
-
-                    try
-                    {
-                        PluginData data = (PluginData)xml.Deserialize(entryReader);
-                        newPlugins[data.Id] = data;
-                    }
-                    catch (InvalidOperationException e)
-                    {
-                        LogFile.Error(
-                            "An error occurred while reading "
-                                + entry.FullName
-                                + ": "
-                                + (e.InnerException ?? e)
-                        );
-                    }
-                }
-            }
-
-            list = [.. newPlugins.Values];
-            return TrySaveFile(file, list);
-        }
-        catch (Exception e)
-        {
-            LogFile.Error("Error while downloading whitelist: " + e);
-        }
-
-        return false;
-    }
-
-    private static bool TrySaveFile(string file, PluginData data)
-    {
-        return TrySaveFile(file, [data]);
-    }
-
-    private static bool TrySaveFile(string file, PluginData[] list)
-    {
-        try
-        {
-            LogFile.WriteLine("Saving whitelist to disk");
-            using (MemoryStream mem = new())
-            {
-                Serializer.Serialize(mem, list);
-                using Stream binFile = File.Create(file);
-                mem.WriteTo(binFile);
-            }
-
-            LogFile.WriteLine("Whitelist updated");
-            return true;
-        }
-        catch (Exception e)
-        {
-            LogFile.Error("Error while saving whitelist: " + e);
-            try
-            {
-                File.Delete(file);
-            }
-            catch { }
-            return false;
-        }
-    }
-
-    private bool TryReadPluginFile(string file, out PluginData data)
-    {
-        data = null;
-
-        if (File.Exists(file) && new FileInfo(file).Length > 0)
-        {
-            LogFile.WriteLine("Reading whitelist from cache");
-            try
-            {
-                using Stream binFile = File.OpenRead(file);
-                data = Serializer.Deserialize<PluginData[]>(binFile).First();
-
-                return true;
-            }
-            catch (Exception e)
-            {
-                LogFile.Error("Error while reading whitelist: " + e);
-            }
-        }
-        else
-        {
-            LogFile.WriteLine("No whitelist cache exists");
-        }
-
-        return false;
-    }
-
-    private static bool TryDownloadPluginFile(
-        string repoName,
-        string branch,
-        string infoFile,
-        string saveFile,
-        out PluginData data
-    )
-    {
-        XmlSerializer xml = new(typeof(PluginData));
-        data = null;
-
-        try
-        {
-            using (Stream dataStream = GitHub.GetRepoFile(repoName, branch, infoFile))
-            using (StreamReader dataStreamReader = new(dataStream))
-            {
-                try
-                {
-                    data = (PluginData)xml.Deserialize(dataStreamReader);
-                }
-                catch (InvalidOperationException e)
-                {
-                    LogFile.Error(
-                        "An error occurred while reading "
-                            + branch
-                            + "/"
-                            + infoFile
-                            + ": "
-                            + (e.InnerException ?? e)
-                    );
-
-                    return false;
-                }
-            }
-
+            XmlSerializer xml = new(typeof(PluginData));
+            PluginData data = ReadDescriptor(xml, file, source.File);
             if (data is null)
-                return false;
+                throw new InvalidDataException($"Expected a plugin descriptor in {source.File}.");
 
-            return TrySaveFile(saveFile, data);
+            LoadPluginData(data);
+            data.Source = "Git";
+            purePlugins[source.Repo] = data;
         }
-        catch (Exception e)
+
+        (source.Hash, source.LastCheck) = LoadRemoteSource(
+            source.Repo,
+            source.Branch,
+            source.Hash,
+            refresh ? null : source.LastCheck,
+            purePlugins.ContainsKey(source.Repo),
+            Load
+        );
+    }
+
+    private (string Hash, DateTime? LastCheck) LoadRemoteSource(
+        string repo,
+        string branch,
+        string pin,
+        DateTime? lastCheck,
+        bool loaded,
+        Action<GitRepo> load
+    )
+    {
+        string TryLoad(string revision)
         {
-            LogFile.Error("Error while downloading plugin data: " + e);
-            return false;
+            try
+            {
+                using GitRepo git = new(repo, revision);
+                if (!loaded || pin != git.Commit.Sha)
+                    load(git);
+
+                return git.Commit.Sha;
+            }
+            catch (Exception e)
+            {
+                LogFile.Error($"Error loading plugin data from {repo} at {revision}: {e}");
+                return null;
+            }
+        }
+
+        bool recent =
+            pin is not null
+            && lastCheck is DateTime last
+            && DateTime.UtcNow - last <= TimeSpan.FromHours(SourcesConfig.MaxSourceAge);
+
+        if (recent && loaded)
+            return (pin, lastCheck);
+
+        if (recent && TryLoad(pin) is string cached)
+            return (cached, lastCheck);
+
+        if ((!recent || pin != branch) && TryLoad(branch) is string hash)
+            return (hash, DateTime.UtcNow);
+
+        if (!loaded && !recent && pin is not null && pin != branch)
+            pin = TryLoad(pin) ?? pin;
+
+        return (pin, null);
+    }
+
+    private static PluginData ReadDescriptor(XmlSerializer xml, Blob file, string path)
+    {
+        try
+        {
+            using Stream stream = file.GetContentStream();
+            using XmlReader reader = XmlReader.Create(stream);
+            if (!xml.CanDeserialize(reader))
+                return null;
+
+            PluginData data = (PluginData)xml.Deserialize(reader);
+            if (string.IsNullOrWhiteSpace(data?.Id))
+                throw new InvalidDataException($"Missing plugin ID in {path}.");
+
+            return data;
+        }
+        catch (Exception e) when (e is XmlException or InvalidOperationException)
+        {
+            throw new InvalidDataException($"Invalid plugin descriptor in {path}.", e);
         }
     }
 
@@ -725,13 +491,11 @@ public class PluginList : IEnumerable<PluginData>
             return;
 
         source.Hash = hash;
-        TryLoadLocalHub(folder, out PluginData[] list);
-        AddHubPluginData(ref localHubPlugins, list, folder, source.Name);
+        AddHubPluginData(localHubPlugins, LoadLocalHub(folder), folder, source.Name);
     }
 
-    private static bool TryLoadLocalHub(string folder, out PluginData[] list)
+    private static Dictionary<string, PluginData> LoadLocalHub(string folder)
     {
-        list = null;
         Dictionary<string, PluginData> newPlugins = [];
 
         try
@@ -763,14 +527,14 @@ public class PluginList : IEnumerable<PluginData>
                 }
             }
 
-            list = [.. newPlugins.Values];
+            return newPlugins;
         }
         catch (Exception e)
         {
             LogFile.Error("Error while parsing whitelist: " + e);
         }
 
-        return false;
+        return null;
     }
 
     public IEnumerator<PluginData> GetEnumerator()
