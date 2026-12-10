@@ -6,6 +6,7 @@
         SizeToContent="Height"
         CanResize="False"
         ShowInTaskbar="True"
+        Topmost="True"
         WindowStartupLocation="CenterScreen"
         SystemDecorations="Full"
         RequestedThemeVariant="Light"
