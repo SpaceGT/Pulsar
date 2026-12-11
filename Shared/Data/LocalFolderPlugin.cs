@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Xml.Serialization;
+using LibGit2Sharp;
 using Pulsar.Compiler;
 using Pulsar.Shared.Assets;
 using Pulsar.Shared.Config;
@@ -16,8 +15,6 @@ namespace Pulsar.Shared.Data;
 
 public class LocalFolderPlugin : PluginData
 {
-    const int GitTimeout = 10000;
-
     public override bool IsLocal => true;
     public override bool IsCompiled => true;
     private string[] sourceDirectories;
@@ -193,83 +190,42 @@ public class LocalFolderPlugin : PluginData
 
     private IEnumerable<string> GetProjectFilesGit(string folder)
     {
-        string gitError = null;
         try
         {
-            ProcessStartInfo startInfo = new()
+            if (Repository.Discover(folder) is not string path)
+                return null;
+
+            using Repository repo = new(path);
+            string root = repo.Info.WorkingDirectory;
+            if (Tools.GetRelativePath(root, folder) is not string relative)
+                return null;
+
+            StatusOptions options = new()
             {
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-                FileName = "git",
-                // safe.directory=*: the folder is often owned by another user than the
-                // one running the game or server (e.g. a Windows service account). Its code
-                // gets compiled and run anyway, so git's ownership check only breaks the list.
-                Arguments =
-                    "-c safe.directory=* -c core.fsmonitor=false ls-files --cached --others --exclude-standard",
-                WorkingDirectory = folder,
+                Show = StatusShowOption.WorkDirOnly,
+                IncludeUnaltered = true,
+                IncludeIgnored = false,
+                ExcludeSubmodules = true,
+                DisablePathSpecMatch = true,
             };
 
-            using Process process = new();
-            process.StartInfo = startInfo;
-            process.Start();
+            if (relative.Length > 0)
+                options.PathSpec = [relative.Replace(Path.DirectorySeparatorChar, '/')];
 
-            // Do not wait for the child process to exit before
-            // reading to the end of its redirected stream.
-            // Read the output stream first and then wait.
-            string gitOutput = process.StandardOutput.ReadToEnd();
-            gitError = process.StandardError.ReadToEnd();
-            if (!process.WaitForExit(GitTimeout))
-            {
-                process.Kill();
-                throw new TimeoutException("Git operation timed out.");
-            }
-
-            if (process.ExitCode == 0)
-            {
-                string[] files = gitOutput.Split(['\n'], StringSplitOptions.RemoveEmptyEntries);
-                return files
-                    .Where(x => x.EndsWith(".cs"))
-                    .Select(x =>
-                        Path.Combine(folder, x.Trim().Replace('/', Path.DirectorySeparatorChar))
-                    )
-                    .Where(x => IsValidProjectFile(x) && File.Exists(x));
-            }
-            else
-            {
-                StringBuilder sb = new StringBuilder(
-                    "An error occurred while checking git for project files."
-                ).AppendLine();
-                if (!string.IsNullOrWhiteSpace(gitError))
-                {
-                    sb.AppendLine("Git output: ");
-                    sb.Append(gitError).AppendLine();
-                }
-                LogFile.WriteLine(sb.ToString());
-            }
+            return repo.RetrieveStatus(options)
+                .Where(entry => entry.FilePath.EndsWith(".cs", StringComparison.Ordinal))
+                .Select(entry => Path.GetFullPath(Path.Combine(root, entry.FilePath)))
+                .Where(file => IsValidProjectFile(file) && File.Exists(file));
         }
-        catch (Exception e)
+        catch (LibGit2SharpException e)
         {
-            StringBuilder sb = new StringBuilder(
-                "An error occurred while checking git for project files."
-            ).AppendLine();
-            if (!string.IsNullOrWhiteSpace(gitError))
-            {
-                sb.AppendLine(" Git output: ");
-                sb.Append(gitError).AppendLine();
-            }
-            sb.AppendLine("Exception: ");
-            sb.Append(e).AppendLine();
-            LogFile.WriteLine(sb.ToString());
+            LogFile.Warn($"Scanning {folder} without Git ignore rules: {e.Message}");
+            return null;
         }
-
-        return null;
     }
 
     private IEnumerable<string> GetProjectFilesFallback(string folder)
     {
-        LogFile.Warn("Using fallback search for project files!");
         char sep = Path.DirectorySeparatorChar;
         return Directory
             .EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
