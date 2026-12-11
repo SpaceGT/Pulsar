@@ -5,12 +5,14 @@ using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TextInputDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.ProfilesScreen;
 
+[ViewFor(typeof(ProfilesScreen))]
 internal class ProfilesScreenViewModel : ScreenViewModel
 {
     public ObservableCollection<ProfileViewModel> Profiles { get; private set; } = [];

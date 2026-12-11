@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 using Pulsar.Modern.Loader;
 using Pulsar.Shared;
 using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.PluginConfigurationScreen;
 
+[ViewFor(typeof(PluginConfigurationScreen))]
 internal class PluginConfigurationScreenViewModel : ScreenViewModel
 {
     public List<PluginViewModel> Plugins { get; private set; } = [];

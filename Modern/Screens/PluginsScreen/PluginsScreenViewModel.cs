@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using DynamicData;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
@@ -11,6 +12,7 @@ using Pulsar.Shared.Stats;
 
 namespace Pulsar.Modern.Screens.PluginsScreen;
 
+[ViewFor(typeof(PluginsScreen))]
 internal class PluginsScreenViewModel : ScreenViewModel
 {
     public List<PluginViewModel> Plugins { get; private set; } = [];
@@ -60,7 +62,7 @@ internal class PluginsScreenViewModel : ScreenViewModel
 
         var configManager = ConfigManager.Instance;
         PluginsScreenViewModel menu = new(configManager);
-        ScreenTools.GetSharedUIComponent().CreateScreen<PluginsScreen>(menu, true);
+        ScreenTools.GetSharedUIComponent().CreateScreen(menu, true);
     }
 
     public void RefreshPluginLists()

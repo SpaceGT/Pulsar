@@ -1,9 +1,11 @@
 ﻿using System;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 using Pulsar.Shared.Config;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.SourceWarningScreen;
 
+[ViewFor(typeof(SourceWarningScreen))]
 internal class SourceWarningScreenViewModel : ScreenViewModel
 {
     public bool HideWarning { get; set; }

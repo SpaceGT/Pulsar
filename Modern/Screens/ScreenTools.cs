@@ -54,7 +54,7 @@ internal static class ScreenTools
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
     public static SharedUIComponent GetSharedUIComponent()
     {
-        return Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>().GetSharedUI();
+        return Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>()._sharedUI;
     }
 
     // Non-asserting equivalent of SharedUIComponent.TryGetActiveScreenOfType<T>().

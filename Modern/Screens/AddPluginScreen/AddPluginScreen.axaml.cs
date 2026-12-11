@@ -87,9 +87,6 @@ public partial class AddPluginScreen : PluginScreenBase
 
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
-                new PluginDetailsScreenViewModel(pluginVM),
-                true
-            );
+            .CreateScreen(new PluginDetailsScreenViewModel(pluginVM), true);
     }
 }
