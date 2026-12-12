@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lib="using:Keen.Game2.Client.UI.Library.Controls"
+             xmlns:loc="using:Keen.VRage.UI.Localization"
+             xmlns:local="using:Pulsar.Modern.Screens"
+             x:Class="Pulsar.Modern.Screens.ScreenFrame">
+    <!-- Chrome of the game's 4.2 full-screen menus (ManageModsScreen / OptionsScreen). -->
+    <UserControl.Content>
+        <Grid ColumnDefinitions="*,1920,*" RowDefinitions="*,1080,*">
+            <lib:ScreenBackground Grid.RowSpan="3" Grid.ColumnSpan="3" />
+            <Canvas Grid.Row="1" Grid.Column="1">
+                <Image Stretch="UniformToFill" Width="2233" Height="243" Canvas.Left="-80" Canvas.Top="-22"
+                       Source="{DynamicResource MenuAvaloniaConfiguration_ScreenOrnament}" />
+                <Image Stretch="UniformToFill" Width="350" Height="66" Canvas.Left="-10" Canvas.Bottom="25"
+                       Source="{DynamicResource MenuAvaloniaConfiguration_TabOrnamentB}" />
+                <Rectangle Canvas.Top="90" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush-Light}" />
+                <TextBlock Classes="Header" Canvas.Top="10" Canvas.Left="80" Text="{Binding $parent[local:ScreenFrame].Title}" />
+                <Rectangle Canvas.Top="110" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush-Lightest}" />
+                <Rectangle Canvas.Top="130" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush}" />
+                <Rectangle Canvas.Left="-1" Canvas.Top="90" Opacity="0.25" Width="30" Height="900" Fill="{DynamicResource Backlight-Bleeding-Brush-Left}" />
+                <Rectangle Canvas.Right="-1" Canvas.Top="90" Opacity="0.25" Width="30" Height="900" Fill="{DynamicResource Backlight-Bleeding-Brush-Right}" />
+                <Rectangle Canvas.Top="90" Opacity="0.25" Width="1920" Height="30" Fill="{DynamicResource Backlight-Bleeding-Brush-Top}" />
+                <Rectangle Canvas.Bottom="90" Opacity="0.25" Width="1920" Height="30" Fill="{DynamicResource Backlight-Bleeding-Brush-Bottom}" />
+                <Rectangle Canvas.Bottom="90" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush-Lightest}" />
+                <Rectangle Canvas.Bottom="80" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush}" />
+                <Path Canvas.Bottom="0" Stroke="{DynamicResource Decoration-Brush-Lightest}" StrokeThickness="1" Data="F0M20,10 L110,100" />
+                <Path Canvas.Bottom="0" Stroke="{DynamicResource Decoration-Brush-Lightest}" StrokeThickness="1" Data="F0M30,10 L120,100" />
+                <Button Canvas.Bottom="56" Canvas.Left="56" Classes="Menu" VerticalAlignment="Center"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="BackButton_Click">
+                    <Grid Width="296" HorizontalAlignment="Stretch">
+                        <Image Source="{DynamicResource MenuAvaloniaConfiguration_BackIcon}" Height="40" Width="34"
+                               Margin="{DynamicResource Margin-Back-Icon}" HorizontalAlignment="Left" />
+                        <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="{loc:Loc TextKey=GenericBack}" />
+                    </Grid>
+                </Button>
+            </Canvas>
+            <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding $parent[local:ScreenFrame].Body}" />
+        </Grid>
+    </UserControl.Content>
+</UserControl>

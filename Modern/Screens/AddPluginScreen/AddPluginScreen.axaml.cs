@@ -18,7 +18,7 @@ public partial class AddPluginScreen : PluginScreenBase
         if (!Design.IsDesignMode)
         {
             if (((AddPluginScreenViewModel)DataContext).Mods)
-                TitleText.Text = "Mod List";
+                Frame.Title = "Mod List";
 
             foreach (SortingMethod sortMethod in Enum.GetValues<SortingMethod>())
             {
@@ -80,7 +80,7 @@ public partial class AddPluginScreen : PluginScreenBase
 
     private void PluginItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)
     {
-        if (((Border)sender).DataContext is not PluginViewModel pluginVM)
+        if (((Control)sender).DataContext is not PluginViewModel pluginVM)
             return;
 
         ScreenTools.PlayClickSound((Control)sender);

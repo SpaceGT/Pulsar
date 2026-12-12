@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bb="using:Keen.VRage.UI.Shared.Controls.BeveledBorder"
+             xmlns:local="using:Pulsar.Modern.Screens"
+             x:Class="Pulsar.Modern.Screens.GamePanel">
+    <!-- The titled list panel of the game's 4.2 ManageModsScreen. -->
+    <UserControl.Content>
+        <Grid>
+            <bb:BeveledBorder Classes="PrimaryPanel" />
+            <bb:BeveledBorder Classes="PrimaryBorder">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Height="65" ColumnDefinitions="*,Auto">
+                        <bb:BeveledBorder Grid.ColumnSpan="2" Opacity="0.5" Bevel="3,3,0,0" Background="{DynamicResource Gray-400}" />
+                        <TextBlock VerticalAlignment="Center" Margin="15,0,15,0" FontSize="{DynamicResource Text-Size-MediumVariant1}"
+                                   Text="{Binding $parent[local:GamePanel].Title}" />
+                        <ContentControl Grid.Column="1" VerticalAlignment="Center" Content="{Binding $parent[local:GamePanel].Header}" />
+                    </Grid>
+                    <ContentControl Content="{Binding $parent[local:GamePanel].Body}" />
+                </DockPanel>
+            </bb:BeveledBorder>
+        </Grid>
+    </UserControl.Content>
+</UserControl>

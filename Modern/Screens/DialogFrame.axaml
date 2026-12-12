@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bb="using:Keen.VRage.UI.Shared.Controls.BeveledBorder"
+             xmlns:local="using:Pulsar.Modern.Screens"
+             x:Class="Pulsar.Modern.Screens.DialogFrame">
+    <!-- Same box as the game's 4.2 DialogPresenterScreen + TwoOptionsDialogControl. -->
+    <UserControl.Content>
+        <Grid ColumnDefinitions="*,900,*" RowDefinitions="*,Auto,*">
+            <bb:BeveledBorder Grid.Row="1" Grid.Column="1" MinHeight="330" Bevel="5" BorderThickness="2"
+                              Background="{DynamicResource Border-Background}" BorderBrush="{DynamicResource Decorative-Border-Brush}">
+                <Grid Margin="{DynamicResource Margin-Extra-Large}" RowDefinitions="Auto,*,Auto">
+                    <TextBlock Classes="DialogHeader" HorizontalAlignment="Stretch" TextAlignment="Center" VerticalAlignment="Top"
+                               Text="{Binding $parent[local:DialogFrame].Title}" />
+                    <ContentControl Grid.Row="1" Margin="{DynamicResource Margin-Large}" Content="{Binding $parent[local:DialogFrame].Body}" />
+                    <ContentControl Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                    Content="{Binding $parent[local:DialogFrame].Footer}" />
+                </Grid>
+            </bb:BeveledBorder>
+        </Grid>
+    </UserControl.Content>
+</UserControl>

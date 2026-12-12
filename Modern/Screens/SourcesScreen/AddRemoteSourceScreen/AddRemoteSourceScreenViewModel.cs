@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Views;
 using Pulsar.Shared;
@@ -67,7 +67,7 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
 
     public AddRemoteSourceScreenViewModel(SourcesScreenViewModel vm, RemoteSourceType sourceType)
     {
-        KeepsOtherScreensVisible = false;
+        KeepsOtherScreensVisible = true;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
         InitializeInputContext();

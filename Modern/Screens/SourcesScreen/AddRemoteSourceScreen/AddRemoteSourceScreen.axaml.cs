@@ -89,16 +89,9 @@ public partial class AddRemoteSourceScreen : PluginScreenBase
 
     private void AddInputField(string name, string propertyName, string defaultText = "")
     {
-        TextBlock inputName = new()
-        {
-            Text = name,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
-            TextAlignment = TextAlignment.Center,
-            Margin = new Thickness(0, 16, 0, 0),
-            FontSize = 18,
-            FontWeight = FontWeight.Normal,
-            Foreground = Brushes.White,
-        };
+        TextBlock inputName = new() { Text = name };
+        inputName.Classes.Add("SubTitle");
+        inputName.Classes.Add("Bright");
 
         ControlsPanel.Children.Add(inputName);
 
@@ -106,8 +99,7 @@ public partial class AddRemoteSourceScreen : PluginScreenBase
         {
             Text = defaultText,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
-            Margin = new Thickness(0, 8, 0, 0),
-            MinHeight = 55.5,
+            Height = 50,
         };
 
         if (propertyName is not null && propertyName != string.Empty)

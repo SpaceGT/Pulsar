@@ -18,7 +18,7 @@ public partial class PluginDetailsScreen : PluginScreenBase
             DataContext = new PluginDetailsScreenViewModel(PluginViewModel.GetDummyPlugin());
         }
 
-        TitleText.Text =
+        Frame.Title =
             ((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is ModPlugin
                 ? "Mod Details"
                 : "Plugin Details";

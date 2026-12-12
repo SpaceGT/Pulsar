@@ -21,7 +21,7 @@ public partial class PluginConfigurationScreen : PluginScreenBase
 
     private void PluginItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)
     {
-        if (((Border)sender).DataContext is not PluginViewModel pluginVM)
+        if (((Control)sender).DataContext is not PluginViewModel pluginVM)
             return;
 
         ScreenTools.PlayClickSound((Control)sender);

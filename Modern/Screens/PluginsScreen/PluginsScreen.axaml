@@ -2,112 +2,72 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:bb="using:Keen.VRage.UI.Shared.Controls.BeveledBorder"
-             xmlns:lib="using:Keen.Game2.Client.UI.Library.Controls"
              xmlns:loc="using:Keen.VRage.UI.Localization"
              mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
              x:Class="Pulsar.Modern.Screens.PluginsScreen.PluginsScreen"
              xmlns:vm="using:Pulsar.Modern.Screens.PluginsScreen"
              xmlns:vm2="using:Pulsar.Modern.Screens"
              x:DataType="vm:PluginsScreenViewModel">
-    <!-- Layout copied from the game's 4.2 ManageModsScreen / OptionsScreen. -->
-    <Grid ColumnDefinitions="*,1920,*" RowDefinitions="*,1080,*">
-        <lib:ScreenBackground Grid.RowSpan="3" Grid.ColumnSpan="3" />
-        <Canvas Grid.Row="1" Grid.Column="1">
-            <Image Stretch="UniformToFill" Width="2233" Height="243" Canvas.Left="-80" Canvas.Top="-22"
-                   Source="{DynamicResource MenuAvaloniaConfiguration_ScreenOrnament}" />
-            <Image Stretch="UniformToFill" Width="350" Height="66" Canvas.Left="-10" Canvas.Bottom="25"
-                   Source="{DynamicResource MenuAvaloniaConfiguration_TabOrnamentB}" />
-            <Rectangle Canvas.Top="90" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush-Light}" />
-            <TextBlock Classes="Header" Canvas.Top="10" Canvas.Left="80" Text="Pulsar" />
-            <Rectangle Canvas.Top="110" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush-Lightest}" />
-            <Rectangle Canvas.Top="130" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush}" />
-            <Rectangle Canvas.Left="-1" Canvas.Top="90" Opacity="0.25" Width="30" Height="900" Fill="{DynamicResource Backlight-Bleeding-Brush-Left}" />
-            <Rectangle Canvas.Right="-1" Canvas.Top="90" Opacity="0.25" Width="30" Height="900" Fill="{DynamicResource Backlight-Bleeding-Brush-Right}" />
-            <Rectangle Canvas.Top="90" Opacity="0.25" Width="1920" Height="30" Fill="{DynamicResource Backlight-Bleeding-Brush-Top}" />
-            <Rectangle Canvas.Bottom="90" Opacity="0.25" Width="1920" Height="30" Fill="{DynamicResource Backlight-Bleeding-Brush-Bottom}" />
-            <Rectangle Canvas.Bottom="90" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush-Lightest}" />
-            <Rectangle Canvas.Bottom="80" Width="1920" Height="2" Fill="{DynamicResource Decoration-Brush}" />
-            <Path Canvas.Bottom="0" Stroke="{DynamicResource Decoration-Brush-Lightest}" StrokeThickness="1" Data="F0M20,10 L110,100" />
-            <Path Canvas.Bottom="0" Stroke="{DynamicResource Decoration-Brush-Lightest}" StrokeThickness="1" Data="F0M30,10 L120,100" />
+    <vm2:ScreenFrame Title="Pulsar" Back="CancelButton_OnClick">
+        <Canvas>
+            <Grid Canvas.Left="58" Canvas.Top="225" Width="1806" Height="715" ColumnDefinitions="*,10,520">
+                <vm2:GamePanel Title="Plugins">
+                    <vm2:GamePanel.Header>
+                        <Button Name="PluginAddButton" Width="50" Height="50" Classes="HalfTransparent IconButton"
+                                BorderBrush="{DynamicResource Primary}" ToolTip.Tip="Add plugin" Click="PluginAddButton_Click">
+                            <Image Source="{DynamicResource IconsConfiguration_PlusIcon}" />
+                        </Button>
+                    </vm2:GamePanel.Header>
+                    <ListBox Name="PluginsList" Classes="ModsList" Background="Transparent" SelectionMode="Single"
+                             ItemsSource="{Binding EnabledPlugins}" SelectedItem="{Binding SelectedPlugin}"
+                             DoubleTapped="PluginsList_DoubleTapped">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm2:PluginViewModel">
+                                <Grid Height="55" Margin="5,10,5,10" ColumnDefinitions="*,200,140,Auto,Auto"
+                                      Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                                    <StackPanel VerticalAlignment="Center" Margin="{DynamicResource Margin-Small-Horizontal}">
+                                        <TextBlock Classes="SubTitle Bright" FontWeight="Normal" TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding FriendlyName}" />
+                                        <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Author}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding StatusString}" />
+                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding VersionString}" />
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="10,0,10,0"
+                                                Spacing="{DynamicResource Spacing-Small}"
+                                                IsVisible="{Binding $parent[ListBoxItem].IsSelected}">
+                                        <Button Classes="HalfTransparent IconButton" ToolTip.Tip="Open plugin settings, in-game hotkey: Ctrl+Alt+/"
+                                                IsVisible="{Binding HasSettingsMenu}" Click="PluginSettingsButton_Click">
+                                            <Image Source="{DynamicResource IconsConfiguration_SettingIcon}" />
+                                        </Button>
+                                        <Button Classes="HalfTransparent IconButton Details" ToolTip.Tip="Show details"
+                                                Click="PluginDetailsButton_Click">
+                                            <Image Source="{DynamicResource IconsConfiguration_OpenDetailsIcon}" />
+                                        </Button>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="4" VerticalAlignment="Center" Margin="0,0,10,0"
+                                              IsChecked="{Binding DraftEnabled}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </vm2:GamePanel>
 
-            <Grid Canvas.Left="58" Canvas.Top="150" Width="1806" Height="790"
-                  ColumnDefinitions="*,10,520" RowDefinitions="75,*">
-                <!-- Plugins -->
-                <bb:BeveledBorder Grid.Row="1" Grid.Column="0" Classes="PrimaryPanel" />
-                <bb:BeveledBorder Grid.Row="1" Grid.Column="0" Classes="PrimaryBorder">
-                    <DockPanel>
-                        <Grid DockPanel.Dock="Top" Height="65" ColumnDefinitions="*,Auto">
-                            <bb:BeveledBorder Grid.ColumnSpan="2" Opacity="0.5" Bevel="3,3,0,0"
-                                              Background="{DynamicResource Gray-400}" />
-                            <TextBlock VerticalAlignment="Center" Margin="15,0,15,0"
-                                       FontSize="{DynamicResource Text-Size-MediumVariant1}" Text="Plugins" />
-                            <Button Name="PluginAddButton" Grid.Column="1" Width="50" Height="50"
-                                    Classes="HalfTransparent IconButton" BorderBrush="{DynamicResource Primary}"
-                                    ToolTip.Tip="Add plugin" Click="PluginAddButton_Click">
-                                <Image Source="{DynamicResource IconsConfiguration_PlusIcon}" />
-                            </Button>
-                        </Grid>
-                        <ListBox Name="PluginsList" Classes="ModsList" Background="Transparent" SelectionMode="Single"
-                                 ItemsSource="{Binding EnabledPlugins}" SelectedItem="{Binding SelectedPlugin}"
-                                 DoubleTapped="PluginsList_DoubleTapped">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm2:PluginViewModel">
-                                    <Grid Height="55" Margin="5,10,5,10" ColumnDefinitions="*,200,140,Auto,Auto"
-                                          Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
-                                        <StackPanel VerticalAlignment="Center" Margin="{DynamicResource Margin-Small-Horizontal}">
-                                            <TextBlock Classes="SubTitle Bright" FontWeight="Normal" TextTrimming="CharacterEllipsis"
-                                                       Text="{Binding FriendlyName}" />
-                                            <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Author}" />
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding StatusString}" />
-                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding VersionString}" />
-                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="10,0,10,0"
-                                                    Spacing="{DynamicResource Spacing-Small}"
-                                                    IsVisible="{Binding $parent[ListBoxItem].IsSelected}">
-                                            <Button Classes="HalfTransparent IconButton" ToolTip.Tip="Open plugin settings, in-game hotkey: Ctrl+Alt+/"
-                                                    IsVisible="{Binding HasSettingsMenu}" Click="PluginSettingsButton_Click">
-                                                <Image Source="{DynamicResource IconsConfiguration_SettingIcon}" />
-                                            </Button>
-                                            <Button Classes="HalfTransparent IconButton Details" ToolTip.Tip="Show details"
-                                                    Click="PluginDetailsButton_Click">
-                                                <Image Source="{DynamicResource IconsConfiguration_OpenDetailsIcon}" />
-                                            </Button>
-                                        </StackPanel>
-                                        <CheckBox Grid.Column="4" VerticalAlignment="Center" Margin="0,0,10,0"
-                                                  IsChecked="{Binding DraftEnabled}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
-                </bb:BeveledBorder>
-
-                <!-- Options -->
-                <bb:BeveledBorder Grid.Row="1" Grid.Column="2" Classes="PrimaryPanel" />
-                <bb:BeveledBorder Grid.Row="1" Grid.Column="2" Classes="PrimaryBorder">
-                    <DockPanel>
-                        <Grid DockPanel.Dock="Top" Height="65">
-                            <bb:BeveledBorder Opacity="0.5" Bevel="3,3,0,0" Background="{DynamicResource Gray-400}" />
-                            <TextBlock VerticalAlignment="Center" Margin="15,0,15,0"
-                                       FontSize="{DynamicResource Text-Size-MediumVariant1}" Text="Options" />
-                        </Grid>
-                        <StackPanel Margin="{DynamicResource Margin-Extra-Large}" Spacing="16">
-                            <Button Name="ProfilesButton" Classes="Menu" HorizontalAlignment="Stretch"
-                                    ToolTip.Tip="Load or edit profiles" Click="ProfilesButton_OnClick">
-                                <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Profiles" />
-                            </Button>
-                            <Button Name="SourcesButton" Classes="Menu" HorizontalAlignment="Stretch" IsVisible="False"
-                                    ToolTip.Tip="Add or remove plugin sources" Click="SourcesButton_Click">
-                                <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Sources" />
-                            </Button>
-                            <CheckBox Name="ConsentBox" ToolTip.Tip="Consent to use your data for usage tracking"
-                                      IsChecked="{Binding ConsentGiven}" Click="ConsentBox_Click">
-                                <TextBlock Classes="SubTitle Bright" Text="Track Usage" />
-                            </CheckBox>
-                        </StackPanel>
-                    </DockPanel>
-                </bb:BeveledBorder>
+                <vm2:GamePanel Grid.Column="2" Title="Options">
+                    <StackPanel Margin="{DynamicResource Margin-Extra-Large}" Spacing="16">
+                        <Button Name="ProfilesButton" Classes="Menu" HorizontalAlignment="Stretch"
+                                ToolTip.Tip="Load or edit profiles" Click="ProfilesButton_OnClick">
+                            <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Profiles" />
+                        </Button>
+                        <Button Name="SourcesButton" Classes="Menu" HorizontalAlignment="Stretch" IsVisible="False"
+                                ToolTip.Tip="Add or remove plugin sources" Click="SourcesButton_Click">
+                            <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Sources" />
+                        </Button>
+                        <CheckBox Name="ConsentBox" ToolTip.Tip="Consent to use your data for usage tracking"
+                                  IsChecked="{Binding ConsentGiven}" Click="ConsentBox_Click">
+                            <TextBlock Classes="SubTitle Bright" Text="Track Usage" />
+                        </CheckBox>
+                    </StackPanel>
+                </vm2:GamePanel>
             </Grid>
 
             <!-- Mods list: kept for when Pulsar enables mod plugins again. -->
@@ -124,14 +84,6 @@
                 <Button Name="ModAddButton" Click="ModAddButton_Click" />
             </StackPanel>
 
-            <Button Canvas.Bottom="56" Canvas.Left="56" Classes="Menu" VerticalAlignment="Center"
-                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="CancelButton_OnClick">
-                <Grid Width="296" HorizontalAlignment="Stretch">
-                    <Image Source="{DynamicResource MenuAvaloniaConfiguration_BackIcon}" Height="40" Width="34"
-                           Margin="{DynamicResource Margin-Back-Icon}" HorizontalAlignment="Left" />
-                    <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="{loc:Loc TextKey=GenericBack}" />
-                </Grid>
-            </Button>
             <Button Name="ApplyButton" Canvas.Bottom="56" Canvas.Right="56" Classes="Menu" VerticalAlignment="Center"
                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="ApplyButton_OnClick">
                 <Grid Width="296" HorizontalAlignment="Stretch">
@@ -139,5 +91,5 @@
                 </Grid>
             </Button>
         </Canvas>
-    </Grid>
+    </vm2:ScreenFrame>
 </UserControl>

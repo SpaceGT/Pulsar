@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Views;
 using Pulsar.Shared.Config;
@@ -30,7 +30,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
     public SourceInfoScreenViewModel(SourcesScreenViewModel vm, SourceViewModel sourceVm)
     {
-        KeepsOtherScreensVisible = false;
+        KeepsOtherScreensVisible = true;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
 

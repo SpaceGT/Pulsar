@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Views;
 using Pulsar.Shared.Config;
@@ -19,7 +19,7 @@ internal class SourceWarningScreenViewModel : ScreenViewModel
         sourcesConfig = config;
         OnAcknowledge = onAcknowledge;
 
-        KeepsOtherScreensVisible = false;
+        KeepsOtherScreensVisible = true;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
         InitializeInputContext();
