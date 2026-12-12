@@ -40,6 +40,7 @@ public class Loader
             (_, true) => StatsMode.Full,
             _ => StatsMode.Anonymous,
         };
+        AskDataConsent();
 
         // Check harmony version
         Version expectedHarmony = new(ConfigManager.HarmonyVersion);
@@ -74,7 +75,7 @@ public class Loader
             LogFile.Error(message);
 
             string fullMessage = $"{message}\nPulsar cannot continue loading!";
-            Tools.ShowMessageBox(fullMessage, PromptButtons.Ok, PromptIcon.Error);
+            Tools.ShowMessageBox(fullMessage, PromptButtons.Ok, PromptIcon.Error, "Pulsar cannot continue");
 
             Environment.Exit(1);
         }
@@ -129,18 +130,61 @@ public class Loader
         if (manager.SafeMode || !Tools.Interface.TakeEscapePressed())
             return manager.SafeMode;
 
-        PromptResult result = Tools.ShowMessageBox(
-            "Escape pressed: Start the game with user plugins disabled?",
-            PromptButtons.YesNo,
-            PromptIcon.Question
-        );
-        manager.SafeMode = result == PromptResult.Yes;
+        manager.SafeMode = ShowSafeModePrompt() == PromptResult.Yes;
 
         if (manager.SafeMode)
             LogFile.Warn("Safe mode active. No user plugins will be loaded!");
 
         return manager.SafeMode;
     }
+
+    internal static PromptResult ShowSafeModePrompt() =>
+        Tools.ShowMessageBox(
+            "Escape pressed: Start the game with user plugins disabled?",
+            PromptButtons.YesNo,
+            PromptIcon.Question,
+            "Safe mode"
+        );
+
+    private void AskDataConsent()
+    {
+        if (!StatsClient.CanSend || Flags.Current.NoPrompt || !string.IsNullOrEmpty(config.DataHandlingConsentDate))
+            return;
+
+        PromptResult result = ShowConsentPrompt();
+
+        // Closed the window without picking? Ask again next launch.
+        if (result is not (PromptResult.Yes or PromptResult.No))
+            return;
+
+        bool consent = result == PromptResult.Yes;
+        if (consent && !StatsClient.Consent(true))
+        {
+            LogFile.Error("Failed to register player consent on statistics server");
+            StatsClient.Mode = StatsMode.Anonymous;
+            return;
+        }
+
+        config.DataHandlingConsentDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        config.DataHandlingConsent = consent;
+        config.Save();
+    }
+
+    internal static PromptResult ShowConsentPrompt() =>
+        Tools.ShowMessageBox(
+            "Would you like to rate plugins and inform developers?\n\n"
+                + "YES: Pulsar will send the list of enabled plugins to our server each time the game starts. "
+                + "Your Steam ID is sent only in hashed form, which makes it hard to identify you. "
+                + "Plugin usage statistics are kept for up to 90 days. Votes on plugins are preserved indefinitely. "
+                + "Server log files and database backups may be kept up to 90 days. "
+                + "Location of data storage: European Union.\n\n"
+                + "NO: None of your data will be sent to nor stored on our statistics server. "
+                + "Pulsar will still connect to download the statistics shown.\n\n"
+                + "You can change this later in the Pulsar plugin menu.",
+            PromptButtons.YesNo,
+            PromptIcon.Question,
+            "Plugin statistics"
+        );
 
     private void ReportEnabledPlugins()
     {

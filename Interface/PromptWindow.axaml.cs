@@ -19,6 +19,7 @@ internal partial class PromptWindow : Window
         Closed += (_, _) => completion.TrySetResult(PromptResult.Cancel);
 
         Title = request.Caption;
+        CaptionText.Text = request.Caption;
         MessageText.Text = request.Message;
         SetIcon(request.Icon);
 
@@ -27,14 +28,14 @@ internal partial class PromptWindow : Window
             case PromptButtons.YesNoCancel:
                 AddButton("Yes", PromptResult.Yes);
                 AddButton("No", PromptResult.No, true);
-                AddButton("Cancel", PromptResult.Cancel);
+                AddButton("Cancel", PromptResult.Cancel, isCancel: true);
                 break;
             case PromptButtons.YesNo:
                 AddButton("Yes", PromptResult.Yes);
-                AddButton("No", PromptResult.No, true);
+                AddButton("No", PromptResult.No, true, true);
                 break;
             default:
-                AddButton("OK", PromptResult.Ok, true);
+                AddButton("OK", PromptResult.Ok, true, true);
                 break;
         }
     }
@@ -65,14 +66,16 @@ internal partial class PromptWindow : Window
         }
     }
 
-    private void AddButton(string text, PromptResult result, bool isDefault = false)
+    private void AddButton(string text, PromptResult result, bool isDefault = false, bool isCancel = false)
     {
         Button button = new()
         {
             Content = text,
-            MinWidth = 90,
             IsDefault = isDefault,
+            IsCancel = isCancel,
         };
+        if (result is PromptResult.Yes or PromptResult.Ok)
+            button.Classes.Add("primary");
         button.Click += (_, _) =>
         {
             completion.TrySetResult(result);

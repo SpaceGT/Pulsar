@@ -57,6 +57,7 @@ internal partial class SplashWindow : Window
 
         goal = ProgressBar.Minimum;
         ProgressBar.Value = ProgressBar.Minimum;
+        PercentText.Text = "0%";
         velocity = 0;
         boost = false;
     }
@@ -107,6 +108,7 @@ internal partial class SplashWindow : Window
             Math.Min(0, remaining),
             Math.Max(0, remaining)
         );
+        PercentText.Text = $"{ProgressBar.Value * 100:0}%";
     }
 
     private void LoadThrobber()

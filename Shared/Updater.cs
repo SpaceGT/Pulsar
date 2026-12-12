@@ -66,14 +66,14 @@ public class Updater(string repoName)
         return false;
     }
 
-    private static PromptResult ShowUpdatePrompt(Version localVer, Version remoteVer)
+    internal static PromptResult ShowUpdatePrompt(Version localVer, Version remoteVer)
     {
         string prompt =
             $"An update is available for {PulsarName}:\n"
             + $"{localVer.ToString(3)} -> {remoteVer.ToString(3)}\n"
             + "Would you like to update now?";
 
-        return Tools.ShowMessageBox(prompt, PromptButtons.YesNo, PromptIcon.Question);
+        return Tools.ShowMessageBox(prompt, PromptButtons.YesNo, PromptIcon.Question, "Update available");
     }
 
     public static void GameUpdatePrompt(Version oldVersion, Version newVersion, int fieldCount)
@@ -93,7 +93,7 @@ public class Updater(string repoName)
             + "Snapshots of the Plugin Hub are available if you choose to revert.\n"
             + "Do you wish to continue?";
 
-        PromptResult result = Tools.ShowMessageBox(prompt, PromptButtons.YesNo, PromptIcon.Warning);
+        PromptResult result = Tools.ShowMessageBox(prompt, PromptButtons.YesNo, PromptIcon.Warning, "Game version changed");
 
         if (result == PromptResult.No)
             Environment.Exit(0);
@@ -126,13 +126,13 @@ public class Updater(string repoName)
         Environment.Exit(1);
     }
 
-    private static void ShowUpdateError()
+    internal static void ShowUpdateError()
     {
         string prompt =
             $"An error occurred while updating {PulsarName}!\n"
             + "Please check the log for more information!";
 
-        Tools.ShowMessageBox(prompt, PromptButtons.Ok, PromptIcon.Error);
+        Tools.ShowMessageBox(prompt, PromptButtons.Ok, PromptIcon.Error, "Update failed");
     }
 
     private void Update()
@@ -353,7 +353,7 @@ file static class LinuxUpdater
             + "It WILL BE CLEANED if you update!\n\n"
             + folder;
 
-        return Tools.ShowMessageBox(message, PromptButtons.YesNo, PromptIcon.Warning)
+        return Tools.ShowMessageBox(message, PromptButtons.YesNo, PromptIcon.Warning, "Confirm install folder")
             == PromptResult.Yes;
     }
 
