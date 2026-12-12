@@ -17,7 +17,7 @@ using Pulsar.Shared.Config;
 namespace Pulsar.Modern.Patch;
 
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(GameApp), "StartPlayerExperienceAsync")]
+[HarmonyPatch(typeof(Keen.Game2.Game2), "StartPlayerExperienceAsync")]
 internal class Patch_PulsarShortcuts
 {
     public static bool ReloadKeyPressed = false;
@@ -60,7 +60,7 @@ internal class Patch_PulsarShortcuts
         if (keyboard.GetDigitalState(KeyboardInputs.OemForwardSlash) && pluginsScreen == null)
             ScreenTools
                 .GetSharedUIComponent()
-                .CreateScreen<PluginConfigurationScreen>(
+                .CreateScreen(
                     new PluginConfigurationScreenViewModel(ConfigManager.Instance.List),
                     true
                 );

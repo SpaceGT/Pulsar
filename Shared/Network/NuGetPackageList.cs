@@ -1,13 +1,10 @@
 ﻿using System.Linq;
 using System.Xml.Serialization;
-using ProtoBuf;
 
 namespace Pulsar.Shared.Network;
 
-[ProtoContract]
 public class NuGetPackageList
 {
-    [ProtoMember(2)]
     [XmlElement("PackageReference")]
     public NuGetPackageId[] PackageIds { get; set; }
 

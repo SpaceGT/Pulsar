@@ -2,12 +2,10 @@
 using System.Linq;
 using System.Reflection;
 using System.Xml.Serialization;
-using ProtoBuf;
 using Pulsar.Shared.Config;
 
 namespace Pulsar.Shared.Data;
 
-[ProtoContract]
 public class ModPlugin : PluginData
 {
     public override bool IsLocal => false;

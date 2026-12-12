@@ -1,7 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Input;
 using HarmonyLib;
-using Keen.Game2;
 using Keen.VRage.Client.EngineComponents;
 using Keen.VRage.Core;
 using Keen.VRage.Library.Utils;
@@ -13,7 +12,7 @@ using Pulsar.Shared.Arguments;
 namespace Pulsar.Modern.Patch;
 
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(GameApp), "StartPlayerExperienceAsync")]
+[HarmonyPatch(typeof(Keen.Game2.Game2), "StartPlayerExperienceAsync")]
 // This is the eariest point where we can safely interact with the game's subsystems.
 internal static class Patch_AfterEngineInit
 {

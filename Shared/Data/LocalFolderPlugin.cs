@@ -203,7 +203,11 @@ public class LocalFolderPlugin : PluginData
                 RedirectStandardError = true,
                 CreateNoWindow = true,
                 FileName = "git",
-                Arguments = "-c core.fsmonitor=false ls-files --cached --others --exclude-standard",
+                // safe.directory=*: the folder is often owned by another user than the
+                // one running the game or server (e.g. a Windows service account). Its code
+                // gets compiled and run anyway, so git's ownership check only breaks the list.
+                Arguments =
+                    "-c safe.directory=* -c core.fsmonitor=false ls-files --cached --others --exclude-standard",
                 WorkingDirectory = folder,
             };
 

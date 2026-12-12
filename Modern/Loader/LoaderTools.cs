@@ -2,14 +2,12 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using System.Linq;
-using HarmonyLib;
 using Keen.Game2;
 using Keen.Game2.Client.UI.InGame;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
+using Keen.Game2.Game.SessionComponents;
 using Keen.VRage.Core;
-using Keen.VRage.Core.Platform.CrashReporting;
 using Keen.VRage.Library.Threading;
 using Keen.VRage.Library.Utils;
 using Pulsar.Modern.Screens;
@@ -26,7 +24,7 @@ internal static class LoaderTools
     public static void AskToRestart()
     {
         bool isInGame =
-            Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>().MainMenu is null;
+            Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>().MainMenuBootstrap is null;
 
         void RestartGame()
         {
@@ -57,7 +55,8 @@ internal static class LoaderTools
                     {
                         var inGameUi = Singleton<VRageCore>
                             .Instance.Engine.Get<GameAppComponent>()
-                            .ClientSession.SessionComponents.Get<SessionInGameUISessionComponent>();
+                            .GameBootstrap.GameClient.CoreEntity.TryGet<WorldSessionComponent>()
+                            .OwnedSession.SessionComponents.Get<SessionInGameUISessionComponent>();
 
                         inGameUi.SaveAndExecute(afterMenu).SkipWait();
                     },

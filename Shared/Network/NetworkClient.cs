@@ -16,9 +16,6 @@ internal static class NetworkClient
     private static CancellationTokenSource ResponseTimeout() =>
         new(TimeSpan.FromMilliseconds(ConfigManager.Instance.Core.NetworkTimeout));
 
-    private static CancellationTokenSource DownloadTimeout() =>
-        new(TimeSpan.FromMilliseconds(ConfigManager.Instance.Core.DownloadTimeout));
-
     public static async Task<string> GetStringAsync(Uri uri)
     {
         using HttpRequestMessage request = CreateRequest(HttpMethod.Get, uri);
@@ -32,13 +29,10 @@ internal static class NetworkClient
         return await SendStringRequestAsync(request).ConfigureAwait(false);
     }
 
-    public static async Task<Stream> GetStreamAsync(Uri uri, string accept = null)
+    public static async Task<Stream> GetStreamAsync(Uri uri)
     {
         using CancellationTokenSource timeout = ResponseTimeout();
         using HttpRequestMessage request = CreateRequest(HttpMethod.Get, uri);
-
-        if (accept is not null)
-            request.Headers.Accept.ParseAdd(accept);
 
         using HttpResponseMessage response = await Client
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
@@ -68,8 +62,24 @@ internal static class NetworkClient
     private static async Task CopyDownloadAsync(HttpResponseMessage response, Stream output)
     {
         using Stream input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-        using CancellationTokenSource timeout = DownloadTimeout();
-        await input.CopyToAsync(output, CopyBufferSize, timeout.Token).ConfigureAwait(false);
+        using CancellationTokenSource timeout = ResponseTimeout();
+#if NETFRAMEWORK
+        // Framework streams can ignore cancellation once a read has started.
+        using CancellationTokenRegistration registration = timeout.Token.Register(input.Dispose);
+#endif
+        byte[] buffer = new byte[CopyBufferSize];
+
+        while (true)
+        {
+            int read = await input
+                .ReadAsync(buffer, 0, buffer.Length, timeout.Token)
+                .ConfigureAwait(false);
+            if (read == 0)
+                return;
+
+            timeout.CancelAfter(ConfigManager.Instance.Core.NetworkTimeout);
+            await output.WriteAsync(buffer, 0, read, timeout.Token).ConfigureAwait(false);
+        }
     }
 
     private static async Task<string> SendStringRequestAsync(HttpRequestMessage request)

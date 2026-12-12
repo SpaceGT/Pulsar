@@ -1,10 +1,12 @@
 ﻿using System.Linq;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
 
+[ViewFor(typeof(AddRemoteSourceScreen))]
 internal class AddRemoteSourceScreenViewModel : ScreenViewModel
 {
     public enum RemoteSourceType

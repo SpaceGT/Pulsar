@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using Pulsar.Shared;
@@ -135,6 +133,7 @@ public static class LoaderTools
 
     public static void Restart(bool autoRejoin = false, bool? debugger = null)
     {
+        SaveTextureCache();
         Shared.Launcher.ReleaseInstanceLock();
         Launcher.Game.DiscordRpc?.Dispose();
         Start(autoRejoin, debugger ?? Debugger.IsAttached);
@@ -162,68 +161,31 @@ public static class LoaderTools
         Process.Start(startInfo);
     }
 
-    /// <summary>
-    /// This method attempts to disable JIT compiling for the assembly.
-    /// This method will force any member access exceptions by methods to be thrown now instead of later.
-    /// </summary>
-    public static void Precompile(Assembly a)
+    internal static void SaveTextureCache()
     {
-        Type[] types;
         try
         {
-            types = a.GetTypes();
+            object fileTextures = AccessTools
+                .Field("VRage.Render11.Common.MyManagers:FileTextures")
+                ?.GetValue(null);
+
+            if (fileTextures is null)
+                return;
+
+            object cache = AccessTools
+                .DeclaredField(fileTextures.GetType(), "m_lowMipMapTextureCache")
+                .GetValue(fileTextures);
+
+            if (cache is null)
+                return;
+
+            AccessTools
+                .DeclaredMethod(cache.GetType(), "Save", [typeof(bool)])
+                .Invoke(cache, [false]);
         }
-        catch (ReflectionTypeLoadException e)
+        catch (Exception e)
         {
-            StringBuilder sb = new();
-            sb.AppendLine("LoaderExceptions: ");
-            foreach (Exception e2 in e.LoaderExceptions)
-                sb.Append(e2).AppendLine();
-            LogFile.WriteLine(sb.ToString());
-            throw;
+            LogFile.Warn($"Failed to save the low mip texture cache: {e}");
         }
-
-        foreach (Type t in types)
-        {
-            // Static constructors allow for early code execution which can cause issues later in the game
-            if (HasStaticConstructor(t))
-                continue;
-
-            foreach (
-                MethodInfo m in t.GetMethods(
-                    BindingFlags.DeclaredOnly
-                        | BindingFlags.NonPublic
-                        | BindingFlags.Public
-                        | BindingFlags.Instance
-                        | BindingFlags.Static
-                )
-            )
-            {
-                if (m.HasAttribute<HarmonyReversePatch>())
-                    throw new Exception(
-                        "Harmony attribute 'HarmonyReversePatch' found on the method '"
-                            + m.Name
-                            + "' is not compatible with Pulsar!"
-                    );
-                Precompile(m);
-            }
-        }
-    }
-
-    private static void Precompile(MethodInfo m)
-    {
-        if (!m.IsAbstract && !m.ContainsGenericParameters)
-            RuntimeHelpers.PrepareMethod(m.MethodHandle);
-    }
-
-    private static bool HasStaticConstructor(Type t)
-    {
-        return t.GetConstructors(
-                BindingFlags.Public
-                    | BindingFlags.Static
-                    | BindingFlags.NonPublic
-                    | BindingFlags.Instance
-            )
-            .Any(c => c.IsStatic);
     }
 }

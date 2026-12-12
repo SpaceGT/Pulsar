@@ -29,7 +29,6 @@ public partial class PluginsScreen : PluginScreenBase
         if (!Design.IsDesignMode)
         {
             SourcesButton.IsVisible = Flags.Current.CustomSources;
-            RefreshButton.IsVisible = !Flags.Current.CustomSources;
             ConsentBox.IsVisible = StatsClient.CanSend;
         }
         else
@@ -105,15 +104,7 @@ public partial class PluginsScreen : PluginScreenBase
             ((PluginsScreenViewModel)DataContext).ReplaceDraft
         );
 
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen<ProfilesScreen.ProfilesScreen>(viewModel, true);
-    }
-
-    private void RefreshButton_Click(object sender, RoutedEventArgs e)
-    {
-        ((PluginsScreenViewModel)DataContext).RefreshSources();
-        RefreshButton.IsEnabled = false;
+        ScreenTools.GetSharedUIComponent().CreateScreen(viewModel, true);
     }
 
     private void PluginAddButton_Click(object sender, RoutedEventArgs e)
@@ -127,9 +118,7 @@ public partial class PluginsScreen : PluginScreenBase
                 UpdateConsentCheckbox();
             }
         );
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen<AddPluginScreen.AddPluginScreen>(viewModel, true);
+        ScreenTools.GetSharedUIComponent().CreateScreen(viewModel, true);
     }
 
     private void ModAddButton_Click(object sender, RoutedEventArgs e)
@@ -143,9 +132,7 @@ public partial class PluginsScreen : PluginScreenBase
                 UpdateConsentCheckbox();
             }
         );
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen<AddPluginScreen.AddPluginScreen>(viewModel, true);
+        ScreenTools.GetSharedUIComponent().CreateScreen(viewModel, true);
     }
 
     private void ConsentBox_Click(object sender, RoutedEventArgs e)
@@ -184,7 +171,7 @@ public partial class PluginsScreen : PluginScreenBase
         if (e.ClickCount > 1)
             ScreenTools
                 .GetSharedUIComponent()
-                .CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
+                .CreateScreen(
                     new PluginDetailsScreenViewModel(
                         ((PluginsScreenViewModel)DataContext).SelectedPlugin,
                         UpdateConsentCheckbox
@@ -214,7 +201,7 @@ public partial class PluginsScreen : PluginScreenBase
         if (e.ClickCount > 1)
             ScreenTools
                 .GetSharedUIComponent()
-                .CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
+                .CreateScreen(
                     new PluginDetailsScreenViewModel(
                         ((PluginsScreenViewModel)DataContext).SelectedModPlugin,
                         UpdateConsentCheckbox
@@ -232,7 +219,7 @@ public partial class PluginsScreen : PluginScreenBase
     {
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
+            .CreateScreen(
                 new PluginDetailsScreenViewModel(
                     ((PluginsScreenViewModel)DataContext).SelectedPlugin,
                     UpdateConsentCheckbox
@@ -245,7 +232,7 @@ public partial class PluginsScreen : PluginScreenBase
     {
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
+            .CreateScreen(
                 new PluginDetailsScreenViewModel(
                     ((PluginsScreenViewModel)DataContext).SelectedModPlugin,
                     UpdateConsentCheckbox
@@ -259,14 +246,14 @@ public partial class PluginsScreen : PluginScreenBase
         if (((PluginsScreenViewModel)DataContext).Sources.ShowWarning)
             ScreenTools
                 .GetSharedUIComponent()
-                .CreateScreen<SourceWarningScreen>(
+                .CreateScreen(
                     new SourceWarningScreenViewModel(
                         ((PluginsScreenViewModel)DataContext).Sources,
                         delegate
                         {
                             ScreenTools
                                 .GetSharedUIComponent()
-                                .CreateScreen<SourcesScreen.SourcesScreen>(
+                                .CreateScreen(
                                     new SourcesScreenViewModel(
                                         ((PluginsScreenViewModel)DataContext).Sources,
                                         delegate
@@ -285,7 +272,7 @@ public partial class PluginsScreen : PluginScreenBase
         else
             ScreenTools
                 .GetSharedUIComponent()
-                .CreateScreen<SourcesScreen.SourcesScreen>(
+                .CreateScreen(
                     new SourcesScreenViewModel(
                         ((PluginsScreenViewModel)DataContext).Sources,
                         delegate

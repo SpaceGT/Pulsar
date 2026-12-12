@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 using Newtonsoft.Json.Linq;
 
 namespace Pulsar.Shared.Network;
@@ -13,47 +12,7 @@ public static class GitHub
     internal static bool IsTokenHost(Uri uri) =>
         uri.Scheme == Uri.UriSchemeHttps && uri.Host is "api.github.com" or "codeload.github.com";
 
-    private const string CommitInfo = "https://api.github.com/repos/{0}/commits/{1}";
     private const string ReleaseInfo = "https://api.github.com/repos/{0}/releases";
-    private const string FetchRepo = "https://api.github.com/repos/{0}/zipball/{1}";
-    private const string FetchFile = "https://api.github.com/repos/{0}/contents/{1}?ref={2}";
-    private const string RawContent = "application/vnd.github.raw+json";
-
-    public static Stream GetRepoArchive(string repo, string reference)
-    {
-        reference = Uri.EscapeDataString(reference);
-        Uri uri = new(string.Format(FetchRepo, repo, reference), UriKind.Absolute);
-        LogFile.WriteLine("Downloading " + uri);
-        return NetworkClient.GetStreamAsync(uri).GetAwaiter().GetResult();
-    }
-
-    public static Stream GetRepoFile(string repo, string reference, string file)
-    {
-        reference = Uri.EscapeDataString(reference);
-        file = Uri.EscapeDataString(file.TrimStart('/')).Replace("%2F", "/");
-        Uri uri = new(string.Format(FetchFile, repo, file, reference), UriKind.Absolute);
-        LogFile.WriteLine("Downloading " + uri);
-        return NetworkClient.GetStreamAsync(uri, RawContent).GetAwaiter().GetResult();
-    }
-
-    public static bool GetRepoHash(string repo, string reference, out string hash)
-    {
-        hash = null;
-        LogFile.WriteLine("Hashing " + repo + "/" + reference);
-
-        try
-        {
-            string text = GetText(string.Format(CommitInfo, repo, reference));
-            hash = JObject.Parse(text)["sha"].ToString();
-        }
-        catch (Exception e)
-        {
-            LogFile.Error("Error while fetching repository hash: " + e);
-            return false;
-        }
-
-        return true;
-    }
 
     public static bool GetReleaseVersion(string repo, out Version version, bool beta = false)
     {

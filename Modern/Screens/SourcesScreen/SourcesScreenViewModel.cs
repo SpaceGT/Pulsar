@@ -7,6 +7,7 @@ using System.Linq;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 using Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
 using Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 using Pulsar.Protocol.Interface;
@@ -15,6 +16,7 @@ using Pulsar.Shared.Config;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
+[ViewFor(typeof(SourcesScreen))]
 internal class SourcesScreenViewModel : ScreenViewModel
 {
     public ObservableCollection<SourceViewModel> HubSources { get; private set; } = [];
@@ -212,10 +214,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
     {
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen<SourceInfoScreen.SourceInfoScreen>(
-                new SourceInfoScreenViewModel(this, vm),
-                true
-            );
+            .CreateScreen(new SourceInfoScreenViewModel(this, vm), true);
     }
 
     public void OpenAddRemoteSourceScreen(
@@ -224,46 +223,40 @@ internal class SourcesScreenViewModel : ScreenViewModel
     {
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen<AddRemoteSourceScreen.AddRemoteSourceScreen>(
-                new AddRemoteSourceScreenViewModel(this, sourceType),
-                true
-            );
+            .CreateScreen(new AddRemoteSourceScreenViewModel(this, sourceType), true);
     }
 
     public void AddLocalHub()
     {
-        Tools.OpenFolderDialog(
-            "Open a local plugin hub folder",
-            (folder) =>
+        Tools.OpenFolderDialog("Open a local plugin hub folder", (folder) =>
+        {
+            folder = Path.GetFullPath(folder);
+            bool exists = HubSources.Any(p =>
+                p.Config is LocalHubConfig localHub && Tools.PathsEqual(localHub.Folder, folder)
+            );
+            if (exists)
             {
-                folder = Path.GetFullPath(folder);
-                bool exists = HubSources.Any(p =>
-                    p.Config is LocalHubConfig localHub && Tools.PathsEqual(localHub.Folder, folder)
+                var definition = ScreenTools.GetDefaultOkDialog();
+                definition.Title = ScreenTools.GetKeyFromString("Pulsar");
+                definition.Content = ScreenTools.GetKeyFromString(
+                    $"That local hub already exists!"
                 );
-                if (exists)
-                {
-                    var definition = ScreenTools.GetDefaultOkDialog();
-                    definition.Title = ScreenTools.GetKeyFromString("Pulsar");
-                    definition.Content = ScreenTools.GetKeyFromString(
-                        $"That local hub already exists!"
-                    );
 
-                    ScreenTools
-                        .GetSharedUIComponent()
-                        .ShowDialog(new OneOptionDialogViewModel(definition));
-                    return;
-                }
-
-                LocalHubConfig hub = new()
-                {
-                    Name = new DirectoryInfo(folder).Name,
-                    Folder = folder,
-                    Enabled = true,
-                };
-
-                ModifySource(new(hub), true, false);
+                ScreenTools
+                    .GetSharedUIComponent()
+                    .ShowDialog(new OneOptionDialogViewModel(definition));
+                return;
             }
-        );
+
+            LocalHubConfig hub = new()
+            {
+                Name = new DirectoryInfo(folder).Name,
+                Folder = folder,
+                Enabled = true,
+            };
+
+            ModifySource(new(hub), true, false);
+        });
     }
 
     public void AddDevFolder()

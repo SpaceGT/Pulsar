@@ -10,7 +10,7 @@ using Pulsar.Shared.Data;
 namespace Pulsar.Modern.Patch;
 
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(GameApp), "CreateEngine")]
+[HarmonyPatch(typeof(Keen.Game2.Game2), "CreateEngine")]
 internal class Patch_UpdateMods
 {
     private static void Postfix()
