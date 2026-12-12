@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.UI.AvaloniaInterface.Services;
@@ -18,10 +19,6 @@ namespace Pulsar.Modern.Screens.PluginsScreen;
 [NeedsWindowStyles]
 public partial class PluginsScreen : PluginScreenBase
 {
-    private Control selectedPluginControl;
-
-    private Control selectedModPluginControl;
-
     public PluginsScreen()
     {
         InitializeComponent();
@@ -50,15 +47,8 @@ public partial class PluginsScreen : PluginScreenBase
     private void RefreshPluginLists()
     {
         ((PluginsScreenViewModel)DataContext).RefreshPluginLists();
-
-        if (selectedPluginControl != null)
-            ((IPseudoClasses)selectedPluginControl.Classes).Remove(":selected");
-
-        if (selectedModPluginControl != null)
-            ((IPseudoClasses)selectedModPluginControl.Classes).Remove(":selected");
-
-        selectedPluginControl = null;
-        selectedModPluginControl = null;
+        PluginsList.SelectedItem = null;
+        ModsList.SelectedItem = null;
     }
 
     private void UpdateConsentCheckbox()
@@ -150,64 +140,16 @@ public partial class PluginsScreen : PluginScreenBase
         ((PluginsScreenViewModel)DataContext).ShowConsentScreen();
     }
 
-    private void PluginItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)
+    private void PluginsList_DoubleTapped(object sender, TappedEventArgs e)
     {
-        if (selectedPluginControl != null)
-            ((IPseudoClasses)selectedPluginControl.Classes).Remove(":selected");
-
-        selectedPluginControl = (Control)sender;
-        ((IPseudoClasses)selectedPluginControl.Classes).Add(":selected");
-
-        ScreenTools.PlayClickSound((Control)sender);
-
-        ((PluginsScreenViewModel)DataContext).SelectedPlugin = (PluginViewModel)
-            ((Control)sender).DataContext;
-
-        PluginSettingsButton.IsEnabled = ((PluginsScreenViewModel)DataContext)
-            .SelectedPlugin
-            .HasSettingsMenu;
-        PluginDetailsButton.IsEnabled = true;
-
-        if (e.ClickCount > 1)
-            ScreenTools
-                .GetSharedUIComponent()
-                .CreateScreen(
-                    new PluginDetailsScreenViewModel(
-                        ((PluginsScreenViewModel)DataContext).SelectedPlugin,
-                        UpdateConsentCheckbox
-                    ),
-                    true
-                );
+        if (PluginsList.SelectedItem != null)
+            PluginDetailsButton_Click(sender, e);
     }
 
-    private void ModPluginItem_PointerPressed(
-        object sender,
-        Avalonia.Input.PointerPressedEventArgs e
-    )
+    private void ModsList_DoubleTapped(object sender, TappedEventArgs e)
     {
-        if (selectedModPluginControl != null)
-            ((IPseudoClasses)selectedModPluginControl.Classes).Remove(":selected");
-
-        selectedModPluginControl = (Control)sender;
-        ((IPseudoClasses)selectedModPluginControl.Classes).Add(":selected");
-
-        ScreenTools.PlayClickSound((Control)sender);
-
-        ((PluginsScreenViewModel)DataContext).SelectedModPlugin = (PluginViewModel)
-            ((Control)sender).DataContext;
-
-        ModDetailsButton.IsEnabled = true;
-
-        if (e.ClickCount > 1)
-            ScreenTools
-                .GetSharedUIComponent()
-                .CreateScreen(
-                    new PluginDetailsScreenViewModel(
-                        ((PluginsScreenViewModel)DataContext).SelectedModPlugin,
-                        UpdateConsentCheckbox
-                    ),
-                    true
-                );
+        if (ModsList.SelectedItem != null)
+            ModDetailsButton_Click(sender, e);
     }
 
     private void PluginSettingsButton_Click(object sender, RoutedEventArgs e)
