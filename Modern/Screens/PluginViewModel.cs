@@ -165,7 +165,7 @@ internal class PluginViewModel : AttachedViewModel
 
     public static PluginViewModel GetDummyPlugin()
     {
-        GitHubPlugin dummyPlugin = new()
+        GitPlugin dummyPlugin = new()
         {
             Source = "PluginHub",
             Status = PluginStatus.Updated,

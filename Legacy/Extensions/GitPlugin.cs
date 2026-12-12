@@ -5,29 +5,29 @@ using Sandbox.Graphics.GUI;
 
 namespace Pulsar.Legacy.Extensions;
 
-internal static class GitHubPluginExtensions
+internal static class GitPluginExtensions
 {
     public static void AddDetailControls(
-        this GitHubPlugin gitHubPlugin,
+        this GitPlugin gitPlugin,
         PluginDetailMenu screen,
         MyGuiControlBase bottomControl,
         out MyGuiControlBase topControl
     )
     {
-        if (gitHubPlugin.AlternateVersions is null || gitHubPlugin.AlternateVersions.Length == 0)
+        if (gitPlugin.AlternateVersions is null || gitPlugin.AlternateVersions.Length == 0)
         {
             topControl = null;
             return;
         }
 
-        var draftConfig = (GitHubPluginConfig)screen.draft.GetData(gitHubPlugin.Id);
+        var draftConfig = (GitHubPluginConfig)screen.draft.GetData(gitPlugin.Id);
 
         MyGuiControlCombobox versionDropdown = new();
         versionDropdown.AddItem(-1, "Default");
         int selectedKey = -1;
-        for (int i = 0; i < gitHubPlugin.AlternateVersions.Length; i++)
+        for (int i = 0; i < gitPlugin.AlternateVersions.Length; i++)
         {
-            GitHubPlugin.GitHubSource version = gitHubPlugin.AlternateVersions[i];
+            GitPlugin.GitHubSource version = gitPlugin.AlternateVersions[i];
             versionDropdown.AddItem(i, version.Name);
             if (version.Name == draftConfig?.SelectedVersion)
                 selectedKey = i;
@@ -38,7 +38,7 @@ internal static class GitHubPluginExtensions
         {
             int selectedKey = (int)versionDropdown.GetSelectedKey();
             if (selectedKey >= 0)
-                draftConfig.SelectedVersion = gitHubPlugin.AlternateVersions[selectedKey].Name;
+                draftConfig.SelectedVersion = gitPlugin.AlternateVersions[selectedKey].Name;
             else
                 draftConfig.SelectedVersion = null;
         };
@@ -52,10 +52,10 @@ internal static class GitHubPluginExtensions
         topControl = lblVersion;
     }
 
-    public static void Show(this GitHubPlugin gitHubPlugin)
+    public static void Show(this GitPlugin gitPlugin)
     {
         MyGuiSandbox.OpenUrl(
-            $"https://github.com/{gitHubPlugin.RepoId}",
+            $"https://github.com/{gitPlugin.RepoId}",
             UrlOpenMode.SteamOrExternalWithConfirm
         );
     }

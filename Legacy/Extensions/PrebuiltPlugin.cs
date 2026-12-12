@@ -4,11 +4,11 @@ using Sandbox.Graphics.GUI;
 
 namespace Pulsar.Legacy.Extensions;
 
-internal static class LocalPluginExtensions
+internal static class PrebuiltPluginExtensions
 {
-    public static void Show(this LocalPlugin localPlugin)
+    public static void Show(this PrebuiltPlugin prebuiltPlugin)
     {
-        Tools.ShowInFileManager(localPlugin.Dll);
+        Tools.ShowInFileManager(prebuiltPlugin.Dll);
     }
 
     public static void GetDescriptionText(MyGuiControlMultilineText textbox)

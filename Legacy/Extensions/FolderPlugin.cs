@@ -6,16 +6,16 @@ using Sandbox.Graphics.GUI;
 
 namespace Pulsar.Legacy.Extensions;
 
-internal static class LocalFolderPluginExtensions
+internal static class FolderPluginExtensions
 {
     public static void AddDetailControls(
-        this LocalFolderPlugin localFolderPlugin,
+        this FolderPlugin folderPlugin,
         PluginDetailMenu screen,
         MyGuiControlBase bottomControl,
         out MyGuiControlBase topControl
     )
     {
-        var draftConfig = (LocalFolderConfig)screen.draft.GetData(localFolderPlugin.Id);
+        var draftConfig = (LocalFolderConfig)screen.draft.GetData(folderPlugin.Id);
 
         MyGuiControlCombobox releaseDropdown = new();
         releaseDropdown.AddItem(0, "Release");
@@ -34,8 +34,8 @@ internal static class LocalFolderPluginExtensions
         topControl = releaseDropdown;
     }
 
-    public static void Show(this LocalFolderPlugin localFolderPlugin)
+    public static void Show(this FolderPlugin folderPlugin)
     {
-        Tools.ShowInFileManager(localFolderPlugin.Folder);
+        Tools.ShowInFileManager(folderPlugin.Folder);
     }
 }

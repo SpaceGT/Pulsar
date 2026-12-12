@@ -19,12 +19,12 @@ public partial class GithubPluginControls : UserControl
         if ((PluginDetailsScreenViewModel)DataContext == null)
             return;
 
-        if (((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is not GitHubPlugin)
+        if (((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is not GitPlugin)
             return;
 
         if (
             (
-                (GitHubPlugin)((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData
+                (GitPlugin)((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData
             ).AlternateVersions
             is null
         )
@@ -32,7 +32,7 @@ public partial class GithubPluginControls : UserControl
 
         foreach (
             var item in (
-                (GitHubPlugin)((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData
+                (GitPlugin)((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData
             ).AlternateVersions
         )
         {

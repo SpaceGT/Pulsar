@@ -195,7 +195,7 @@ public class PluginList : IEnumerable<PluginData>
             return;
 
         string folder = Path.GetFullPath(source.Folder);
-        LocalFolderPlugin local = new(folder, source.File) { Source = "DevFolder" };
+        FolderPlugin local = new(folder, source.File) { Source = "DevFolder" };
         LoadPluginData(local);
         devFolderPlugins[folder] = local;
     }
@@ -296,7 +296,7 @@ public class PluginList : IEnumerable<PluginData>
         foreach (string dll in EnumerateLocalPlugins())
         {
             string file = Path.GetFullPath(dll);
-            LocalPlugin local = new(file, LocalPluginDir) { Source = "Local" };
+            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Local" };
             LoadPluginData(local);
             localPlugins[file] = local;
         }
@@ -466,7 +466,7 @@ public class PluginList : IEnumerable<PluginData>
         foreach (string dll in EnumerateLocalPlugins())
         {
             string file = Path.GetFullPath(dll);
-            LocalPlugin local = new(file, LocalPluginDir) { Source = "Local" };
+            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Local" };
             LoadPluginData(local);
             localPlugins[file] = local;
         }
