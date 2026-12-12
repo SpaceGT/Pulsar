@@ -2,23 +2,22 @@
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Xml.Serialization;
 using Mono.Cecil;
 using Pulsar.Shared.Assets;
 
 namespace Pulsar.Shared.Data;
 
-public class LocalPlugin : PluginData
+public class PrebuiltPlugin : PluginData
 {
     public override bool IsLocal => true;
     public override bool IsCompiled => false;
 
     public string Dll;
-    private GitHubPlugin github;
+    private PluginAsset[] assets;
 
-    private LocalPlugin() { }
+    private PrebuiltPlugin() { }
 
-    public LocalPlugin(string dll, string localRoot)
+    public PrebuiltPlugin(string dll, string localRoot)
     {
         Dll = dll;
 
@@ -43,7 +42,7 @@ public class LocalPlugin : PluginData
         string dataFile = Path.ChangeExtension(Dll, ".xml");
         // FIXME: Fallback for legacy naming convention
         dataFile = File.Exists(dataFile) ? dataFile : Dll + ".xml";
-        TryLoadDataFile(dataFile);
+        ReadDataFile(dataFile, plugin => assets = plugin.Assets);
     }
 
     private static (string runtimes, string platforms) GetEnvironment(string dll)
@@ -78,7 +77,7 @@ public class LocalPlugin : PluginData
     public override Assembly GetAssembly()
     {
         string directory = Path.GetDirectoryName(Path.GetFullPath(Dll));
-        namedAssets = AssetResolver.ResolveLocal(github?.Assets, directory);
+        namedAssets = AssetResolver.ResolveLocal(assets, directory);
 
         if (File.Exists(Dll))
         {
@@ -87,40 +86,6 @@ public class LocalPlugin : PluginData
             return a;
         }
         return null;
-    }
-
-    private void TryLoadDataFile(string file)
-    {
-        if (!File.Exists(file))
-            return;
-
-        try
-        {
-            XmlSerializer xml = new(typeof(PluginData));
-
-            using StreamReader reader = File.OpenText(file);
-            object resultObj = xml.Deserialize(reader);
-            if (resultObj.GetType() != typeof(GitHubPlugin))
-            {
-                throw new Exception("Xml file is not of type GitHubPlugin!");
-            }
-
-            GitHubPlugin github = (GitHubPlugin)resultObj;
-            Id = github.Id ?? Id;
-            FriendlyName = github.FriendlyName;
-            Tooltip = github.Tooltip;
-            Author = github.Author;
-            Description = github.Description;
-            Runtimes = github.Runtimes ?? Runtimes;
-            Platforms = github.Platforms ?? Platforms;
-            DependencyIds = github.DependencyIds;
-
-            this.github = github;
-        }
-        catch (Exception e)
-        {
-            LogFile.Error($"Error while reading the xml file {file} for {this}: {e}");
-        }
     }
 
     public override void UpdateProfile(Profile draft, bool enabled)

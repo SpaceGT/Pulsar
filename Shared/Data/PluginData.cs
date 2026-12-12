@@ -13,7 +13,7 @@ using Pulsar.Shared.Config;
 
 namespace Pulsar.Shared.Data;
 
-[XmlInclude(typeof(GitHubPlugin))]
+[XmlInclude(typeof(GitPlugin))]
 [XmlInclude(typeof(ModPlugin))]
 public abstract class PluginData : IEquatable<PluginData>
 {
@@ -81,6 +81,36 @@ public abstract class PluginData : IEquatable<PluginData>
     /// Loads the user settings into the plugin.
     /// </summary>
     public virtual void LoadData(PluginDataConfig config) { }
+
+    private protected void ReadDataFile(string file, Action<GitPlugin> load)
+    {
+        if (!File.Exists(file))
+            return;
+
+        try
+        {
+            XmlSerializer xml = new(typeof(PluginData));
+
+            using StreamReader reader = File.OpenText(file);
+            if (xml.Deserialize(reader) is not GitPlugin plugin)
+                throw new InvalidDataException("Xml file is not of type GitHubPlugin!");
+
+            Id = plugin.Id ?? Id;
+            FriendlyName = plugin.FriendlyName;
+            Tooltip = plugin.Tooltip;
+            Author = plugin.Author;
+            Description = plugin.Description;
+            Runtimes = plugin.Runtimes ?? Runtimes;
+            Platforms = plugin.Platforms ?? Platforms;
+            DependencyIds = plugin.DependencyIds;
+
+            load(plugin);
+        }
+        catch (Exception e)
+        {
+            LogFile.Error($"Error while reading the xml file {file} for {this}: {e}");
+        }
+    }
 
     public abstract Assembly GetAssembly();
 

@@ -24,13 +24,12 @@ public partial class PluginDetailsScreen : PluginScreenBase
                 : "Plugin Details";
 
         if (
-            ((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData
-                is GitHubPlugin gitHubPlugin
-            && gitHubPlugin.AlternateVersions is not null
-            && gitHubPlugin.AlternateVersions.Length > 0
+            ((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is GitPlugin gitPlugin
+            && gitPlugin.AlternateVersions is not null
+            && gitPlugin.AlternateVersions.Length > 0
         )
             GithubControls.IsVisible = true;
-        else if (((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is LocalFolderPlugin)
+        else if (((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is FolderPlugin)
             LocalFolderControls.IsVisible = true;
     }
 

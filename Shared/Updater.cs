@@ -98,8 +98,7 @@ public class Updater(string repoName)
         if (result == PromptResult.No)
             Environment.Exit(0);
 
-        GitHubPlugin.ClearGitHubCache();
-        LocalFolderPlugin.ClearDevFolderCache();
+        SourcePlugin.ClearCache();
     }
 
     public void ShowBitrotPrompt()
@@ -157,8 +156,7 @@ public class Updater(string repoName)
 
         string lPulsarPath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
 
-        GitHubPlugin.ClearGitHubCache();
-        LocalFolderPlugin.ClearDevFolderCache();
+        SourcePlugin.ClearCache();
 
 #if NETCOREAPP
         if (!Tools.IsWindows())

@@ -110,13 +110,17 @@ public class SourcesConfig
     public static SourcesConfig Load(string mainDirectory, RemoteHubConfig[] defaultHubs)
     {
         SourcesConfig config;
-        string path = Path.Combine(mainDirectory, "Sources", fileName);
-        if (File.Exists(path))
+        string path = Path.Combine(mainDirectory, fileName);
+
+        // Compatibility with pre-v2.5 Pulsar installs
+        string source = File.Exists(path) ? path : Path.Combine(mainDirectory, "Sources", fileName);
+
+        if (File.Exists(source))
         {
             try
             {
                 XmlSerializer serializer = new(typeof(SourcesConfig));
-                using (FileStream fs = File.OpenRead(path))
+                using (FileStream fs = File.OpenRead(source))
                     config = (SourcesConfig)serializer.Deserialize(fs);
                 config.filePath = path;
                 return config;
