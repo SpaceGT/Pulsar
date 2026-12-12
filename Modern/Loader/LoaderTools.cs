@@ -24,7 +24,7 @@ internal static class LoaderTools
     public static void AskToRestart()
     {
         bool isInGame =
-            Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>().MainMenuBootstrap is null;
+            ScreenTools.GetGameApp().MainMenuBootstrap is null;
 
         void RestartGame()
         {
@@ -53,8 +53,7 @@ internal static class LoaderTools
                 {
                     ConfirmAction = () =>
                     {
-                        var inGameUi = Singleton<VRageCore>
-                            .Instance.Engine.Get<GameAppComponent>()
+                        var inGameUi = ScreenTools.GetGameApp()
                             .GameBootstrap.GameClient.CoreEntity.TryGet<WorldSessionComponent>()
                             .OwnedSession.SessionComponents.Get<SessionInGameUISessionComponent>();
 

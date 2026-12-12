@@ -45,7 +45,15 @@ internal class GameLog : IGameLog
 
 internal static class Game
 {
-    public const uint SteamId = 1133870u;
+    public static uint SteamId { get; private set; } = 1133870u;
+
+    // The Playtest app (5568860) ships the same Game2 folder under its own app id.
+    public static void DetectSteamId(string game2Dir)
+    {
+        string file = Path.Combine(game2Dir, "steam_appid.txt");
+        if (File.Exists(file) && uint.TryParse(File.ReadAllText(file).Trim(), out uint id))
+            SteamId = id;
+    }
     private const string DiscordId = "1333527081505783838";
 
     public static DiscordRpcClient DiscordRpc { get; private set; }

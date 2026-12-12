@@ -146,6 +146,7 @@ static class Program
             Environment.Exit(1);
         }
 
+        Game.DetectSteamId(game2Dir);
         string modDir = Path.Combine(
             game2Dir,
             "..",

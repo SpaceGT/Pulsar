@@ -54,8 +54,32 @@ internal static class ScreenTools
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
     public static SharedUIComponent GetSharedUIComponent()
     {
-        return Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>()._sharedUI;
+        RegisterViews();
+        return GetGameApp()._sharedUI;
     }
+
+    private static bool viewsRegistered;
+
+    // 4.2 resolves screens through ViewForIndexer, which only indexes the game's own assemblies.
+    private static void RegisterViews()
+    {
+        if (viewsRegistered)
+            return;
+
+        var map = Keen.VRage.UI.Views.ViewForIndexer.Instance._viewModelToView;
+        foreach (Type screen in typeof(PluginScreenBase).Assembly.GetTypes())
+        {
+            if (screen.IsAbstract || !typeof(PluginScreenBase).IsAssignableFrom(screen))
+                continue;
+
+            Type viewModel = screen.Assembly.GetType(screen.FullName + "ViewModel");
+            if (viewModel is not null)
+                map[viewModel] = screen;
+        }
+        viewsRegistered = true;
+    }
+
+    public static GameAppComponent GetGameApp() => Patch.Patch_CoreScene.Scene.Single<GameAppComponent>();
 
     // Non-asserting equivalent of SharedUIComponent.TryGetActiveScreenOfType<T>().
     // The game's API logs an Assert.False stack trace when no screen of type T is
