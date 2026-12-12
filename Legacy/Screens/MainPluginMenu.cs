@@ -28,12 +28,6 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
 
     public static void Open()
     {
-        if (StatsClient.CanSend && !PlayerConsent.ConsentRequested)
-        {
-            PlayerConsent.ShowDialog(Open);
-            return;
-        }
-
         var configManager = ConfigManager.Instance;
         MainPluginMenu menu = new(configManager);
         MyGuiSandbox.AddScreen(menu);

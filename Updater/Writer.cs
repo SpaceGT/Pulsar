@@ -80,16 +80,16 @@ internal static class Writer
         return ContinuePrompt(folder);
     }
 
-    private static bool ContinuePrompt(string folder)
+    internal static bool ContinuePrompt(string folder)
     {
-        string caption = "Pulsar Updater";
+        string caption = "Confirm install folder";
         string message =
             "The installation folder could not be validated!\n"
             + "Is this your Pulsar install folder?\n"
             + "It WILL BE CLEANED if you update!\n\n"
             + folder;
 
-        DialogResult response = MessageBox.Show(
+        DialogResult response = Dialog.Show(
             message,
             caption,
             MessageBoxButtons.YesNo,

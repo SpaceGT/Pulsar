@@ -9,25 +9,39 @@
         WindowStartupLocation="CenterScreen"
         Background="#000000"
         Title="Pulsar">
-  <Grid Margin="10" RowDefinitions="*,42,14">
-    <Grid Grid.Row="0" ColumnDefinitions="45*,55*">
-      <Image Name="Throbber" Stretch="Uniform" />
-      <Image Grid.Column="1" Source="avares://Interface/Assets/text.png" Stretch="Uniform" />
+  <Border BorderBrush="#262626" BorderThickness="1">
+    <Grid Margin="24,16,24,22" RowDefinitions="*,Auto,6">
+      <Grid Grid.Row="0" ColumnDefinitions="45*,55*">
+        <Image Name="Throbber" Stretch="Uniform" />
+        <Image Grid.Column="1" Source="avares://Interface/Assets/text.png" Stretch="Uniform" />
+      </Grid>
+
+      <Grid Grid.Row="1" Margin="2,8,2,10" ColumnDefinitions="*,Auto">
+        <TextBlock Name="ProgressText"
+                   Foreground="#C8C8C8"
+                   FontSize="14"
+                   TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center" />
+        <TextBlock Name="PercentText"
+                   Grid.Column="1"
+                   Margin="16,0,0,0"
+                   Foreground="#7A7A7A"
+                   FontSize="13"
+                   VerticalAlignment="Center"
+                   IsVisible="{Binding #ProgressBar.IsVisible}" />
+      </Grid>
+
+      <ProgressBar Name="ProgressBar"
+                   Grid.Row="2"
+                   Minimum="0"
+                   Maximum="1"
+                   Value="0"
+                   Height="4"
+                   MinHeight="4"
+                   CornerRadius="2"
+                   Background="#222222"
+                   Foreground="#2F6FDE"
+                   IsVisible="False" />
     </Grid>
-    <TextBlock Name="ProgressText"
-               Grid.Row="1"
-               VerticalAlignment="Center"
-               HorizontalAlignment="Center"
-               Foreground="White"
-               FontSize="16"
-               FontWeight="Normal" />
-    <ProgressBar Name="ProgressBar"
-                 Grid.Row="2"
-                 Minimum="0"
-                 Maximum="1"
-                 Value="0"
-                 Background="DimGray"
-                 Foreground="White"
-                 IsVisible="False" />
-  </Grid>
+  </Border>
 </Window>

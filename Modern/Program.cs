@@ -52,7 +52,7 @@ static class Program
     {
         Assembly currentAssembly = Assembly.GetExecutingAssembly();
         string baseDir = Path.GetDirectoryName(currentAssembly.Location);
-        Parser.Initialize(args, false);
+        Parser.Initialize(UiTest.StripArgs(args), false);
 
         string guiPath = Path.Combine(
             baseDir,
@@ -63,6 +63,8 @@ static class Program
 
         using InterfaceClient interfaceClient = new(guiPath);
         Tools.EarlyInit(interfaceClient);
+        if (UiTest.Run(args))
+            return;
 
         if (SharedLauncher.IsOtherPulsarRunning())
         {

@@ -179,15 +179,27 @@ public static class Tools
         });
     }
 
+    public static PromptResult ShowCrashPrompt(string game) =>
+        ShowMessageBox(
+            $"{game} hit an unhandled error and has to close.\n\n"
+                + "Plugins or Pulsar may have caused this, so report it in Pulsar's Discord server, not to Keen. "
+                + "Running the game without Pulsar shows whether Pulsar is involved.\n\n"
+                + "Open the Pulsar and game logs now?",
+            PromptButtons.YesNo,
+            PromptIcon.Error,
+            "Game crashed"
+        );
+
     public static PromptResult ShowMessageBox(
         string message,
         PromptButtons buttons,
-        PromptIcon icon
+        PromptIcon icon,
+        string caption = "Pulsar"
     )
     {
         try
         {
-            return Interface.ShowPrompt(message, buttons, icon);
+            return Interface.ShowPrompt(message, buttons, icon, caption);
         }
         catch (Exception e)
         {

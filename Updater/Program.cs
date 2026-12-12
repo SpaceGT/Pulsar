@@ -19,6 +19,18 @@ static class Program
         if (Tools.HasCommandArg(DebugArg))
             Debugger.Launch();
 
+        if (Tools.HasCommandArg("!test1"))
+        {
+            ShowInfo();
+            return;
+        }
+
+        if (Tools.HasCommandArg("!test2"))
+        {
+            Writer.ContinuePrompt(@"C:\Example\Pulsar");
+            return;
+        }
+
         string? caller = Tools.GetCommandArg("-caller");
         string? remote = Tools.GetCommandArg("-remote");
         string? local = Tools.GetCommandArg("-local");
@@ -39,11 +51,11 @@ static class Program
 
     private static void ShowInfo()
     {
-        string caption = "Pulsar Updater";
+        string caption = "About the updater";
         string message =
             "This program used by Pulsar when updating and should not be ran directly.\n"
             + "You are free to delete it - a new copy will be fetched when required.";
-        MessageBox.Show(message, caption, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        Dialog.Show(message, caption, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private static void Start(string exe)
