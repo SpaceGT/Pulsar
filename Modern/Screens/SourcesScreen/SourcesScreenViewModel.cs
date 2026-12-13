@@ -228,7 +228,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void AddLocalHub()
     {
-        Tools.OpenFolderDialog("Open a local plugin hub folder", (folder) =>
+        ScreenTools.PickPath("Open a local plugin hub folder", null, null, (folder) =>
         {
             folder = Path.GetFullPath(folder);
             bool exists = HubSources.Any(p =>
@@ -261,7 +261,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void AddDevFolder()
     {
-        Tools.OpenFolderDialog("Open a development folder", PromptDevFolderFile);
+        ScreenTools.PickPath("Open a development folder", null, null, PromptDevFolderFile);
     }
 
     private void PromptDevFolderFile(string folder)
@@ -301,12 +301,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     private void OpenDevFolderFile(string folder)
     {
-        Tools.OpenFileDialog(
-            "Open a plugin data file",
-            folder,
-            [new FilePickerFilter { Name = "XML files (*.xml)", Patterns = ["*.xml"] }],
-            (file) => AddDevFolder(folder, file)
-        );
+        ScreenTools.PickPath("Open a plugin data file", folder, ["*.xml"], (file) => AddDevFolder(folder, file));
     }
 
     private void AddDevFolder(string folder, string file = null)
@@ -326,16 +321,21 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void AddCompiledPlugin()
     {
-        try
+        ScreenTools.PickPath("Add a precompiled plugin", null, ["*.dll"], (dll) =>
         {
-            string localPluginDir = Path.Combine(ConfigManager.Instance.PulsarDir, "Local");
-            Directory.CreateDirectory(localPluginDir);
-            Tools.ShowInFileManager(localPluginDir);
-        }
-        catch (Exception e)
-        {
-            LogFile.Error("Error while opening local plugins folder: " + e);
-        }
+            try
+            {
+                // shortcut: copies only the picked dll, plugins with extra dependencies still go in Local/<Name>/ by hand
+                string localPluginDir = Path.Combine(ConfigManager.Instance.PulsarDir, "Local");
+                Directory.CreateDirectory(localPluginDir);
+                File.Copy(dll, Path.Combine(localPluginDir, Path.GetFileName(dll)), true);
+                RefreshSources();
+            }
+            catch (Exception e)
+            {
+                LogFile.Error("Error while adding a precompiled plugin: " + e);
+            }
+        });
     }
 
     public void AddRemoteHub(SourceViewModel source)

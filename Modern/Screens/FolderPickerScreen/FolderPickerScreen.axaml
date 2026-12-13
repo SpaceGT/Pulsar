@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Keen.VRage.UI.Localization"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm2="using:Pulsar.Modern.Screens"
+             mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
+             x:Class="Pulsar.Modern.Screens.FolderPickerScreen.FolderPickerScreen"
+             xmlns:vm="using:Pulsar.Modern.Screens.FolderPickerScreen"
+             x:DataType="vm:FolderPickerScreenViewModel">
+    <vm2:DialogFrame Title="{Binding Title}">
+        <vm2:DialogFrame.Footer>
+            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Spacing-DialogLarge}">
+                <Button Name="SelectButton" Width="210" Classes="Menu" Content="Select" Click="SelectButton_Click" />
+                <Button Name="CancelButton" Width="210" Classes="Menu" Content="{loc:Loc TextKey=GenericDialogCancel}" Click="CancelButton_Click" />
+            </StackPanel>
+        </vm2:DialogFrame.Footer>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="SubTitle Bright" TextTrimming="CharacterEllipsis" Margin="0,0,0,12"
+                       Text="{Binding CurrentPath, TargetNullValue='This PC'}" />
+            <vm2:GamePanel Title="{Binding ListTitle}" Height="520">
+                <ListBox Name="EntryList" Classes="ModsList" Background="Transparent" SelectionMode="Single"
+                         ItemsSource="{Binding Entries}" DoubleTapped="EntryList_DoubleTapped" SelectionChanged="EntryList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FolderEntry">
+                            <Grid Height="40" Margin="5,4,5,4" ColumnDefinitions="Auto,*" Background="Transparent">
+                                <TextBlock Grid.Column="1" Margin="10,0,10,0" Classes="SubTitle Bright" FontWeight="Normal" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </vm2:GamePanel>
+        </DockPanel>
+    </vm2:DialogFrame>
+</UserControl>

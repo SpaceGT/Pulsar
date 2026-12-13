@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -78,6 +78,11 @@ internal static class ScreenTools
         }
         viewsRegistered = true;
     }
+
+    // patterns null picks a folder, otherwise a file matching one of them.
+    public static void PickPath(string title, string startPath, string[] patterns, Action<string> onPick) =>
+        GetSharedUIComponent().CreateScreen(
+            new FolderPickerScreen.FolderPickerScreenViewModel(title, startPath, patterns, onPick), true, ScreenLayer.Top);
 
     public static GameAppComponent GetGameApp() => Patch.Patch_CoreScene.Scene.Single<GameAppComponent>();
 
