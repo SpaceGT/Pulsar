@@ -19,7 +19,11 @@ internal class FolderPickerScreenViewModel : ScreenViewModel
 
     public string Title { get; }
     public bool PicksFiles => patterns != null;
+    // No callback: just browse a folder, replacing "show in Explorer".
+    public bool IsBrowser => onPick == null;
+    public bool IsPicker => !IsBrowser;
     public string ListTitle => PicksFiles ? "Folders and files" : "Folders";
+
     public ObservableCollection<FolderEntry> Entries { get; } = [];
 
     public string CurrentPath
@@ -33,7 +37,7 @@ internal class FolderPickerScreenViewModel : ScreenViewModel
         }
     }
 
-    public bool CanPickFolder => !PicksFiles && currentPath != null;
+    public bool CanPickFolder => !PicksFiles && !IsBrowser && currentPath != null;
 
     // patterns null = pick a folder, otherwise pick a file matching one of them (e.g. "*.dll").
     public FolderPickerScreenViewModel(string title, string startPath, string[] patterns, Action<string> onPick)
@@ -84,6 +88,8 @@ internal class FolderPickerScreenViewModel : ScreenViewModel
             Navigate(entry.Path);
             return false;
         }
+        if (IsBrowser)
+            return false;
         onPick(entry.Path);
         return true;
     }

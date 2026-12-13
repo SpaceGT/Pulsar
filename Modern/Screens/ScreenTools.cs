@@ -84,6 +84,10 @@ internal static class ScreenTools
         GetSharedUIComponent().CreateScreen(
             new FolderPickerScreen.FolderPickerScreenViewModel(title, startPath, patterns, onPick), true, ScreenLayer.Top);
 
+    public static void BrowseFolder(string title, string folder) =>
+        GetSharedUIComponent().CreateScreen(
+            new FolderPickerScreen.FolderPickerScreenViewModel(title, folder, ["*"], null), true, ScreenLayer.Top);
+
     public static GameAppComponent GetGameApp() => Patch.Patch_CoreScene.Scene.Single<GameAppComponent>();
 
     // Non-asserting equivalent of SharedUIComponent.TryGetActiveScreenOfType<T>().

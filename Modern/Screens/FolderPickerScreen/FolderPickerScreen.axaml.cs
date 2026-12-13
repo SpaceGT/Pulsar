@@ -57,4 +57,10 @@ public partial class FolderPickerScreen : PluginScreenBase
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => Dispose();
+
+    private void CopyPathButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.CurrentPath != null)
+            TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(ViewModel.CurrentPath);
+    }
 }

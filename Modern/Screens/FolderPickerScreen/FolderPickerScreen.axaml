@@ -11,8 +11,10 @@
     <vm2:DialogFrame Title="{Binding Title}">
         <vm2:DialogFrame.Footer>
             <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Spacing-DialogLarge}">
-                <Button Name="SelectButton" Width="210" Classes="Menu" Content="Select" Click="SelectButton_Click" />
-                <Button Name="CancelButton" Width="210" Classes="Menu" Content="{loc:Loc TextKey=GenericDialogCancel}" Click="CancelButton_Click" />
+                <Button Name="SelectButton" Width="210" Classes="Menu" Content="Select" IsVisible="{Binding IsPicker}" Click="SelectButton_Click" />
+                <Button Name="CopyPathButton" Width="210" Classes="Menu" Content="Copy Path" IsVisible="{Binding IsBrowser}" Click="CopyPathButton_Click" />
+                <Button Name="CancelButton" Width="210" Classes="Menu" Content="{loc:Loc TextKey=GenericDialogCancel}" IsVisible="{Binding IsPicker}" Click="CancelButton_Click" />
+                <Button Name="CloseButton" Width="210" Classes="Menu" Content="{loc:Loc TextKey=GenericClose}" IsVisible="{Binding IsBrowser}" Click="CancelButton_Click" />
             </StackPanel>
         </vm2:DialogFrame.Footer>
         <DockPanel>
