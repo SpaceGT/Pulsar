@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Keen.VRage.UI.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
@@ -34,13 +35,13 @@
                             <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="New" />
                         </Button>
                         <Button Name="LoadButton" Classes="Menu" HorizontalAlignment="Stretch" IsEnabled="False" Click="LoadButton_Click">
-                            <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Load" />
+                            <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="{loc:Loc TextKey=MenuLoad}" />
                         </Button>
                         <Button Name="RenameButton" Classes="Menu" HorizontalAlignment="Stretch" IsEnabled="False" Click="RenameButton_Click">
                             <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Rename" />
                         </Button>
                         <Button Name="DeleteButton" Classes="Menu" HorizontalAlignment="Stretch" IsEnabled="False" Click="DeleteButton_Click">
-                            <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Delete" />
+                            <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="{loc:Loc TextKey=GenericDialogDelete}" />
                         </Button>
                     </StackPanel>
                 </vm2:GamePanel>

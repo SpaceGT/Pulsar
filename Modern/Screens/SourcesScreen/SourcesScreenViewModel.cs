@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -214,7 +214,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
     {
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen(new SourceInfoScreenViewModel(this, vm), true);
+            .CreateScreen(new SourceInfoScreenViewModel(this, vm), true, ScreenLayer.Top);
     }
 
     public void OpenAddRemoteSourceScreen(
@@ -223,7 +223,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
     {
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen(new AddRemoteSourceScreenViewModel(this, sourceType), true);
+            .CreateScreen(new AddRemoteSourceScreenViewModel(this, sourceType), true, ScreenLayer.Top);
     }
 
     public void AddLocalHub()

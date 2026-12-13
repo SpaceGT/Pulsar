@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:controls="using:Pulsar.Modern.Screens.PluginDetailsScreen.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Keen.VRage.UI.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
@@ -18,7 +19,7 @@
                             <controls:LocalPluginFolderControls Name="LocalFolderControls" Margin="0,16,0,0" IsVisible="False" />
                         </StackPanel>
                         <ScrollViewer>
-                            <SelectableTextBlock Name="PluginDescription" Classes="SubTitle Bright" Foreground="{DynamicResource HighContrast}" TextWrapping="Wrap"
+                            <SelectableTextBlock Name="PluginDescription" Classes="SubTitle Bright" Foreground="{DynamicResource HighContrast}" FontSize="{DynamicResource Text-Size-Medium}" TextWrapping="Wrap"
                                                  Text="{Binding Plugin.DetailDescription}" />
                         </ScrollViewer>
                     </DockPanel>
@@ -32,14 +33,14 @@
                             </Button>
                             <Button Name="SettingsButton" Classes="Menu" HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding Plugin.HasSettingsMenu}" Click="SettingsButton_Click">
-                                <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="Settings" />
+                                <AccessText HorizontalAlignment="Center" VerticalAlignment="Center" Text="{loc:Loc TextKey=MenuSettings}" />
                             </Button>
                         </StackPanel>
                         <StackPanel Spacing="12">
                             <TextBlock Classes="SubTitle Bright" Text="{Binding Plugin.Author}" />
                             <TextBlock Name="SourceLabel" Text="{Binding Plugin.SourceString}" />
                             <CheckBox Name="PluginEnabledCheckbox" IsChecked="{Binding Plugin.DraftEnabled}">
-                                <TextBlock Classes="SubTitle Bright" Text="Enabled" />
+                                <TextBlock Classes="SubTitle Bright" Text="{loc:Loc TextKey=Enabled}" />
                             </CheckBox>
                             <TextBlock Name="UsersText" IsVisible="{Binding Plugin.ShowStatElements}"
                                        Text="{Binding Plugin.Players, StringFormat='\{0\} users'}" />

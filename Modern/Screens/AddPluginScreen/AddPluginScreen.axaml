@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Keen.VRage.UI.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:bb="using:Keen.VRage.UI.Shared.Controls.BeveledBorder"
@@ -24,7 +25,7 @@
         <Canvas>
             <Grid Canvas.Left="58" Canvas.Top="150" Width="1806" Height="790" RowDefinitions="75,*">
                 <TextBox Name="SearchBox" Classes="SearchBox" Height="50" Width="900" HorizontalAlignment="Left" VerticalAlignment="Top"
-                         Watermark="Search" TextChanged="SearchBox_TextChanged">
+                         Watermark="{loc:Loc TextKey=Search}" TextChanged="SearchBox_TextChanged">
                     <TextBox.InnerRightContent>
                         <Button Name="SearchClearButton" Classes="HalfTransparent IconButton" MaxHeight="30" MaxWidth="30"
                                 IsVisible="False" Click="SearchClearButton_Click">

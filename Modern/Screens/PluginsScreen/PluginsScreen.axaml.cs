@@ -1,3 +1,4 @@
+using Keen.VRage.UI.Screens;
 using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -209,7 +210,7 @@ public partial class PluginsScreen : PluginScreenBase
                                 );
                         }
                     ),
-                    true
+                    true, ScreenLayer.Top
                 );
         else
             ScreenTools

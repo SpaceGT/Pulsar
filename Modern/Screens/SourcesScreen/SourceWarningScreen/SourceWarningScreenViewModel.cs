@@ -19,7 +19,7 @@ internal class SourceWarningScreenViewModel : ScreenViewModel
         sourcesConfig = config;
         OnAcknowledge = onAcknowledge;
 
-        KeepsOtherScreensVisible = true;
+        KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
         InitializeInputContext();

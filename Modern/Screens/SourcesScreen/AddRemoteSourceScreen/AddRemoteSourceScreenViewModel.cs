@@ -67,7 +67,7 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
 
     public AddRemoteSourceScreenViewModel(SourcesScreenViewModel vm, RemoteSourceType sourceType)
     {
-        KeepsOtherScreensVisible = true;
+        KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
         InitializeInputContext();

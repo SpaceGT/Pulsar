@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Keen.VRage.UI.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="using:Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen"
              xmlns:vm2="using:Pulsar.Modern.Screens"
@@ -11,9 +12,9 @@
         <vm2:DialogFrame.Footer>
             <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Spacing-DialogLarge}">
                 <Button Name="RemoveButton" Width="210" Classes="Menu" Content="Remove" Click="RemoveButton_Click" />
-                <Button Name="BackButton" Width="210" Classes="Menu" Content="Back" Click="CancelButton_Click" />
+                <Button Name="BackButton" Width="210" Classes="Menu" Content="{loc:Loc TextKey=GenericBack}" Click="CancelButton_Click" />
             </StackPanel>
         </vm2:DialogFrame.Footer>
-        <SelectableTextBlock Name="SourceInfoText" Classes="SubTitle" Foreground="{DynamicResource HighContrast}" TextWrapping="Wrap" Text="{Binding SourceInfoText}" />
+        <SelectableTextBlock Name="SourceInfoText" Classes="SubTitle" Foreground="{DynamicResource HighContrast}" FontSize="{DynamicResource Text-Size-Medium}" TextWrapping="Wrap" Text="{Binding SourceInfoText}" />
     </vm2:DialogFrame>
 </UserControl>

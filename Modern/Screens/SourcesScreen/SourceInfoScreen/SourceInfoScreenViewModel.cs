@@ -30,7 +30,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
     public SourceInfoScreenViewModel(SourcesScreenViewModel vm, SourceViewModel sourceVm)
     {
-        KeepsOtherScreensVisible = true;
+        KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
 
