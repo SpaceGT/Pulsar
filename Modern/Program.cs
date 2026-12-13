@@ -240,11 +240,10 @@ static class Program
 
             preloader.PreHooks();
             preloader.Patch(game2Dir, preloadDir);
-            SetupGameResolver();
-            preloader.PostHooks();
         }
-        else
-            SetupGameResolver();
+
+        AsmResolver.EnableGameProbing(game2Dir);
+        preloader.PostHooks();
     }
 
     private static string[] GetCorePlugins()
@@ -257,12 +256,6 @@ static class Program
             return [];
 
         return Tools.IsWindows() ? [] : ["linux-compat"];
-    }
-
-    private static void SetupGameResolver()
-    {
-        string game2Dir = ConfigManager.Instance.GameDir;
-        AppDomain.CurrentDomain.AssemblyResolve += AssemblyResolver([game2Dir]);
     }
 
     private static ResolveEventHandler AssemblyResolver(string[] probeDirs)

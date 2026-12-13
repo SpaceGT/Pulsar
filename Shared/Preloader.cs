@@ -63,7 +63,7 @@ public class Preloader
             // Can skip non-deterministic Preloaders: use with caution!
             if (Flags.Current.LazyPreload && File.Exists(newDll))
             {
-                Assembly.LoadFrom(newDll);
+                AsmResolver.LoadPatched(newDll, patchMethods);
                 continue;
             }
 
@@ -79,7 +79,7 @@ public class Preloader
 
             // CLR does not respect pure in-memory references when resolving
             asmDef.Write(newDll);
-            Assembly.LoadFrom(newDll);
+            AsmResolver.LoadPatched(newDll, patchMethods);
         }
 
         foreach (string file in Directory.GetFiles(cacheDir))

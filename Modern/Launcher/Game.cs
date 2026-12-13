@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Loader;
 using DiscordRPC;
 using Keen.VRage.Core;
 using Keen.VRage.Library.Diagnostics;
@@ -74,7 +73,7 @@ internal static class Game
         string gameRoot = new DirectoryInfo(ConfigManager.Instance.GameDir).Parent.FullName;
         string vanillaProject = Path.Combine(gameRoot, "GameData", "Vanilla", "Vanilla.vrgproj");
 
-        Assembly.SetEntryAssembly(AssemblyLoadContext.Default.LoadFromAssemblyPath(assemblyPath));
+        Assembly.SetEntryAssembly(Assembly.LoadFrom(assemblyPath));
         AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", asmFolder);
 
         if (!args.Any(arg => arg.StartsWith("-projectPaths:")))

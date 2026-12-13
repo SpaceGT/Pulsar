@@ -81,7 +81,7 @@ public class PrebuiltPlugin : PluginData
 
         if (File.Exists(Dll))
         {
-            Assembly a = Assembly.LoadFrom(Dll);
+            Assembly a = AsmResolver.LoadPlugin(this, Dll);
             Version = a.GetName().Version;
             return a;
         }

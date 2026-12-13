@@ -258,11 +258,10 @@ static class Program
 
             preloader.PreHooks();
             preloader.Patch(bin64Dir, preloadDir);
-            SetupGameResolver();
-            preloader.PostHooks();
         }
-        else
-            SetupGameResolver();
+
+        AsmResolver.EnableGameProbing(bin64Dir);
+        preloader.PostHooks();
     }
 
     private static string[] GetCorePlugins()
@@ -278,12 +277,6 @@ static class Program
 
         return Tools.IsWindows() ? ["dotnet-compat"] : ["dotnet-compat", "linux-compat"];
 #endif
-    }
-
-    private static void SetupGameResolver()
-    {
-        string bin64Dir = ConfigManager.Instance.GameDir;
-        AppDomain.CurrentDomain.AssemblyResolve += AssemblyResolver([bin64Dir]);
     }
 
     private static ResolveEventHandler AssemblyResolver(string[] probeDirs)

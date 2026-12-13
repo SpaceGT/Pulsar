@@ -66,7 +66,7 @@ public abstract class SourcePlugin : PluginData
         }
 
         namedAssets = cache.GetAssets();
-        Assembly a = Assembly.LoadFrom(cache.DllFile);
+        Assembly a = AsmResolver.LoadPlugin(this, cache.DllFile);
         Version = a.GetName().Version;
         return a;
     }
