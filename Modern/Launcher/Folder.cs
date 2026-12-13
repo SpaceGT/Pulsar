@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,16 +7,15 @@ using Gameloop.Vdf;
 using Gameloop.Vdf.Linq;
 using Microsoft.Win32;
 using Pulsar.Shared;
+using Pulsar.Protocol.Interface;
 using Pulsar.Shared.Arguments;
 
 namespace Pulsar.Modern.Launcher;
 
 internal class Folder
 {
-    private const string registryKey =
-        @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App {0}";
+    private const string registryKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App {0}";
     private const string registryName = "InstallLocation";
-
     private const string se2Launcher = "SpaceEngineers2.exe";
     private static readonly HashSet<string> se2Files =
     [
@@ -25,8 +24,39 @@ internal class Folder
         "VRage.Core.dll",
     ];
 
+    // Both installs ship the same Game2 folder layout under their own Steam app.
+    private record SteamApp(uint Id, string InstallDir, string Name);
+
+    private static readonly SteamApp Retail = new(1133870u, "SpaceEngineers2", "Space Engineers 2");
+    private static readonly SteamApp Playtest = new(5568860u, "SpaceEngineers2Playtest", "Space Engineers 2 Playtest");
+
+    // -4dawt1 forces retail SE2 (4.1), -4dawt2 the Playtest (4.2), otherwise retail is preferred.
+    private static SteamApp[] Candidates =>
+        Flags.Current.Game41 ? [Retail]
+        : Flags.Current.Game42 ? [Playtest]
+        : [Retail, Playtest];
+
     public static string GetGame2() =>
-        FromOverride() ?? FromSteamArgs() ?? FromSteamFiles() ?? FromRegistry();
+        FromOverride()
+        ?? FromSteamArgs()
+        ?? FromInstalls();
+
+    // With both installed and nothing else deciding, ask on the splash screen.
+    private static string FromInstalls()
+    {
+        var installs = Candidates
+            .Select(app => (app, path: FromSteamFiles(app) ?? FromRegistry(app)))
+            .Where(x => x.path is not null)
+            .ToArray();
+        if (installs.Length <= 1)
+            return installs.FirstOrDefault().path;
+
+        ChoiceOption[] options = installs
+            .Select(x => new ChoiceOption { Name = x.app.Name, Detail = $"Version {Game.GetGameVersion(x.path)}" })
+            .ToArray();
+        int pick = Tools.Interface.ShowSplashChoice("Which game do you want to launch?", options);
+        return installs[Math.Clamp(pick, 0, installs.Length - 1)].path;
+    }
 
     private static bool IsGame2(string path)
     {
@@ -40,29 +70,31 @@ internal class Folder
         return true;
     }
 
+    // The forced version must win over whichever app Steam happened to launch.
+    private static bool IsCandidate(string game2) =>
+        Candidates.Any(app =>
+            string.Equals(Path.GetFileName(Path.GetDirectoryName(game2.TrimEnd('\\', '/'))), app.InstallDir, StringComparison.OrdinalIgnoreCase));
+
     private static string TryConvertUnix(string path)
     {
         // We assume paths in this context refer to the Unix system root
         // rather then the current root of the Proton prefix.
-        // Windows can handle forward slashes in paths so all we need to
-        // do is point it to where the system root is mounted under.
+        // Backslashes matter: some Game2 loaders reject a Z: path written with forward slashes.
 
         if (Tools.IsProton() && path.StartsWith('/'))
-            return "Z:" + path;
+            return "Z:" + path.Replace('/', '\\');
+
         return path;
     }
 
-    private static string FromRegistry()
+    private static string FromRegistry(SteamApp app)
     {
         if (!Tools.IsWindows())
             return null;
 
-        using var baseKey = RegistryKey.OpenBaseKey(
-            RegistryHive.LocalMachine,
-            RegistryView.Registry64
-        );
+        using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
 
-        using var key = baseKey.OpenSubKey(string.Format(registryKey, Game.SteamId));
+        using var key = baseKey.OpenSubKey(string.Format(registryKey, app.Id));
         if (key is null)
             return null;
 
@@ -99,7 +131,7 @@ internal class Folder
 
     private static string FromSteamArgs()
     {
-        // The original command (which inlcudes a path to seLauncher) will
+        // The original command (which includes a path to seLauncher) will
         // be present if substituted in with Steam's %command% argument.
 
         IEnumerable<string> sePaths = Environment
@@ -109,20 +141,19 @@ internal class Folder
             .Select(Path.GetDirectoryName);
 
         foreach (string path in sePaths)
-            if (IsGame2(path))
+            if (IsGame2(path) && IsCandidate(path))
                 return path;
 
         return null;
     }
 
-    private static string FromSteamFiles()
+    private static string FromSteamFiles(SteamApp app)
     {
         // VDF files within Proton prefixes are unreliable.
         if (Tools.IsProton())
             return null;
 
         string steamPath = Steam.GetSteamPath();
-
         if (steamPath is null)
             return null;
 
@@ -133,18 +164,11 @@ internal class Folder
         {
             var data = (VObject)library.Value;
             var apps = (VObject)data["apps"];
-
-            if (!apps.ContainsKey(Game.SteamId.ToString()))
+            if (!apps.ContainsKey(app.Id.ToString()))
                 continue;
 
             string targetPath = data.Value<string>("path");
-            string game2 = Path.Combine(
-                targetPath,
-                "steamapps",
-                "common",
-                "SpaceEngineers2",
-                "Game2"
-            );
+            string game2 = Path.Combine(targetPath, "steamapps", "common", app.InstallDir, "Game2");
 
             if (IsGame2(game2))
                 return game2;

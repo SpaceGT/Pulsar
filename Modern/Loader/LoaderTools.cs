@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -6,7 +6,6 @@ using System.Linq;
 using Keen.Game2;
 using Keen.Game2.Client.UI.InGame;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
-using Keen.Game2.Game.SessionComponents;
 using Keen.VRage.Core;
 using Keen.VRage.Library.Threading;
 using Keen.VRage.Library.Utils;
@@ -24,7 +23,7 @@ internal static class LoaderTools
     public static void AskToRestart()
     {
         bool isInGame =
-            ScreenTools.GetGameApp().MainMenuBootstrap is null;
+            !Launcher.GameCompat.IsInMainMenu();
 
         void RestartGame()
         {
@@ -53,9 +52,7 @@ internal static class LoaderTools
                 {
                     ConfirmAction = () =>
                     {
-                        var inGameUi = ScreenTools.GetGameApp()
-                            .GameBootstrap.GameClient.CoreEntity.TryGet<WorldSessionComponent>()
-                            .OwnedSession.SessionComponents.Get<SessionInGameUISessionComponent>();
+                        var inGameUi = Launcher.GameCompat.InGameUI;
 
                         inGameUi.SaveAndExecute(afterMenu).SkipWait();
                     },

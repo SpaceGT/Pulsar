@@ -95,7 +95,7 @@ public partial class PluginsScreen : PluginScreenBase
             ((PluginsScreenViewModel)DataContext).ReplaceDraft
         );
 
-        ScreenTools.GetSharedUIComponent().CreateScreen(viewModel, true);
+        ScreenTools.OpenScreen(viewModel, true);
     }
 
     private void PluginAddButton_Click(object sender, RoutedEventArgs e)
@@ -109,7 +109,7 @@ public partial class PluginsScreen : PluginScreenBase
                 UpdateConsentCheckbox();
             }
         );
-        ScreenTools.GetSharedUIComponent().CreateScreen(viewModel, true);
+        ScreenTools.OpenScreen(viewModel, true);
     }
 
     private void ModAddButton_Click(object sender, RoutedEventArgs e)
@@ -123,7 +123,7 @@ public partial class PluginsScreen : PluginScreenBase
                 UpdateConsentCheckbox();
             }
         );
-        ScreenTools.GetSharedUIComponent().CreateScreen(viewModel, true);
+        ScreenTools.OpenScreen(viewModel, true);
     }
 
     private void ConsentBox_Click(object sender, RoutedEventArgs e)
@@ -160,9 +160,7 @@ public partial class PluginsScreen : PluginScreenBase
 
     private void PluginDetailsButton_Click(object sender, RoutedEventArgs e)
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen(
+        ScreenTools.OpenScreen(
                 new PluginDetailsScreenViewModel(
                     ((PluginsScreenViewModel)DataContext).SelectedPlugin,
                     UpdateConsentCheckbox
@@ -173,9 +171,7 @@ public partial class PluginsScreen : PluginScreenBase
 
     private void ModDetailsButton_Click(object sender, RoutedEventArgs e)
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen(
+        ScreenTools.OpenScreen(
                 new PluginDetailsScreenViewModel(
                     ((PluginsScreenViewModel)DataContext).SelectedModPlugin,
                     UpdateConsentCheckbox
@@ -187,16 +183,12 @@ public partial class PluginsScreen : PluginScreenBase
     private void SourcesButton_Click(object sender, RoutedEventArgs e)
     {
         if (((PluginsScreenViewModel)DataContext).Sources.ShowWarning)
-            ScreenTools
-                .GetSharedUIComponent()
-                .CreateScreen(
+            ScreenTools.OpenScreen(
                     new SourceWarningScreenViewModel(
                         ((PluginsScreenViewModel)DataContext).Sources,
                         delegate
                         {
-                            ScreenTools
-                                .GetSharedUIComponent()
-                                .CreateScreen(
+                            ScreenTools.OpenScreen(
                                     new SourcesScreenViewModel(
                                         ((PluginsScreenViewModel)DataContext).Sources,
                                         delegate
@@ -213,9 +205,7 @@ public partial class PluginsScreen : PluginScreenBase
                     true, ScreenLayer.Top
                 );
         else
-            ScreenTools
-                .GetSharedUIComponent()
-                .CreateScreen(
+            ScreenTools.OpenScreen(
                     new SourcesScreenViewModel(
                         ((PluginsScreenViewModel)DataContext).Sources,
                         delegate

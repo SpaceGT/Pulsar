@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Input;
 using HarmonyLib;
 using Keen.VRage.Client.EngineComponents;
@@ -12,10 +12,12 @@ using Pulsar.Shared.Arguments;
 namespace Pulsar.Modern.Patch;
 
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(Keen.Game2.Game2), "StartPlayerExperienceAsync")]
+[HarmonyPatch]
 // This is the eariest point where we can safely interact with the game's subsystems.
 internal static class Patch_AfterEngineInit
 {
+    private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods() => Launcher.GameCompat.AppMethod("StartPlayerExperienceAsync");
+
     private static bool Prepare() => Flags.Current.DebugMenu;
 
     public static void Prefix()

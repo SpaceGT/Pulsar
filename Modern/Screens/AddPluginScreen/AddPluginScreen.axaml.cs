@@ -85,8 +85,6 @@ public partial class AddPluginScreen : PluginScreenBase
 
         ScreenTools.PlayClickSound((Control)sender);
 
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen(new PluginDetailsScreenViewModel(pluginVM), true);
+        ScreenTools.OpenScreen(new PluginDetailsScreenViewModel(pluginVM), true);
     }
 }

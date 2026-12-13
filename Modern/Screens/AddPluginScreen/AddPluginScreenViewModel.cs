@@ -1,15 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using DynamicData;
 using Keen.VRage.UI.Screens;
-using Keen.VRage.UI.Views;
 using Pulsar.Shared;
 
 namespace Pulsar.Modern.Screens.AddPluginScreen;
 
-[ViewFor(typeof(AddPluginScreen))]
 internal class AddPluginScreenViewModel : ScreenViewModel
 {
     public ObservableCollection<PluginViewModel> Plugins { get; private set; }

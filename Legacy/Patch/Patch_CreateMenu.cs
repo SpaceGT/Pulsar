@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using HarmonyLib;
 using Pulsar.Legacy.Screens;
 using Pulsar.Shared;
@@ -67,7 +67,7 @@ public static class Patch_CreateMainMenu
         }
         __instance.Controls.Add(openBtn);
 
-        string host = !Tools.IsWindows() || Tools.IsProton() ? "Linux" : "Windows";
+        string host = Tools.HostOsName();
         ___m_exitGameButton?.Text = $"Exit to {host}";
 
         if (

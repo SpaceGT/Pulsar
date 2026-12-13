@@ -13,6 +13,7 @@ public enum InterfaceOperation
     FolderOpen,
     ClipboardGet,
     EscapePressed,
+    SplashChoice,
 }
 
 public class InterfaceRequest
@@ -24,6 +25,8 @@ public class InterfaceRequest
     public FilePickerRequest FilePicker { get; set; }
 
     public FolderPickerRequest FolderPicker { get; set; }
+
+    public ChoiceRequest Choice { get; set; }
 
     public string Text { get; set; }
 
@@ -37,6 +40,8 @@ public class InterfaceResponse
     public PromptResult PromptResult { get; set; }
 
     public bool Value { get; set; }
+
+    public int Choice { get; set; }
 
     public string Text { get; set; }
 }
@@ -95,4 +100,18 @@ public class FilePickerFilter
     public string Name { get; set; }
 
     public string[] Patterns { get; set; }
+}
+
+public class ChoiceRequest
+{
+    public string Title { get; set; }
+
+    public ChoiceOption[] Options { get; set; }
+}
+
+public class ChoiceOption
+{
+    public string Name { get; set; }
+
+    public string Detail { get; set; }
 }

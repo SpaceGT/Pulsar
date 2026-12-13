@@ -114,6 +114,9 @@ internal sealed class InterfaceServer(WindowManager windows)
             case InterfaceOperation.ClipboardGet:
                 response.Text = await windows.GetClipboard();
                 return;
+            case InterfaceOperation.SplashChoice:
+                response.Choice = await windows.ShowSplashChoice(request.Choice);
+                return;
             case InterfaceOperation.EscapePressed:
                 response.Value = windows.TakeEscapePressed();
                 return;

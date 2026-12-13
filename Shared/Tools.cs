@@ -428,5 +428,46 @@ public static class Tools
         IsWindows()
         && GetProcAddress(GetModuleHandle("ntdll.dll"), "wine_get_version") != IntPtr.Zero;
 
+    private static string hostOsName;
+
+    // "Windows", or the distribution name on Linux ("Bazzite", "Arch Linux", ...).
+    // A Windows process under Wine/Proton still has the Linux root mounted on Z:, so /etc/os-release answers both cases.
+    public static string HostOsName() => hostOsName ??= DetectHostOsName();
+
+    private static string DetectHostOsName()
+    {
+        // Steam runs games inside the Steam Linux Runtime container, whose own os-release says "Steam Runtime".
+        // The host's is mounted at /run/host.
+        string[] candidates = IsWindows()
+            ? [@"Z:\run\host\etc\os-release", @"Z:\etc\os-release"]
+            : ["/run/host/etc/os-release", "/etc/os-release"];
+
+        foreach (string path in candidates)
+        {
+            string name = ReadOsReleaseName(path);
+            if (!string.IsNullOrEmpty(name) && name != "Steam Runtime")
+                return name;
+        }
+
+        return IsWindows() && !IsProton() ? "Windows" : "Linux";
+    }
+
+    private static string ReadOsReleaseName(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return null;
+            foreach (string line in File.ReadLines(path))
+                if (line.StartsWith("NAME=", StringComparison.Ordinal))
+                    return line.Substring("NAME=".Length).Trim().Trim('"');
+        }
+        catch
+        {
+            // Not being able to name the OS is never worth failing a menu over.
+        }
+        return null;
+    }
+
     public static string ExecutableExtension => IsWindows() ? ".exe" : ".bin";
 }

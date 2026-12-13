@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Keen.Game2;
 using Keen.Game2.Client.UI.HUD.Toolbar;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
@@ -17,9 +17,11 @@ using Pulsar.Shared.Config;
 namespace Pulsar.Modern.Patch;
 
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(Keen.Game2.Game2), "StartPlayerExperienceAsync")]
+[HarmonyPatch]
 internal class Patch_PulsarShortcuts
 {
+    private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods() => Launcher.GameCompat.AppMethod("StartPlayerExperienceAsync");
+
     public static bool ReloadKeyPressed = false;
 
     private static void Prefix()
@@ -58,9 +60,7 @@ internal class Patch_PulsarShortcuts
         }
 
         if (keyboard.GetDigitalState(KeyboardInputs.OemForwardSlash) && pluginsScreen == null)
-            ScreenTools
-                .GetSharedUIComponent()
-                .CreateScreen(
+            ScreenTools.OpenScreen(
                     new PluginConfigurationScreenViewModel(ConfigManager.Instance.List),
                     true
                 );

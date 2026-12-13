@@ -133,4 +133,10 @@ public sealed class Flags
     // SE2 Specific
     [Option("-game2 <path>", Description = "Use a specific Space Engineers 2 Game2 directory.")]
     public string Game2 { get; internal set; }
+
+    [Option("-4dawt1", Description = "Launch Space Engineers 2 (4.1, Steam app 1133870).")]
+    public bool Game41 { get; internal set; }
+
+    [Option("-4dawt2", Description = "Launch the Space Engineers 2 Playtest (4.2, Steam app 5568860).")]
+    public bool Game42 { get; internal set; }
 }

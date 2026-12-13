@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 
@@ -33,13 +34,17 @@ public sealed class ProgressTracker
         try
         {
             Type type = Type.GetType(typeName, true);
-            MethodInfo method =
-                AccessTools.DeclaredMethod(type, methodName)
-                ?? throw new MissingMethodException(type.FullName, methodName);
+            // Every overload: 4.2 overloads names such as GameAppComponent.TransitionToGame.
+            MethodInfo[] methods = AccessTools.GetDeclaredMethods(type).Where(x => x.Name == methodName).ToArray();
+            if (methods.Length == 0)
+                throw new MissingMethodException(type.FullName, methodName);
 
             HarmonyMethod patch = new(AccessTools.Method(typeof(ProgressTracker), nameof(Report)));
-            harmony.Patch(method, prefix: prefix ? patch : null, postfix: prefix ? null : patch);
-            goals.Add(method, goal);
+            foreach (MethodInfo method in methods)
+            {
+                harmony.Patch(method, prefix: prefix ? patch : null, postfix: prefix ? null : patch);
+                goals.Add(method, goal);
+            }
         }
         catch (Exception e)
         {

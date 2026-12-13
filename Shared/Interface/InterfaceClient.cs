@@ -69,6 +69,10 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         return Send(InterfaceOperation.FolderOpen, folderPicker: request).Text;
     }
 
+    // Index of the picked option. With -noPrompt the first option is used.
+    public int ShowSplashChoice(string title, ChoiceOption[] options) =>
+        Send(InterfaceOperation.SplashChoice, choice: new ChoiceRequest { Title = title, Options = options }).Choice;
+
     public string GetClipboard() => Send(InterfaceOperation.ClipboardGet).Text ?? string.Empty;
 
     public bool TakeEscapePressed() => Send(InterfaceOperation.EscapePressed).Value;
@@ -85,7 +89,8 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         FilePickerRequest filePicker = null,
         FolderPickerRequest folderPicker = null,
         string text = null,
-        float? progress = null
+        float? progress = null,
+        ChoiceRequest choice = null
     )
     {
         // Dialog and input operations follow the splash operations.
@@ -107,6 +112,7 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
                         FolderPicker = folderPicker,
                         Text = text,
                         Progress = progress,
+                        Choice = choice,
                     }
                 );
             }

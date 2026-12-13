@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using Keen.Game2;
@@ -10,9 +10,11 @@ using Pulsar.Shared.Data;
 namespace Pulsar.Modern.Patch;
 
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(Keen.Game2.Game2), "CreateEngine")]
+[HarmonyPatch]
 internal class Patch_UpdateMods
 {
+    private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods() => Launcher.GameCompat.AppMethod("CreateEngine");
+
     private static void Postfix()
     {
         PluginList list = ConfigManager.Instance.List;

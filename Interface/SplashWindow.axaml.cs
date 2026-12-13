@@ -3,11 +3,16 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Pulsar.Protocol.Interface;
 using SkiaSharp;
 
 namespace Pulsar.Interface;
@@ -62,8 +67,55 @@ internal partial class SplashWindow : Window
         boost = false;
     }
 
+    private TaskCompletionSource<int> choice;
+
+    public Task<int> ShowChoice(ChoiceRequest request)
+    {
+        choice?.TrySetResult(0);
+        choice = new TaskCompletionSource<int>();
+        ChoiceTitle.Text = request.Title;
+        ChoiceList.Children.Clear();
+
+        for (int i = 0; i < request.Options.Length; i++)
+        {
+            int index = i;
+            ChoiceOption option = request.Options[i];
+            Button button = new()
+            {
+                Content = new StackPanel
+                {
+                    Spacing = 4,
+                    Children =
+                    {
+                        new TextBlock { Text = option.Name, Foreground = Brush.Parse("#F0F0F0"), FontSize = 17, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                        new TextBlock { Text = option.Detail, Foreground = Brush.Parse("#8A8A8A"), FontSize = 13 },
+                    },
+                },
+            };
+            button.Classes.Add("Choice");
+            button.Click += (_, _) => Pick(index);
+            ChoiceList.Children.Add(button);
+        }
+
+        SplashContent.Effect = new BlurEffect { Radius = 8 };
+        ChoiceOverlay.IsVisible = true;
+        Activate();
+        if (ChoiceList.Children.Count > 0)
+            ChoiceList.Children[0].Focus(NavigationMethod.Tab);
+        return choice.Task;
+    }
+
+    private void Pick(int index)
+    {
+        ChoiceOverlay.IsVisible = false;
+        SplashContent.Effect = null;
+        choice?.TrySetResult(index);
+        choice = null;
+    }
+
     protected override void OnClosed(EventArgs e)
     {
+        choice?.TrySetResult(0);
         base.OnClosed(e);
         timer.Stop();
         foreach (var (Image, _) in throbberFrames)

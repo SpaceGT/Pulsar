@@ -7,7 +7,6 @@ using System.Linq;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.UI.Screens;
-using Keen.VRage.UI.Views;
 using Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
 using Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 using Pulsar.Protocol.Interface;
@@ -16,7 +15,6 @@ using Pulsar.Shared.Config;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
-[ViewFor(typeof(SourcesScreen))]
 internal class SourcesScreenViewModel : ScreenViewModel
 {
     public ObservableCollection<SourceViewModel> HubSources { get; private set; } = [];
@@ -212,18 +210,14 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void OpenDetailsScreen(SourceViewModel vm)
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen(new SourceInfoScreenViewModel(this, vm), true, ScreenLayer.Top);
+        ScreenTools.OpenScreen(new SourceInfoScreenViewModel(this, vm), true, ScreenLayer.Top);
     }
 
     public void OpenAddRemoteSourceScreen(
         AddRemoteSourceScreenViewModel.RemoteSourceType sourceType
     )
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen(new AddRemoteSourceScreenViewModel(this, sourceType), true, ScreenLayer.Top);
+        ScreenTools.OpenScreen(new AddRemoteSourceScreenViewModel(this, sourceType), true, ScreenLayer.Top);
     }
 
     public void AddLocalHub()

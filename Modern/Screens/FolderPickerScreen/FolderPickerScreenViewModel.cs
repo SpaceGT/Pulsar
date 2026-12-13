@@ -3,14 +3,12 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using Keen.VRage.UI.Screens;
-using Keen.VRage.UI.Views;
 
 namespace Pulsar.Modern.Screens.FolderPickerScreen;
 
 public record FolderEntry(string Name, string Path, bool IsFolder);
 
 // In-game replacement for the OS folder/file pickers, which open behind the game in exclusive fullscreen.
-[ViewFor(typeof(FolderPickerScreen))]
 internal class FolderPickerScreenViewModel : ScreenViewModel
 {
     private readonly string[] patterns;

@@ -1,10 +1,8 @@
-﻿using System;
+using System;
 using Keen.VRage.UI.Screens;
-using Keen.VRage.UI.Views;
 
 namespace Pulsar.Modern.Screens.PluginDetailsScreen;
 
-[ViewFor(typeof(PluginDetailsScreen))]
 internal class PluginDetailsScreenViewModel : ScreenViewModel
 {
     private readonly Action onScreenClose;

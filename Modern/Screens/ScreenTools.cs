@@ -13,6 +13,7 @@ using Keen.VRage.Library.Localization;
 using Keen.VRage.Library.Utils;
 using Keen.VRage.UI.AvaloniaInterface.Effects;
 using Keen.VRage.UI.Screens;
+using Pulsar.Modern.Launcher;
 
 namespace Pulsar.Modern.Screens;
 
@@ -51,44 +52,21 @@ internal static class ScreenTools
         return new OneOptionDialogDefinition() { ConfirmOption = GetKeyFromString("Yes") };
     }
 
-    [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
-    public static SharedUIComponent GetSharedUIComponent()
-    {
-        RegisterViews();
-        return GetGameApp()._sharedUI;
-    }
+    public static SharedUIComponent GetSharedUIComponent() => GameCompat.GetSharedUI();
 
-    private static bool viewsRegistered;
+    public static GameAppComponent GetGameApp() => GameCompat.GetGameApp();
 
-    // 4.2 resolves screens through ViewForIndexer, which only indexes the game's own assemblies.
-    private static void RegisterViews()
-    {
-        if (viewsRegistered)
-            return;
-
-        var map = Keen.VRage.UI.Views.ViewForIndexer.Instance._viewModelToView;
-        foreach (Type screen in typeof(PluginScreenBase).Assembly.GetTypes())
-        {
-            if (screen.IsAbstract || !typeof(PluginScreenBase).IsAssignableFrom(screen))
-                continue;
-
-            Type viewModel = screen.Assembly.GetType(screen.FullName + "ViewModel");
-            if (viewModel is not null)
-                map[viewModel] = screen;
-        }
-        viewsRegistered = true;
-    }
+    public static object OpenScreen(ScreenViewModel viewModel, bool showCursor = false, ScreenLayer layer = ScreenLayer.Normal) =>
+        GameCompat.CreateScreen(GetSharedUIComponent(), viewModel, showCursor, layer);
 
     // patterns null picks a folder, otherwise a file matching one of them.
     public static void PickPath(string title, string startPath, string[] patterns, Action<string> onPick) =>
-        GetSharedUIComponent().CreateScreen(
+        OpenScreen(
             new FolderPickerScreen.FolderPickerScreenViewModel(title, startPath, patterns, onPick), true, ScreenLayer.Top);
 
     public static void BrowseFolder(string title, string folder) =>
-        GetSharedUIComponent().CreateScreen(
+        OpenScreen(
             new FolderPickerScreen.FolderPickerScreenViewModel(title, folder, ["*"], null), true, ScreenLayer.Top);
-
-    public static GameAppComponent GetGameApp() => Patch.Patch_CoreScene.Scene.Single<GameAppComponent>();
 
     // Non-asserting equivalent of SharedUIComponent.TryGetActiveScreenOfType<T>().
     // The game's API logs an Assert.False stack trace when no screen of type T is

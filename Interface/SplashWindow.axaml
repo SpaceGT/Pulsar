@@ -9,39 +9,75 @@
         WindowStartupLocation="CenterScreen"
         Background="#000000"
         Title="Pulsar">
-  <Border BorderBrush="#262626" BorderThickness="1">
-    <Grid Margin="24,16,24,22" RowDefinitions="*,Auto,6">
-      <Grid Grid.Row="0" ColumnDefinitions="45*,55*">
-        <Image Name="Throbber" Stretch="Uniform" />
-        <Image Grid.Column="1" Source="avares://Interface/Assets/text.png" Stretch="Uniform" />
-      </Grid>
+    <Window.Styles>
+        <Style Selector="Button.Choice">
+            <Setter Property="Width" Value="280" />
+            <Setter Property="Height" Value="140" />
+            <Setter Property="Padding" Value="18,14" />
+            <Setter Property="Background" Value="#E0141414" />
+            <Setter Property="BorderBrush" Value="#3A3A3A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Bottom" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+        </Style>
+        <Style Selector="Button.Choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E01C1C1C" />
+            <Setter Property="BorderBrush" Value="#2F6FDE" />
+        </Style>
+        <Style Selector="Button.Choice:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="#2F6FDE" />
+        </Style>
+        <Style Selector="Button.Choice:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E0101828" />
+            <Setter Property="BorderBrush" Value="#2F6FDE" />
+        </Style>
+    </Window.Styles>
+    <Grid>
+        <Border Name="SplashContent" BorderBrush="#262626" BorderThickness="1">
+            <Grid Margin="24,16,24,22" RowDefinitions="*,Auto,6">
+                <Grid Grid.Row="0" ColumnDefinitions="45*,55*">
+                    <Image Name="Throbber" Stretch="Uniform" />
+                    <Image Grid.Column="1" Source="avares://Interface/Assets/text.png" Stretch="Uniform" />
+                </Grid>
 
-      <Grid Grid.Row="1" Margin="2,8,2,10" ColumnDefinitions="*,Auto">
-        <TextBlock Name="ProgressText"
-                   Foreground="#C8C8C8"
-                   FontSize="14"
-                   TextTrimming="CharacterEllipsis"
-                   VerticalAlignment="Center" />
-        <TextBlock Name="PercentText"
-                   Grid.Column="1"
-                   Margin="16,0,0,0"
-                   Foreground="#7A7A7A"
-                   FontSize="13"
-                   VerticalAlignment="Center"
-                   IsVisible="{Binding #ProgressBar.IsVisible}" />
-      </Grid>
+                <Grid Grid.Row="1" Margin="2,8,2,10" ColumnDefinitions="*,Auto">
+                    <TextBlock Name="ProgressText"
+                               Foreground="#C8C8C8"
+                               FontSize="14"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <TextBlock Name="PercentText"
+                               Grid.Column="1"
+                               Margin="16,0,0,0"
+                               Foreground="#7A7A7A"
+                               FontSize="13"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding #ProgressBar.IsVisible}" />
+                </Grid>
 
-      <ProgressBar Name="ProgressBar"
-                   Grid.Row="2"
-                   Minimum="0"
-                   Maximum="1"
-                   Value="0"
-                   Height="4"
-                   MinHeight="4"
-                   CornerRadius="2"
-                   Background="#222222"
-                   Foreground="#2F6FDE"
-                   IsVisible="False" />
+                <ProgressBar Name="ProgressBar"
+                             Grid.Row="2"
+                             Minimum="0"
+                             Maximum="1"
+                             Value="0"
+                             Height="4"
+                             MinHeight="4"
+                             CornerRadius="2"
+                             Background="#222222"
+                             Foreground="#2F6FDE"
+                             IsVisible="False" />
+            </Grid>
+        </Border>
+
+        <!-- Game choice, drawn over a blurred splash. -->
+        <Grid Name="ChoiceOverlay" IsVisible="False" Background="#8C000000">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18">
+                <TextBlock Name="ChoiceTitle" HorizontalAlignment="Center" Foreground="#E6E6E6" FontSize="18" FontWeight="SemiBold" />
+                <StackPanel Name="ChoiceList" Orientation="Horizontal" Spacing="16" />
+            </StackPanel>
+        </Grid>
     </Grid>
-  </Border>
 </Window>

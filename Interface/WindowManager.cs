@@ -45,6 +45,23 @@ internal sealed class WindowManager(IClassicDesktopStyleApplicationLifetime desk
         splash?.SetProgress(progress);
     }
 
+    // Shown on top of the splash; opens the splash for the question if it is not up already.
+    public async Task<int> ShowSplashChoice(ChoiceRequest request)
+    {
+        bool opened = splash is null;
+        if (opened)
+            ShowSplash();
+        try
+        {
+            return await splash.ShowChoice(request);
+        }
+        finally
+        {
+            if (opened)
+                CloseSplash();
+        }
+    }
+
     public void CloseSplash()
     {
         splash?.Close();
