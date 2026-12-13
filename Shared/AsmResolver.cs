@@ -17,7 +17,7 @@ public static class AsmResolver
     private static readonly Dictionary<(Assembly, string), Assembly> preloaders = [];
 
 #if NETFRAMEWORK
-    private static readonly ConcurrentDictionary<Assembly, string> pluginDirs = new();
+    private static readonly ConcurrentDictionary<Assembly, PluginData> plugins = new();
 
     static AsmResolver()
     {
@@ -61,6 +61,11 @@ public static class AsmResolver
             return false;
         }
 
+        return Matches(name, candidate);
+    }
+
+    private static bool Matches(AssemblyName name, AssemblyName candidate)
+    {
         byte[] token = name.GetPublicKeyToken();
 
         if (
@@ -103,18 +108,27 @@ public static class AsmResolver
     {
         path = Path.GetFullPath(path);
 #if NETFRAMEWORK
-        return LoadPrivate(path);
+        return LoadPrivate(plugin, path);
 #else
-        PluginLoadContext context = new(plugin.Id, Path.GetDirectoryName(path));
+        PluginLoadContext context = new(plugin, Path.GetDirectoryName(path));
         return context.LoadFromAssemblyPath(path);
 #endif
     }
 
+    private static Assembly ResolveDependency(PluginData plugin, AssemblyName name)
+    {
+        if (!plugin.References.TryGetValue(name.Name, out PluginData dependency))
+            return null;
+
+        Assembly assembly = dependency.LoadedAssembly;
+        return Matches(name, assembly.GetName()) ? assembly : null;
+    }
+
 #if NETFRAMEWORK
-    private static Assembly LoadPrivate(string path)
+    private static Assembly LoadPrivate(PluginData plugin, string path)
     {
         Assembly assembly = Assembly.LoadFile(path);
-        pluginDirs[assembly] = Path.GetDirectoryName(path);
+        plugins[assembly] = plugin;
         return assembly;
     }
 
@@ -122,19 +136,27 @@ public static class AsmResolver
     {
         if (
             args.RequestingAssembly is null
-            || !pluginDirs.TryGetValue(args.RequestingAssembly, out string directory)
+            || !plugins.TryGetValue(args.RequestingAssembly, out PluginData plugin)
         )
             return null;
 
         AssemblyName name = new(args.Name);
+        if (ResolveDependency(plugin, name) is Assembly dependency)
+            return dependency;
+
+        string directory = Path.GetDirectoryName(args.RequestingAssembly.Location);
         string path = Path.Combine(directory, name.CultureName ?? "", name.Name + ".dll");
-        return Matches(name, path) ? LoadPrivate(path) : null;
+        return Matches(name, path) ? LoadPrivate(plugin, path) : null;
     }
 #else
-    private sealed class PluginLoadContext(string id, string directory) : AssemblyLoadContext(id)
+    private sealed class PluginLoadContext(PluginData plugin, string directory)
+        : AssemblyLoadContext(plugin.Id)
     {
         protected override Assembly Load(AssemblyName name)
         {
+            if (ResolveDependency(plugin, name) is Assembly dependency)
+                return dependency;
+
             string path = Path.Combine(directory, name.CultureName ?? "", name.Name + ".dll");
             return Matches(name, path) ? LoadFromAssemblyPath(path) : null;
         }

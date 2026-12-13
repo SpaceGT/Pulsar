@@ -23,6 +23,7 @@ public class Loader
     private readonly SplashManager splash;
     private readonly ProfilesConfig profiles;
     private readonly string[] corePluginIds;
+    private readonly HashSet<PluginData> attempted = [];
 
     public Loader(string statsServer, string[] forceEnable = null)
     {
@@ -64,7 +65,7 @@ public class Loader
         {
             if (
                 ConfigManager.Instance.List.TryGetPlugin(id, out PluginData data)
-                && data.TryLoadAssembly(out Assembly plugin)
+                && TryLoadPlugin(data, out Assembly plugin)
             )
             {
                 Plugins.Add(new(data, plugin));
@@ -90,7 +91,7 @@ public class Loader
             if (forceEnable.Contains(data.Id))
                 continue;
 
-            if (data.TryLoadAssembly(out Assembly plugin))
+            if (TryLoadPlugin(data, out Assembly plugin))
             {
                 Plugins.Add(new(data, plugin));
                 if (data.IsLocal)
@@ -123,6 +124,50 @@ public class Loader
             ConfigManager.Instance.UpdatePlayerStats();
             ReportEnabledPlugins();
         });
+    }
+
+    private bool TryLoadPlugin(PluginData data, out Assembly plugin)
+    {
+        plugin = data.LoadedAssembly;
+        if (!attempted.Add(data))
+            return plugin is not null;
+
+        bool Fail(string message)
+        {
+            LogFile.Error($"Failed to load {data}: {message}");
+            data.Status = PluginStatus.Error;
+            return false;
+        }
+
+        foreach (string id in data.DependencyIds ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                continue;
+
+            PluginData dependency = data.Dependencies.Find(x => x.Id == id);
+            if (dependency is ModPlugin)
+                continue;
+
+            if (id == data.Id || dependency?.Dependencies.Contains(data) == true)
+                return Fail($"Cyclic dependency on {id}");
+
+            if (dependency is null || !corePluginIds.Contains(id) && !IsEnabled(dependency))
+                return Fail($"Missing or disabled dependency {id}");
+
+            if (!TryLoadPlugin(dependency, out _))
+                return Fail($"Failed to load dependency {id}");
+
+            foreach (PluginData reference in dependency.References.Values.Append(dependency))
+            {
+                string name = reference.LoadedAssembly.GetName().Name;
+                if (data.References.TryGetValue(name, out PluginData other) && other != reference)
+                    return Fail($"Both {other} and {reference} provide {name}");
+
+                data.References[name] = reference;
+            }
+        }
+
+        return data.TryLoadAssembly(out plugin);
     }
 
     private static bool VerifySafeMode()
@@ -167,17 +212,12 @@ public class Loader
         return [.. profiles.Current.GetPluginIDs(false).Union(corePluginIds)];
     }
 
-    private IEnumerable<PluginData> GetEnabledPlugins()
-    {
-        foreach (PluginData plugin in ConfigManager.Instance.List)
-        {
-            string id = plugin.Id;
-            bool enabled = profiles.Current.Contains(id);
+    private bool IsEnabled(PluginData plugin) =>
+        profiles.Current.Contains(plugin.Id)
+        || (Flags.Current.CheckAllPlugins && !plugin.IsLocal && plugin.IsCompiled);
 
-            if (enabled || (Flags.Current.CheckAllPlugins && !plugin.IsLocal && plugin.IsCompiled))
-                yield return plugin;
-        }
-    }
+    private IEnumerable<PluginData> GetEnabledPlugins() =>
+        ConfigManager.Instance.List.Where(IsEnabled);
 
     private void LogEnabledPlugins()
     {

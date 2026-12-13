@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Xml.Serialization;
 using Pulsar.Compiler;
@@ -32,6 +33,12 @@ public abstract class SourcePlugin : PluginData
         PluginCache cache = PluginCache.Load(PluginDirectory);
         Version gameVersion = ConfigManager.Instance.GameVersion;
 
+        foreach (var dependency in References.Values.OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            Guid version = dependency.LoadedAssembly.ManifestModule.ModuleVersionId;
+            fingerprint = Tools.GetStringHash(fingerprint + version);
+        }
+
         if (!cache.IsValid(fingerprint, gameVersion))
         {
             var lbl = SplashManager.Instance;
@@ -44,9 +51,11 @@ public abstract class SourcePlugin : PluginData
             foreach (string reference in resolution.References)
                 compiler.TryAddDependency(reference);
 
+            foreach (PluginData dependency in References.Values)
+                compiler.TryAddDependency(dependency.LoadedAssembly.Location);
+
             lbl?.SetBarValue(1);
-            string assemblyName =
-                Path.GetFileName(cache.RootDirectory) + '_' + Path.GetRandomFileName();
+            string assemblyName = Path.GetFileName(cache.RootDirectory);
             byte[] data = compiler.Compile(assemblyName, out byte[] symbols);
             string binDir = cache.BinDirectory;
             Directory.CreateDirectory(binDir);

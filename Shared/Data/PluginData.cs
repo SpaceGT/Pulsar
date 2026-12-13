@@ -75,6 +75,10 @@ public abstract class PluginData : IEquatable<PluginData>
     [XmlIgnore]
     public bool Enabled => ConfigManager.Instance.Profiles.Current.Contains(Id);
 
+    internal Assembly LoadedAssembly { get; private set; }
+    internal Dictionary<string, PluginData> References { get; } =
+        new(StringComparer.OrdinalIgnoreCase);
+
     protected PluginData() { }
 
     /// <summary>
@@ -143,6 +147,7 @@ public abstract class PluginData : IEquatable<PluginData>
                 return false;
             }
 
+            LoadedAssembly = a;
             return true;
         }
         catch (Exception e)
@@ -329,9 +334,9 @@ public abstract class PluginData : IEquatable<PluginData>
             foreach (PluginData other in Group)
                 other.UpdateProfile(profile, false);
 
-            // FIXME: Can't handle cyclic dependencies.
             foreach (PluginData other in Dependencies)
-                other.UpdateProfile(profile, true);
+                if (!other.Dependencies.Contains(this))
+                    other.UpdateProfile(profile, true);
         }
         else
             profile.Remove(Id);
