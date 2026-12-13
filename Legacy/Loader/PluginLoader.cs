@@ -78,12 +78,12 @@ public class PluginLoader : IHandleInputPlugin
         if (Flags.Current.CheckAllPlugins)
             debugCompileResults.Append("Plugins that failed to Init:").AppendLine();
 
-        for (int i = plugins.Count - 1; i >= 0; i--)
+        for (int i = 0; i < plugins.Count; i++)
         {
             PluginInstance p = plugins[i];
             if (!p.Init(gameInstance))
             {
-                plugins.RemoveAtFast(i);
+                plugins.RemoveAt(i--);
                 if (Flags.Current.CheckAllPlugins)
                     debugCompileResults
                         .Append(p.FriendlyName ?? "(null)")
@@ -182,12 +182,7 @@ public class PluginLoader : IHandleInputPlugin
             if (PluginInstance.TryGet(plugin.Key, plugin.Value, out PluginInstance instance))
                 plugins.Add(instance);
 
-        for (int i = plugins.Count - 1; i >= 0; i--)
-        {
-            PluginInstance p = plugins[i];
-            if (!p.Instantiate())
-                plugins.RemoveAtFast(i);
-        }
+        plugins.RemoveAll(p => !p.Instantiate());
     }
 
     private static void ShowGame()

@@ -18,11 +18,10 @@ public class Preloader
     private const string PreHookName = "Initialize";
     private const string PostHookName = "Finish";
 
-    public bool HasPatches => patches.Keys.Count + preHooks.Count + postHooks.Count > 0;
+    public bool HasPatches => preloaders.Count > 0;
 
-    private readonly HashSet<MethodInfo> preHooks = [];
-    private readonly HashSet<MethodInfo> postHooks = [];
-    private readonly Dictionary<string, HashSet<MethodInfo>> patches = [];
+    private readonly List<Type> preloaders = [];
+    private readonly Dictionary<string, List<MethodInfo>> patches = [];
 
     public Preloader(IEnumerable<Assembly> assemblies)
     {
@@ -34,14 +33,19 @@ public class Preloader
         }
     }
 
-    public void PreHooks()
+    public void AddPreloader(Type type)
     {
-        foreach (MethodInfo hook in preHooks)
-            SafeInvoke(hook);
+        if (!preloaders.Contains(type))
+            preloaders.Add(type);
     }
+
+    public void PreHooks() => InvokeHooks(PreHookName);
 
     public void Patch(string gameDir, string cacheDir)
     {
+        foreach (Type type in preloaders)
+            AddPatches(type);
+
         var resolver = new DefaultAssemblyResolver();
         resolver.AddSearchDirectory(gameDir);
 
@@ -55,7 +59,7 @@ public class Preloader
             string dll = kvp.Key;
             string seDll = Path.Combine(gameDir, dll);
             string newDll = Path.Combine(cacheDir, dll);
-            HashSet<MethodInfo> patchMethods = kvp.Value;
+            List<MethodInfo> patchMethods = kvp.Value;
 
             if (EnsureNotLoaded(Path.GetFileNameWithoutExtension(dll)))
                 continue;
@@ -87,10 +91,13 @@ public class Preloader
                 File.Delete(file);
     }
 
-    public void PostHooks()
+    public void PostHooks() => InvokeHooks(PostHookName);
+
+    private void InvokeHooks(string name)
     {
-        foreach (MethodInfo hook in postHooks)
-            SafeInvoke(hook);
+        foreach (Type type in preloaders)
+            if (GetMethod(type, name, []) is MethodInfo hook)
+                SafeInvoke(hook);
     }
 
     private static bool EnsureNotLoaded(string simpleName)
@@ -140,16 +147,8 @@ public class Preloader
         return false;
     }
 
-    public void AddPreloader(Type type)
+    private void AddPatches(Type type)
     {
-        MethodInfo preHookMethod = GetMethod(type, PreHookName, []);
-        if (preHookMethod is not null)
-            preHooks.Add(preHookMethod);
-
-        MethodInfo postHookMethod = GetMethod(type, PostHookName, []);
-        if (postHookMethod is not null)
-            postHooks.Add(postHookMethod);
-
         IEnumerable<string> targets = GetSequence<string>(type, TargetName);
         if (targets is null)
             return;
@@ -169,7 +168,7 @@ public class Preloader
 
         foreach (string dll in targets)
         {
-            if (patches.TryGetValue(dll, out HashSet<MethodInfo> methods))
+            if (patches.TryGetValue(dll, out List<MethodInfo> methods))
                 methods.Add(patchMethod);
             else
                 patches.Add(dll, [patchMethod]);

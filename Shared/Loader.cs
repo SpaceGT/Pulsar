@@ -65,12 +65,9 @@ public class Loader
         {
             if (
                 ConfigManager.Instance.List.TryGetPlugin(id, out PluginData data)
-                && TryLoadPlugin(data, out Assembly plugin)
+                && TryLoadPlugin(data)
             )
-            {
-                Plugins.Add(new(data, plugin));
                 continue;
-            }
 
             string name = data?.ToString() ?? id;
             string message = $"Failed to load core plugin {name}";
@@ -91,9 +88,8 @@ public class Loader
             if (forceEnable.Contains(data.Id))
                 continue;
 
-            if (TryLoadPlugin(data, out Assembly plugin))
+            if (TryLoadPlugin(data))
             {
-                Plugins.Add(new(data, plugin));
                 if (data.IsLocal)
                     ConfigManager.Instance.HasLocal = true;
             }
@@ -126,11 +122,10 @@ public class Loader
         });
     }
 
-    private bool TryLoadPlugin(PluginData data, out Assembly plugin)
+    private bool TryLoadPlugin(PluginData data)
     {
-        plugin = data.LoadedAssembly;
         if (!attempted.Add(data))
-            return plugin is not null;
+            return data.LoadedAssembly is not null;
 
         bool Fail(string message)
         {
@@ -154,7 +149,7 @@ public class Loader
             if (dependency is null || !corePluginIds.Contains(id) && !IsEnabled(dependency))
                 return Fail($"Missing or disabled dependency {id}");
 
-            if (!TryLoadPlugin(dependency, out _))
+            if (!TryLoadPlugin(dependency))
                 return Fail($"Failed to load dependency {id}");
 
             foreach (PluginData reference in dependency.References.Values.Append(dependency))
@@ -167,7 +162,11 @@ public class Loader
             }
         }
 
-        return data.TryLoadAssembly(out plugin);
+        if (!data.TryLoadAssembly(out Assembly plugin))
+            return false;
+
+        Plugins.Add(new(data, plugin));
+        return true;
     }
 
     private static bool VerifySafeMode()

@@ -6,7 +6,6 @@ using System.Text;
 using HarmonyLib;
 using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Diagnostics;
-using Keen.VRage.Library.Extensions;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared;
 using Pulsar.Shared.Arguments;
@@ -100,11 +99,11 @@ internal class PluginLoader : IPlugin, IDisposable
 
         int totalPlugins = plugins.Count;
 
-        for (int i = plugins.Count - 1; i >= 0; i--)
+        for (int i = 0; i < plugins.Count; i++)
         {
             PluginInstance p = plugins[i];
             if (!p.Instantiate(host))
-                plugins.RemoveAtFast(i);
+                plugins.RemoveAt(i--);
 
             if (Flags.Current.CheckAllPlugins)
                 debugCompileResults
