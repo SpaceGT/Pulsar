@@ -84,7 +84,7 @@ internal class RoslynCompiler(CompileRequest request)
     private void LoadSources()
     {
         CSharpParseOptions options = CSharpParseOptions
-            .Default.WithLanguageVersion(LanguageVersion.CSharp14)
+            .Default.WithLanguageVersion(LanguageVersion.CSharp15)
             .WithPreprocessorSymbols(request.Flags ?? []);
 
         foreach (SourceFile file in request.Sources ?? [])
