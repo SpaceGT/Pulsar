@@ -4,35 +4,28 @@ using Avalonia.Data;
 using Avalonia.Media;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.VRage.UI.AvaloniaInterface.Services;
+using Keen.VRage.UI.Screens;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
 
 [NeedsWindowStyles]
-public partial class AddRemoteSourceScreen : PluginScreenBase
+public partial class AddRemoteSourceScreen : ScreenView
 {
     public AddRemoteSourceScreen()
     {
         InitializeComponent();
 
-        if (Design.IsDesignMode)
+        switch (((AddRemoteSourceScreenViewModel)DataContext).SourceType)
         {
-            AddInputField("Input Field 1", null, "test123");
-            AddInputField("Input Field 2", null, "test123");
-        }
-        else
-        {
-            switch (((AddRemoteSourceScreenViewModel)DataContext).SourceType)
-            {
-                case AddRemoteSourceScreenViewModel.RemoteSourceType.Hub:
-                    AddHubControls();
-                    break;
-                case AddRemoteSourceScreenViewModel.RemoteSourceType.Plugin:
-                    AddPluginControls();
-                    break;
-                case AddRemoteSourceScreenViewModel.RemoteSourceType.Mod:
-                    AddModControls();
-                    break;
-            }
+            case AddRemoteSourceScreenViewModel.RemoteSourceType.Hub:
+                AddHubControls();
+                break;
+            case AddRemoteSourceScreenViewModel.RemoteSourceType.Plugin:
+                AddPluginControls();
+                break;
+            case AddRemoteSourceScreenViewModel.RemoteSourceType.Mod:
+                AddModControls();
+                break;
         }
     }
 
@@ -110,8 +103,7 @@ public partial class AddRemoteSourceScreen : PluginScreenBase
             MinHeight = 55.5,
         };
 
-        if (propertyName is not null && propertyName != string.Empty)
-            inputBox[!TextBox.TextProperty] = new Binding(propertyName);
+        inputBox[!TextBox.TextProperty] = new Binding(propertyName);
 
         ControlsPanel.Children.Add(inputBox);
     }

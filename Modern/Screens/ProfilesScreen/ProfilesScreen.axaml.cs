@@ -1,11 +1,11 @@
-using System.Collections.Generic;
 using Avalonia.Controls;
 using Keen.VRage.UI.AvaloniaInterface.Services;
+using Keen.VRage.UI.Screens;
 
 namespace Pulsar.Modern.Screens.ProfilesScreen;
 
 [NeedsWindowStyles]
-public partial class ProfilesScreen : PluginScreenBase
+public partial class ProfilesScreen : ScreenView
 {
     private Control selectedProfileControl;
     private bool itemSelected = false;
@@ -13,18 +13,6 @@ public partial class ProfilesScreen : PluginScreenBase
     public ProfilesScreen()
     {
         InitializeComponent();
-
-        if (Design.IsDesignMode)
-        {
-            List<ProfileViewModel> dummyProfiles = [];
-
-            for (int i = 0; i < 25; i++)
-            {
-                dummyProfiles.Add(ProfileViewModel.GetDummyProfileViewModel());
-            }
-
-            ProfilesList.ItemsSource = dummyProfiles;
-        }
     }
 
     private void NewButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)

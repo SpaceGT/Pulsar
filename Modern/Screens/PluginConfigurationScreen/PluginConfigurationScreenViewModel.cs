@@ -9,7 +9,7 @@ namespace Pulsar.Modern.Screens.PluginConfigurationScreen;
 
 internal class PluginConfigurationScreenViewModel : ScreenViewModel
 {
-    public List<PluginViewModel> Plugins { get; private set; } = [];
+    public List<PluginViewModel> Plugins { get; } = [];
 
     public bool NoPlugins => Plugins.Count < 1;
 
@@ -39,29 +39,6 @@ internal class PluginConfigurationScreenViewModel : ScreenViewModel
         }
 
         Plugins.Sort(ComparePluginsByName);
-    }
-
-    private PluginConfigurationScreenViewModel(List<PluginViewModel> list)
-    {
-        KeepsOtherScreensVisible = false;
-        AllowsInputBelowUI = false;
-        AllowsInputFromLowerScreens = false;
-
-        InitializeInputContext();
-
-        Plugins = list;
-    }
-
-    public static PluginConfigurationScreenViewModel GetDummyVm()
-    {
-        List<PluginViewModel> dummyPlugins = [];
-
-        for (int i = 0; i < 25; i++)
-        {
-            dummyPlugins.Add(PluginViewModel.GetDummyPlugin());
-        }
-
-        return new PluginConfigurationScreenViewModel(dummyPlugins);
     }
 
     private int ComparePluginsByName(PluginViewModel x, PluginViewModel y)

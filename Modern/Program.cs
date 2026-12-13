@@ -5,8 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-using Avalonia;
-using Avalonia.ReactiveUI;
 using HarmonyLib;
 using Keen.VRage.Core;
 using Keen.VRage.Library.Utils;
@@ -307,13 +305,5 @@ static class Program
         SplashManager.Instance?.SetText("Launching Space Engineers 2...");
         SplashManager.Instance?.SetBarValue(0);
         Game.StartSpaceEngineers2(args);
-    }
-
-    // Avalonia configuration, don't remove; also used by visual designer.
-    public static AppBuilder BuildAvaloniaApp()
-    {
-        AppDomain.CurrentDomain.AssemblyResolve += AssemblyResolver([Folder.GetGame2()]);
-
-        return AppBuilder.Configure<App>().UsePlatformDetect().UseReactiveUI();
     }
 }

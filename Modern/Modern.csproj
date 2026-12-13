@@ -113,10 +113,12 @@
     <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="Avalonia.Base" HintPath="$(Game2)/Avalonia.Base.dll" Private="False" />
+    <Reference Include="Avalonia.Controls" HintPath="$(Game2)/Avalonia.Controls.dll" Private="False" />
     <Reference Include="Avalonia.Controls.ItemsRepeater" HintPath="$(Game2)/Avalonia.Controls.ItemsRepeater.dll" Private="False" />
     <Reference Include="Avalonia.Diagnostics" HintPath="$(Game2)/Avalonia.Diagnostics.dll" Private="False" />
-    <Reference Include="Avalonia.ReactiveUI" HintPath="$(Game2)/Avalonia.ReactiveUI.dll" Private="False" />
-    <Reference Include="Avalonia.Themes.Fluent" HintPath="$(Game2)/Avalonia.Themes.Fluent.dll" Private="False" />
+    <Reference Include="Avalonia.Markup" HintPath="$(Game2)/Avalonia.Markup.dll" Private="False" />
+    <Reference Include="Avalonia.Markup.Xaml" HintPath="$(Game2)/Avalonia.Markup.Xaml.dll" Private="False" />
     <Reference Include="DynamicData" HintPath="$(Game2)/DynamicData.dll" Private="False" />
     <Reference Include="Game2.Client" HintPath="$(Game2)/Game2.Client.dll" Private="False" />
     <Reference Include="Game2.Game" HintPath="$(Game2)/Game2.Game.dll" Private="False" />
@@ -150,13 +152,9 @@
     <Publicize Include="VRage.UI" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.0.10" IncludeAssets="build;analyzers" PrivateAssets="all" />
     <PackageReference Include="Lib.Harmony" Version="2.4.2" />
     <PackageReference Include="Gameloop.Vdf" Version="0.6.2" />
     <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
-  </ItemGroup>
-  <ItemGroup>
-    <!-- Required by Avalonia's Visual Designer; SpaceEngineers2 uses the Keen Assemblies. -->
-    <PackageReference Include="Avalonia.Desktop" Version="11.0.10" PrivateAssets="all" />
-    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" PrivateAssets="all" />
   </ItemGroup>
 </Project>

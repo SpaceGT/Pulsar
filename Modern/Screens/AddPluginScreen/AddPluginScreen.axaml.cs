@@ -1,7 +1,7 @@
 using System;
-using System.Collections.Generic;
 using Avalonia.Controls;
 using Keen.VRage.UI.AvaloniaInterface.Services;
+using Keen.VRage.UI.Screens;
 using Pulsar.Modern.Screens.PluginDetailsScreen;
 using Pulsar.Shared.Stats;
 using static Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreenViewModel;
@@ -9,34 +9,20 @@ using static Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreenViewModel;
 namespace Pulsar.Modern.Screens.AddPluginScreen;
 
 [NeedsWindowStyles]
-public partial class AddPluginScreen : PluginScreenBase
+public partial class AddPluginScreen : ScreenView
 {
     public AddPluginScreen()
     {
         InitializeComponent();
 
-        if (!Design.IsDesignMode)
+        if (((AddPluginScreenViewModel)DataContext).Mods)
+            TitleText.Text = "Mod List";
+
+        foreach (SortingMethod sortMethod in Enum.GetValues<SortingMethod>())
         {
-            if (((AddPluginScreenViewModel)DataContext).Mods)
-                TitleText.Text = "Mod List";
-
-            foreach (SortingMethod sortMethod in Enum.GetValues<SortingMethod>())
-            {
-                bool usesStats = sortMethod is SortingMethod.Usage or SortingMethod.Rating;
-                if (StatsClient.Enabled || !usesStats)
-                    SortButton.Items.Add(sortMethod);
-            }
-        }
-        else
-        {
-            List<PluginViewModel> dummyPlugins = [];
-
-            for (int i = 0; i < 25; i++)
-            {
-                dummyPlugins.Add(PluginViewModel.GetDummyPlugin());
-            }
-
-            DataContext = new AddPluginScreenViewModel(dummyPlugins, false);
+            bool usesStats = sortMethod is SortingMethod.Usage or SortingMethod.Rating;
+            if (StatsClient.Enabled || !usesStats)
+                SortButton.Items.Add(sortMethod);
         }
     }
 

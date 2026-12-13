@@ -1,5 +1,4 @@
-﻿using System;
-using Keen.VRage.UI.Screens;
+﻿using Keen.VRage.UI.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 
@@ -83,35 +82,4 @@ internal class SourceViewModel(object config) : AttachedViewModel
     public bool IsPlugin => !IsHub && WorkshopId == 0;
 
     public object Config => config;
-
-    public static SourceViewModel GetDummyHubViewModel()
-    {
-        RemoteHubConfig dummyHub = new()
-        {
-            Name = "Dummy Hub",
-            LastCheck = DateTime.UtcNow - new TimeSpan(0, 59, 0),
-            Trusted = true,
-        };
-
-        return new(dummyHub);
-    }
-
-    public static SourceViewModel GetDummyPluginViewModel()
-    {
-        RemotePluginConfig dummyPlugin = new()
-        {
-            Name = "Dummy Plugin",
-            LastCheck = DateTime.UtcNow - new TimeSpan(0, 59, 0),
-            Trusted = true,
-        };
-
-        return new(dummyPlugin);
-    }
-
-    public static SourceViewModel GetDummyModViewModel()
-    {
-        ModConfig modPlugin = new() { Name = "Dummy Mod" };
-
-        return new(modPlugin);
-    }
 }

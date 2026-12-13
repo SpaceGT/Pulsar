@@ -1,5 +1,4 @@
-﻿using Avalonia.Controls;
-using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
+﻿using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.VRage.UI.Screens;
 using Pulsar.Modern.Loader;
 using Pulsar.Modern.Screens.PluginDetailsScreen;
@@ -19,16 +18,7 @@ internal class PluginViewModel : AttachedViewModel
 
     public string SourceString => PluginData.Source;
     public string VersionString => PluginData.Version?.ToString() ?? "N/A";
-    public string StatusString
-    {
-        get
-        {
-            if (Design.IsDesignMode)
-                return ConfigManager.Instance.SafeMode ? "Disabled" : PluginData.StatusString;
-            else
-                return PluginData.StatusString;
-        }
-    }
+    public string StatusString => PluginData.StatusString;
     public string FriendlyName => PluginData.FriendlyName;
     public string Author => PluginData.Author;
     public string DetailDescription
@@ -150,38 +140,11 @@ internal class PluginViewModel : AttachedViewModel
         PluginData = pluginData;
         this.draft = draft;
 
-        if (Design.IsDesignMode)
-        {
-            PluginStat = new PluginStat();
-            return;
-        }
-
         PluginStats stats = ConfigManager.Instance.Stats ?? new PluginStats();
         PluginStat = stats.GetStatsForPlugin(PluginData);
 
         if (PluginLoader.Instance.TryGetPluginInstance(PluginData.Id, out PluginInstance instance))
             pluginInstance = instance;
-    }
-
-    public static PluginViewModel GetDummyPlugin()
-    {
-        GitPlugin dummyPlugin = new()
-        {
-            Source = "PluginHub",
-            Status = PluginStatus.Updated,
-            FriendlyName = "A Dummy Plugin",
-            Tooltip = "A Dummy Plugin",
-            Author = "No One",
-            Description =
-                "Dummy plugin for Avalonia designer preview\n"
-                + "Line2\n"
-                + "Line3 https://example.com\n"
-                + "LongLine4-------------------------------------------------------\n"
-                + "Line5\n"
-                + "Line6",
-        };
-
-        return new(dummyPlugin, new());
     }
 
     public void TryOpenSettingsScreen()

@@ -1,12 +1,12 @@
-using System.Collections.Generic;
 using Avalonia.Controls;
 using Keen.VRage.UI.AvaloniaInterface.Services;
+using Keen.VRage.UI.Screens;
 using Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
 [NeedsWindowStyles]
-public partial class SourcesScreen : PluginScreenBase
+public partial class SourcesScreen : ScreenView
 {
     private Control selectedHubControl;
     private Control selectedPluginControl;
@@ -15,36 +15,6 @@ public partial class SourcesScreen : PluginScreenBase
     public SourcesScreen()
     {
         InitializeComponent();
-
-        if (Design.IsDesignMode)
-        {
-            List<SourceViewModel> dummyHubs = [];
-
-            for (int i = 0; i < 25; i++)
-            {
-                dummyHubs.Add(SourceViewModel.GetDummyHubViewModel());
-            }
-
-            HubsList.ItemsSource = dummyHubs;
-
-            List<SourceViewModel> dummyPlugins = [];
-
-            for (int i = 0; i < 25; i++)
-            {
-                dummyPlugins.Add(SourceViewModel.GetDummyPluginViewModel());
-            }
-
-            PluginsSourceList.ItemsSource = dummyPlugins;
-
-            List<SourceViewModel> dummyMods = [];
-
-            for (int i = 0; i < 25; i++)
-            {
-                dummyMods.Add(SourceViewModel.GetDummyModViewModel());
-            }
-
-            ModSourceList.ItemsSource = dummyMods;
-        }
     }
 
     private void AddHubButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)

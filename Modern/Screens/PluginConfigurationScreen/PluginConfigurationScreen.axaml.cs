@@ -1,17 +1,13 @@
 using Avalonia.Controls;
+using Keen.VRage.UI.Screens;
 
 namespace Pulsar.Modern.Screens.PluginConfigurationScreen;
 
-public partial class PluginConfigurationScreen : PluginScreenBase
+public partial class PluginConfigurationScreen : ScreenView
 {
     public PluginConfigurationScreen()
     {
         InitializeComponent();
-
-        if (Design.IsDesignMode)
-        {
-            PluginList.DataContext = PluginConfigurationScreenViewModel.GetDummyVm();
-        }
     }
 
     private void CornerCancelButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)

@@ -1,10 +1,11 @@
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.UI.AvaloniaInterface.Services;
+using Keen.VRage.UI.Screens;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 
 [NeedsWindowStyles]
-public partial class SourceInfoScreen : PluginScreenBase
+public partial class SourceInfoScreen : ScreenView
 {
     public SourceInfoScreen()
     {

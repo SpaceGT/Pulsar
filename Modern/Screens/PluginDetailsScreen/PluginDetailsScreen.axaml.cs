@@ -1,22 +1,17 @@
 using System.Linq;
-using Avalonia.Controls;
 using Keen.VRage.UI.AvaloniaInterface.Services;
+using Keen.VRage.UI.Screens;
 using Pulsar.Modern.Extensions;
 using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.PluginDetailsScreen;
 
 [NeedsWindowStyles]
-public partial class PluginDetailsScreen : PluginScreenBase
+public partial class PluginDetailsScreen : ScreenView
 {
     public PluginDetailsScreen()
     {
         InitializeComponent();
-
-        if (Design.IsDesignMode)
-        {
-            DataContext = new PluginDetailsScreenViewModel(PluginViewModel.GetDummyPlugin());
-        }
 
         TitleText.Text =
             ((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is ModPlugin
