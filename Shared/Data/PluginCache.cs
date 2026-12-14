@@ -14,6 +14,7 @@ public sealed class PluginCache
     internal const string PluginFile = "plugin.dll";
     private const string ManifestFile = "manifest.xml";
     private const string AssetsFolder = "Assets";
+    private const string BuildFolder = "Build";
     private const string BinFolder = "Bin";
 
     [XmlIgnore]
@@ -21,6 +22,9 @@ public sealed class PluginCache
 
     [XmlIgnore]
     public string AssetsDirectory => Path.Combine(RootDirectory, AssetsFolder);
+
+    [XmlIgnore]
+    public string BuildDirectory => Path.Combine(RootDirectory, BuildFolder);
 
     [XmlIgnore]
     public string BinDirectory => Path.Combine(RootDirectory, BinFolder);
@@ -103,6 +107,9 @@ public sealed class PluginCache
 
         if (Directory.Exists(AssetsDirectory))
             Directory.Delete(AssetsDirectory, true);
+
+        if (Directory.Exists(BuildDirectory))
+            Directory.Delete(BuildDirectory, true);
 
         if (Directory.Exists(BinDirectory))
             Directory.Delete(BinDirectory, true);

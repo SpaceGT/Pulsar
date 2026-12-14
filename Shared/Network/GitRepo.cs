@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -165,6 +166,31 @@ internal sealed class GitRepo : IDisposable
             throw new DirectoryNotFoundException($"Git directory '{folder}' was not found.");
 
         return owner.GetFiles(tree, "");
+    }
+
+    public bool CopyFiles(string directory, string folder = null)
+    {
+        char[] invalid = Path.GetInvalidFileNameChars();
+        bool copied = false;
+        foreach (var (relativePath, file) in GetFiles(folder))
+        {
+            string[] parts = relativePath.Split('/');
+            if (parts.Any(part => part is "." or ".." || part.IndexOfAny(invalid) >= 0))
+                throw new InvalidDataException($"Invalid repository path: {relativePath}");
+
+            CopyBlob(file, Path.Combine(directory, relativePath));
+            copied = true;
+        }
+
+        return copied;
+    }
+
+    public static void CopyBlob(Blob blob, string destination)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(destination));
+        using Stream input = blob.GetContentStream();
+        using FileStream output = new(destination, FileMode.CreateNew);
+        input.CopyTo(output);
     }
 
     private GitObject GetEntry(string path, out GitRepo owner)

@@ -40,6 +40,7 @@ public class FolderPlugin : SourcePlugin
             )
             .ToArray();
 
+        DotNetBuild = plugin.DotNetBuild;
         NuGetReferences = plugin.NuGetReferences;
     }
 
@@ -56,14 +57,17 @@ public class FolderPlugin : SourcePlugin
         if (!Directory.Exists(Folder))
             throw new DirectoryNotFoundException("Unable to find directory '" + Folder + "'");
 
+        bool debug = settings.DebugBuild;
+        if (DotNetBuild is not null)
+            return LoadAssembly(Folder, cache => BuildProject(cache, Folder, debug));
+
         string[] projectFiles = [.. GetProjectFilesGit(Folder) ?? GetProjectFilesFallback(Folder)];
         if (projectFiles.Length == 0)
             throw new IOException("No files were found in the directory specified.");
 
-        bool debug = settings.DebugBuild;
-
-        AssetResolution LoadSources(ICompiler compiler, PluginCache cache)
+        void Build(PluginCache cache)
         {
+            ICompiler compiler = Tools.Compiler.Create(debug);
             int filesLoaded = 0;
             foreach (string file in projectFiles)
             {
@@ -79,10 +83,10 @@ public class FolderPlugin : SourcePlugin
 
             LogFile.WriteLine(message);
 
-            return LoadDependencies(compiler, cache, folder: Folder);
+            CompileSources(compiler, cache, folder: Folder);
         }
 
-        return LoadAssembly(GetCacheHash(projectFiles, debug), LoadSources, debug);
+        return LoadAssembly(GetCacheHash(projectFiles, debug), Build);
     }
 
     private string GetCacheHash(IEnumerable<string> projectFiles, bool debug)

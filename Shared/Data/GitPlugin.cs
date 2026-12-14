@@ -58,10 +58,24 @@ public class GitPlugin : SourcePlugin
         GitHubSource selected = GetSelectedVersion();
         string repo = selected?.Repo ?? RepoId;
         string commit = selected?.Commit ?? Commit;
+        string fingerprint = GetFingerprint(repo, commit);
 
-        AssetResolution LoadSources(ICompiler compiler, PluginCache cache)
+        if (DotNetBuild is not null)
+        {
+            void BuildWithDotNet(PluginCache cache)
+            {
+                using GitRepo git = new(repo, commit);
+                git.CopyFiles(cache.BuildDirectory);
+                BuildProject(cache, cache.BuildDirectory, git: git);
+            }
+
+            return LoadAssembly(fingerprint, BuildWithDotNet);
+        }
+
+        void Build(PluginCache cache)
         {
             using GitRepo git = new(repo, commit);
+            ICompiler compiler = Tools.Compiler.Create();
             var files = git.GetFiles().Where(entry => AllowedSourcePath(entry.Path)).ToArray();
             int filesLoaded = 0;
             foreach (var (path, file) in files)
@@ -71,10 +85,10 @@ public class GitPlugin : SourcePlugin
                 SplashManager.Instance?.SetBarValue(filesLoaded++ / (float)files.Length);
             }
 
-            return LoadDependencies(compiler, cache, git: git);
+            CompileSources(compiler, cache, git);
         }
 
-        return LoadAssembly(GetFingerprint(repo, commit), LoadSources);
+        return LoadAssembly(fingerprint, Build);
     }
 
     private GitHubSource GetSelectedVersion()

@@ -167,7 +167,7 @@ internal sealed class AssetResolver(PluginCache cache)
 
         void CopyAsset(string file)
         {
-            CopyBlob(blob, file);
+            GitRepo.CopyBlob(blob, file);
             VerifyHash(asset, file);
         }
 
@@ -181,30 +181,11 @@ internal sealed class AssetResolver(PluginCache cache)
 
     private string ResolveGitFolder(PluginAsset asset, string path, GitRepo git)
     {
-        var files = git.GetFiles(path);
-        if (!files.Any())
+        string directory = GetDestination(asset, isDirectory: true);
+        if (!git.CopyFiles(directory, path))
             throw new FileNotFoundException($"Repository asset '{asset.Name}' was not found.");
 
-        string directory = GetDestination(asset, isDirectory: true);
-        char[] invalid = Path.GetInvalidFileNameChars();
-        foreach (var (relativePath, file) in files)
-        {
-            string[] parts = relativePath.Split('/');
-            if (parts.Any(part => part is "." or ".." || part.IndexOfAny(invalid) >= 0))
-                throw new InvalidDataException($"Invalid repository asset path: {relativePath}");
-
-            CopyBlob(file, Path.Combine(directory, relativePath));
-        }
-
         return directory;
-    }
-
-    private static void CopyBlob(Blob blob, string destination)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(destination));
-        using Stream input = blob.GetContentStream();
-        using FileStream output = new(destination, FileMode.CreateNew);
-        input.CopyTo(output);
     }
 
     private static void VerifyHash(PluginAsset asset, string file)

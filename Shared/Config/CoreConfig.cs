@@ -12,6 +12,7 @@ public class CoreConfig
 
     public bool DataHandlingConsent { get; set; }
     public string DataHandlingConsentDate { get; set; }
+    public bool AllowDotNetBuilds { get; set; }
     public int NetworkTimeout { get; set; } = 5000;
     public string UserAgent { get; set; } = "Pulsar";
 
