@@ -148,8 +148,12 @@ public class Loader
             if (id == data.Id || dependency?.Dependencies.Contains(data) == true)
                 return Fail($"Cyclic dependency on {id}");
 
-            if (dependency is null || !corePluginIds.Contains(id) && !IsEnabled(dependency))
+            bool core = corePluginIds.Contains(id);
+            if (dependency is null || !core && !IsEnabled(dependency))
                 return Fail($"Missing or disabled dependency {id}");
+
+            if (core && dependency.LoadedAssembly is null)
+                return Fail($"Dependency on later core plugin {id}");
 
             if (!TryLoadPlugin(dependency))
                 return Fail($"Failed to load dependency {id}");
