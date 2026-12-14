@@ -33,6 +33,10 @@ public sealed class PluginAsset
     public bool Reference { get; set; }
 
     [XmlAttribute]
+    [DefaultValue(PluginVisibility.Private)]
+    public PluginVisibility Visibility { get; set; }
+
+    [XmlAttribute]
     public string FileName { get; set; }
 
     [XmlAttribute]

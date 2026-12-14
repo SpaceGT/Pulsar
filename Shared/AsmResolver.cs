@@ -15,6 +15,7 @@ namespace Pulsar.Shared;
 public static class AsmResolver
 {
     private static readonly Dictionary<(Assembly, string), Assembly> preloaders = [];
+    private static Dictionary<string, PluginExport> globals = [];
 
 #if NETFRAMEWORK
     private static readonly ConcurrentDictionary<Assembly, PluginData> plugins = new();
@@ -25,12 +26,22 @@ public static class AsmResolver
     }
 #endif
 
+    internal static void SetGlobals(IEnumerable<PluginExport> references)
+    {
+        globals = references.ToDictionary(item => item.Name, StringComparer.OrdinalIgnoreCase);
+    }
+
     public static void EnableGameProbing(string directory)
     {
         Assembly ResolveGame(object sender, ResolveEventArgs args)
         {
             AssemblyName name = new(args.Name);
             string targetPath = Path.Combine(directory, name.CultureName ?? "", name.Name);
+
+#if NETFRAMEWORK
+            if (ResolveShared(globals, name) is Assembly shared)
+                return shared;
+#endif
 
             if (Matches(name, targetPath + ".dll"))
                 return Assembly.LoadFrom(targetPath + ".dll");
@@ -43,6 +54,9 @@ public static class AsmResolver
             return preloader;
         }
 
+#if NETCOREAPP
+        AssemblyLoadContext.Default.Resolving += (_, name) => ResolveShared(globals, name);
+#endif
         AppDomain.CurrentDomain.AssemblyResolve += ResolveGame;
     }
 
@@ -117,11 +131,29 @@ public static class AsmResolver
 
     private static Assembly ResolveDependency(PluginData plugin, AssemblyName name)
     {
-        if (!plugin.References.TryGetValue(name.Name, out PluginData dependency))
+        if (plugin.References.TryGetValue(name.Name, out PluginData dependency))
+        {
+            Assembly assembly = dependency.LoadedAssembly;
+            return Matches(name, assembly.GetName()) ? assembly : null;
+        }
+
+        return ResolveShared(plugin.SharedReferences, name);
+    }
+
+    private static Assembly ResolveShared(
+        IReadOnlyDictionary<string, PluginExport> files,
+        AssemblyName name
+    )
+    {
+        if (!files.TryGetValue(name.Name, out var item) || !Matches(name, item.FilePath))
             return null;
 
-        Assembly assembly = dependency.LoadedAssembly;
-        return Matches(name, assembly.GetName()) ? assembly : null;
+#if NETFRAMEWORK
+        return LoadPrivate(item.Owner, item.FilePath);
+#else
+        var context = AssemblyLoadContext.GetLoadContext(item.Owner.LoadedAssembly);
+        return context.LoadFromAssemblyPath(item.FilePath);
+#endif
     }
 
 #if NETFRAMEWORK
@@ -146,7 +178,7 @@ public static class AsmResolver
 
         string directory = Path.GetDirectoryName(args.RequestingAssembly.Location);
         string path = Path.Combine(directory, name.CultureName ?? "", name.Name + ".dll");
-        return Matches(name, path) ? LoadPrivate(plugin, path) : null;
+        return Matches(name, path) ? LoadPrivate(plugin, path) : ResolveShared(globals, name);
     }
 #else
     private sealed class PluginLoadContext(PluginData plugin, string directory)
@@ -158,7 +190,7 @@ public static class AsmResolver
                 return dependency;
 
             string path = Path.Combine(directory, name.CultureName ?? "", name.Name + ".dll");
-            return Matches(name, path) ? LoadFromAssemblyPath(path) : null;
+            return Matches(name, path) ? LoadFromAssemblyPath(path) : ResolveShared(globals, name);
         }
     }
 #endif

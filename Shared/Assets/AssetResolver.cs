@@ -47,7 +47,7 @@ internal sealed class AssetResolver(PluginCache cache)
         return Tools.GetStringHash(text.ToString());
     }
 
-    public static IReadOnlyDictionary<string, string> ResolveLocal(
+    public static Dictionary<string, string> ResolveLocal(
         IEnumerable<PluginAsset> assets,
         string anchor
     )
@@ -58,7 +58,7 @@ internal sealed class AssetResolver(PluginCache cache)
         return result;
     }
 
-    private static IEnumerable<PluginAsset> SupportedAssets(IEnumerable<PluginAsset> assets) =>
+    internal static IEnumerable<PluginAsset> SupportedAssets(IEnumerable<PluginAsset> assets) =>
         (assets ?? []).Where(asset => asset.IsSupportedEnvironment());
 
     private static string ResolvePath(PluginAsset asset, string anchor) =>
@@ -75,6 +75,12 @@ internal sealed class AssetResolver(PluginCache cache)
 
         foreach (PluginAsset asset in SupportedAssets(assets))
         {
+            bool shared = asset.Reference && asset.Visibility != PluginVisibility.Private;
+            string[] existing = [];
+
+            if (shared && Directory.Exists(cache.BinDirectory))
+                existing = Directory.GetFiles(cache.BinDirectory);
+
             string destination;
             if (!string.IsNullOrWhiteSpace(asset.Url))
                 destination = ResolveUrlAsset(asset);
@@ -84,8 +90,17 @@ internal sealed class AssetResolver(PluginCache cache)
                 destination = ResolveDevfolderAsset(asset, anchor);
 
             result.Add(asset.Name, destination);
-            if (asset.Reference)
-                AddReferences(destination, references);
+            if (!asset.Reference)
+                continue;
+
+            foreach (string file in GetReferences(destination))
+            {
+                references.Add(file);
+                if (!shared || existing.Contains(file))
+                    continue;
+
+                cache.SharedReferences.Add(new() { Path = file, Visibility = asset.Visibility });
+            }
         }
 
         return new AssetResolution(result, references);
@@ -126,12 +141,12 @@ internal sealed class AssetResolver(PluginCache cache)
         return file;
     }
 
-    private static void AddReferences(string destination, List<string> references)
+    internal static IEnumerable<string> GetReferences(string destination)
     {
         IEnumerable<string> files = Directory.Exists(destination)
             ? Directory.EnumerateFiles(destination, "*", SearchOption.TopDirectoryOnly)
             : [destination];
-        references.AddRange(files.Where(Tools.IsManagedDll));
+        return files.Where(Tools.IsManagedDll);
     }
 
     private string GetDestination(PluginAsset asset, bool isDirectory)

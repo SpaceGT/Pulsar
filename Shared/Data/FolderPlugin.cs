@@ -40,7 +40,6 @@ public class FolderPlugin : SourcePlugin
             )
             .ToArray();
 
-        Assets = plugin.Assets;
         NuGetReferences = plugin.NuGetReferences;
     }
 

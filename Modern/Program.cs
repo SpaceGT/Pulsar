@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.Loader;
 using System.Text;
 using HarmonyLib;
 using Keen.VRage.Core;
@@ -41,7 +42,7 @@ static class Program
         string libraryDir = Path.Combine(baseDir, "Libraries", "Modern");
         string runtimeDir = RuntimeEnvironment.GetRuntimeDirectory();
 
-        AppDomain.CurrentDomain.AssemblyResolve += AssemblyResolver([libraryDir, runtimeDir]);
+        SetupAssemblyResolver([libraryDir, runtimeDir]);
 
         PulsarMain(args);
     }
@@ -258,15 +259,13 @@ static class Program
         return Tools.IsWindows() ? [] : ["linux-compat"];
     }
 
-    private static ResolveEventHandler AssemblyResolver(string[] probeDirs)
+    private static void SetupAssemblyResolver(string[] probeDirs)
     {
-        return (sender, args) =>
+        AssemblyLoadContext.Default.Resolving += (_, name) =>
         {
-            string targetName = new AssemblyName(args.Name).Name;
-
             foreach (string probeDir in probeDirs)
             {
-                string targetPath = Path.Combine(probeDir, targetName);
+                string targetPath = Path.Combine(probeDir, name.Name);
 
                 if (File.Exists(targetPath + ".dll"))
                     return Assembly.LoadFrom(targetPath + ".dll");

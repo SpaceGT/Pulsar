@@ -16,10 +16,10 @@ public class NuGetPackageList
             return null;
 
         var packages = PackageIds
-            .Select(x => x.TryGetIdentity(out var id) ? id : null)
-            .Where(x => x is not null)
+            .Select(x => x.TryGetIdentity(out var id) ? (id.Id, id.Version, x.Visibility) : default)
+            .Where(x => x.Id is not null)
             .OrderBy(x => x.Id, System.StringComparer.OrdinalIgnoreCase)
-            .Select(x => $"{x.Id}@{x.Version}");
+            .Select(x => $"{x.Id}@{x.Version}:{x.Visibility}");
 
         return Tools.GetStringHash(string.Join("\n", packages));
     }

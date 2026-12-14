@@ -32,6 +32,8 @@ public sealed class PluginCache
 
     public string Fingerprint { get; set; }
 
+    public List<CachedReference> SharedReferences { get; set; } = [];
+
     public string Runtime { get; set; }
 
     public string RuntimeIdentifier { get; set; }
@@ -86,6 +88,10 @@ public sealed class PluginCache
         if (gameVersion is not null && GameVersion != gameVersion.ToString())
             return false;
 
+        foreach (var reference in SharedReferences)
+            if (!File.Exists(reference.Path) || !File.Exists(GetRuntimeFile(reference.Path)))
+                return false;
+
         return Assets.All(asset => File.Exists(asset.Path) || Directory.Exists(asset.Path));
     }
 
@@ -93,6 +99,7 @@ public sealed class PluginCache
     {
         Invalidate();
         Assets = [];
+        SharedReferences.Clear();
 
         if (Directory.Exists(AssetsDirectory))
             Directory.Delete(AssetsDirectory, true);
@@ -116,12 +123,15 @@ public sealed class PluginCache
         serializer.Serialize(file, this);
     }
 
+    internal string GetRuntimeFile(string reference) =>
+        Path.Combine(BinDirectory, Path.GetFileName(reference));
+
     public void SetAssets(IReadOnlyDictionary<string, string> assets)
     {
         Assets = [.. assets.Select(item => new CachedAsset { Name = item.Key, Path = item.Value })];
     }
 
-    public IReadOnlyDictionary<string, string> GetAssets() =>
+    public Dictionary<string, string> GetAssets() =>
         Assets.ToDictionary(
             asset => asset.Name,
             asset => asset.Path,
@@ -132,6 +142,12 @@ public sealed class PluginCache
     {
         Fingerprint = null;
         File.Delete(ManifestPath);
+    }
+
+    public sealed class CachedReference
+    {
+        public string Path { get; set; }
+        public PluginVisibility Visibility { get; set; }
     }
 
     public sealed class CachedAsset

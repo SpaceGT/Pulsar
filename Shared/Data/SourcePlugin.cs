@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Xml.Serialization;
 using Pulsar.Compiler;
 using Pulsar.Shared.Assets;
 using Pulsar.Shared.Config;
@@ -16,9 +15,6 @@ public abstract class SourcePlugin : PluginData
     public override bool IsCompiled => true;
 
     public NuGetPackageList NuGetReferences { get; set; }
-
-    [XmlElement("Asset")]
-    public PluginAsset[] Assets { get; set; }
 
     private static string CacheDirectory =>
         Path.Combine(ConfigManager.Instance.PulsarDir, "Plugins");
@@ -37,19 +33,40 @@ public abstract class SourcePlugin : PluginData
         {
             Guid version = dependency.LoadedAssembly.ManifestModule.ModuleVersionId;
             fingerprint = Tools.GetStringHash(fingerprint + version);
+            foreach (var item in dependency.Exports)
+                if (item.Mvid is Guid mvid)
+                    fingerprint = Tools.GetStringHash(fingerprint + item.Visibility + mvid);
         }
+
+        var lbl = SplashManager.Instance;
+        ICompiler compiler = null;
 
         if (!cache.IsValid(fingerprint, gameVersion))
         {
-            var lbl = SplashManager.Instance;
             lbl?.SetText(IsLocal ? $"Compiling '{FriendlyName}'" : $"Downloading '{FriendlyName}'");
             lbl?.SetBarValue(0);
             cache.Clear();
 
-            ICompiler compiler = Tools.Compiler.Create(debug);
+            compiler = Tools.Compiler.Create(debug);
             AssetResolution resolution = loadSources(compiler, cache);
             foreach (string reference in resolution.References)
                 compiler.TryAddDependency(reference);
+
+            cache.SetAssets(resolution.Assets);
+        }
+
+        foreach (var file in cache.SharedReferences)
+        {
+            string path = cache.GetRuntimeFile(file.Path);
+            exports.Add(PluginExport.FromAssembly(this, file.Visibility, file.Path, path));
+        }
+
+        LoadAssets(cache.GetAssets(), cache.BinDirectory);
+        if (compiler is not null)
+        {
+            foreach (var reference in SharedReferences.Values)
+                if (reference.Owner != this)
+                    compiler.TryAddDependency(reference.CompilePath);
 
             foreach (PluginData dependency in References.Values)
                 compiler.TryAddDependency(dependency.LoadedAssembly.Location);
@@ -67,14 +84,12 @@ public abstract class SourcePlugin : PluginData
                 File.WriteAllBytes(pdbFile, symbols);
             }
 
-            cache.SetAssets(resolution.Assets);
             cache.Save(fingerprint, gameVersion);
             if (!IsLocal)
                 Status = PluginStatus.Updated;
             lbl?.SetText($"Compiled '{FriendlyName}'");
         }
 
-        namedAssets = cache.GetAssets();
         Assembly a = AsmResolver.LoadPlugin(this, cache.DllFile);
         Version = a.GetName().Version;
         return a;
@@ -88,18 +103,15 @@ public abstract class SourcePlugin : PluginData
     )
     {
         if (NuGetReferences?.HasPackages == true)
-            InstallDependencies(compiler, cache.BinDirectory);
+            InstallDependencies(compiler, cache);
 
         AssetResolver resolver = new(cache);
         return resolver.Resolve(Assets, folder, git);
     }
 
-    private void InstallDependencies(ICompiler compiler, string binDir)
+    private void InstallDependencies(ICompiler compiler, PluginCache cache)
     {
         NuGetRestoreResult restore = NuGetRestore.Run(NuGetReferences);
-
-        foreach (string file in restore.CompileFiles)
-            compiler.TryAddDependency(file);
 
         foreach (NuGetRestoreFile file in restore.SourceFiles)
         {
@@ -109,9 +121,19 @@ public abstract class SourcePlugin : PluginData
 
         foreach (NuGetRestoreFile file in restore.RuntimeFiles)
         {
-            string newFile = Path.Combine(binDir, file.OutputPath);
+            string newFile = Path.Combine(cache.BinDirectory, file.OutputPath);
             Directory.CreateDirectory(Path.GetDirectoryName(newFile));
             File.Copy(file.SourcePath, newFile);
+        }
+
+        foreach (var file in restore.CompileFiles)
+        {
+            compiler.TryAddDependency(file.Path);
+            if (file.Visibility == PluginVisibility.Private)
+                continue;
+
+            if (Tools.IsManagedDll(cache.GetRuntimeFile(file.Path)))
+                cache.SharedReferences.Add(file);
         }
     }
 

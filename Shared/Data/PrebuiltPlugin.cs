@@ -13,7 +13,6 @@ public class PrebuiltPlugin : PluginData
     public override bool IsCompiled => false;
 
     public string Dll;
-    private PluginAsset[] assets;
 
     private PrebuiltPlugin() { }
 
@@ -42,7 +41,7 @@ public class PrebuiltPlugin : PluginData
         string dataFile = Path.ChangeExtension(Dll, ".xml");
         // FIXME: Fallback for legacy naming convention
         dataFile = File.Exists(dataFile) ? dataFile : Dll + ".xml";
-        ReadDataFile(dataFile, plugin => assets = plugin.Assets);
+        ReadDataFile(dataFile);
     }
 
     private static (string runtimes, string platforms) GetEnvironment(string dll)
@@ -77,7 +76,7 @@ public class PrebuiltPlugin : PluginData
     public override Assembly GetAssembly()
     {
         string directory = Path.GetDirectoryName(Path.GetFullPath(Dll));
-        namedAssets = AssetResolver.ResolveLocal(assets, directory);
+        LoadAssets(AssetResolver.ResolveLocal(Assets, directory), directory);
 
         if (File.Exists(Dll))
         {

@@ -19,6 +19,9 @@ using Pulsar.Shared.Config;
 using Pulsar.Shared.Splash;
 using SharedLauncher = Pulsar.Shared.Launcher;
 using SharedLoader = Pulsar.Shared.Loader;
+#if NETCOREAPP
+using System.Runtime.Loader;
+#endif
 
 namespace Pulsar.Legacy;
 
@@ -41,7 +44,7 @@ static class Program
         string libraryDir = Path.Combine(baseDir, "Libraries", "Interim");
         string runtimeDir = RuntimeEnvironment.GetRuntimeDirectory();
 
-        AppDomain.CurrentDomain.AssemblyResolve += AssemblyResolver([libraryDir, runtimeDir]);
+        SetupAssemblyResolver([libraryDir, runtimeDir]);
 
         PulsarMain(args);
     }
@@ -279,15 +282,14 @@ static class Program
 #endif
     }
 
-    private static ResolveEventHandler AssemblyResolver(string[] probeDirs)
+#if NETCOREAPP
+    private static void SetupAssemblyResolver(string[] probeDirs)
     {
-        return (sender, args) =>
+        AssemblyLoadContext.Default.Resolving += (_, name) =>
         {
-            string targetName = new AssemblyName(args.Name).Name;
-
             foreach (string probeDir in probeDirs)
             {
-                string targetPath = Path.Combine(probeDir, targetName);
+                string targetPath = Path.Combine(probeDir, name.Name);
 
                 if (File.Exists(targetPath + ".dll"))
                     return Assembly.LoadFrom(targetPath + ".dll");
@@ -299,6 +301,7 @@ static class Program
             return null;
         };
     }
+#endif
 
     private static void SetupGame(string[] args)
     {

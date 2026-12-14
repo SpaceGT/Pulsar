@@ -9,6 +9,7 @@ using System.Xml.Serialization;
 using FuzzySharp;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared.Arguments;
+using Pulsar.Shared.Assets;
 using Pulsar.Shared.Config;
 
 namespace Pulsar.Shared.Data;
@@ -17,8 +18,6 @@ namespace Pulsar.Shared.Data;
 [XmlInclude(typeof(ModPlugin))]
 public abstract class PluginData : IEquatable<PluginData>
 {
-    protected IReadOnlyDictionary<string, string> namedAssets = new Dictionary<string, string>();
-
     public string Source;
     public abstract bool IsLocal { get; }
     public abstract bool IsCompiled { get; }
@@ -66,6 +65,9 @@ public abstract class PluginData : IEquatable<PluginData>
     [XmlArrayItem("Id")]
     public string[] DependencyIds { get; set; }
 
+    [XmlElement("Asset")]
+    public PluginAsset[] Assets { get; set; }
+
     [XmlIgnore]
     public List<PluginData> Dependencies { get; } = [];
 
@@ -79,6 +81,11 @@ public abstract class PluginData : IEquatable<PluginData>
     internal Dictionary<string, PluginData> References { get; } =
         new(StringComparer.OrdinalIgnoreCase);
 
+    private Dictionary<string, string> namedAssets = [];
+    private protected readonly List<PluginExport> exports = [];
+    internal IReadOnlyList<PluginExport> Exports => exports;
+    internal IReadOnlyDictionary<string, PluginExport> SharedReferences { get; private set; }
+
     protected PluginData() { }
 
     /// <summary>
@@ -86,7 +93,7 @@ public abstract class PluginData : IEquatable<PluginData>
     /// </summary>
     public virtual void LoadData(PluginDataConfig config) { }
 
-    private protected void ReadDataFile(string file, Action<GitPlugin> load)
+    private protected void ReadDataFile(string file, Action<GitPlugin> load = null)
     {
         if (!File.Exists(file))
             return;
@@ -107,12 +114,102 @@ public abstract class PluginData : IEquatable<PluginData>
             Runtimes = plugin.Runtimes ?? Runtimes;
             Platforms = plugin.Platforms ?? Platforms;
             DependencyIds = plugin.DependencyIds;
+            Assets = plugin.Assets;
 
-            load(plugin);
+            load?.Invoke(plugin);
         }
         catch (Exception e)
         {
             LogFile.Error($"Error while reading the xml file {file} for {this}: {e}");
+        }
+    }
+
+    private protected void LoadAssets(Dictionary<string, string> assets, string binDir)
+    {
+        namedAssets = assets;
+        foreach (var asset in AssetResolver.SupportedAssets(Assets))
+        {
+            if (asset.Visibility == PluginVisibility.Private)
+                continue;
+
+            string path = namedAssets[asset.Name];
+            if (!namedAssets.Comparer.Equals(asset.Name, PluginAsset.ReservedAssetFolder))
+                exports.Add(new(this, asset.Visibility, asset.Name, path));
+
+            if (!IsCompiled && asset.Reference)
+                foreach (string file in AssetResolver.GetReferences(path))
+                    exports.Add(PluginExport.FromAssembly(this, asset.Visibility, file, file));
+        }
+
+        ImportDependencies(binDir);
+    }
+
+    private void ImportDependencies(string binDir)
+    {
+        Dictionary<string, PluginExport> assets = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, PluginExport> references = new(StringComparer.OrdinalIgnoreCase);
+        var imports = References.Values.SelectMany(data => data.exports);
+
+        foreach (var item in exports.Concat(imports.OrderBy(item => item.Visibility)))
+        {
+            string name = item.Name;
+            bool asset = item.IsAsset;
+            var target = asset ? assets : references;
+
+            if (target.TryGetValue(name, out var other))
+            {
+                if (
+                    other.Owner == this
+                    || other.Visibility != item.Visibility
+                    || other.Owner == item.Owner
+                )
+                    continue;
+
+                string message = $"Both {other.Owner} and {item.Owner} provide {name}";
+                throw new InvalidDataException(message);
+            }
+
+            if (asset && namedAssets.ContainsKey(name))
+                continue;
+
+            if (!asset && item.Owner != this && File.Exists(Path.Combine(binDir, name + ".dll")))
+                continue;
+
+            target.Add(name, item);
+        }
+
+        SharedReferences = references;
+        foreach (var item in assets.Values)
+            namedAssets.Add(item.Name, item.FilePath);
+    }
+
+    internal static void ShareGlobals(IEnumerable<PluginData> plugins)
+    {
+        var globals = plugins
+            .SelectMany(data => data.exports)
+            .Where(item => item.Visibility == PluginVisibility.Global)
+            .ToArray();
+
+        var assets = GetGlobals(globals.Where(item => item.IsAsset)).ToArray();
+        AsmResolver.SetGlobals(GetGlobals(globals.Where(item => !item.IsAsset)));
+
+        foreach (var plugin in plugins)
+        foreach (var asset in assets)
+            if (!plugin.namedAssets.ContainsKey(asset.Name))
+                plugin.namedAssets.Add(asset.Name, asset.FilePath);
+    }
+
+    private static IEnumerable<PluginExport> GetGlobals(IEnumerable<PluginExport> items)
+    {
+        foreach (var group in items.GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var item = group.First();
+            var conflict = group.FirstOrDefault(other => other.Owner != item.Owner);
+
+            if (conflict is null)
+                yield return item;
+            else
+                LogFile.Warn($"Both {item.Owner} and {conflict.Owner} provide {item.Name}");
         }
     }
 

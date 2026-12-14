@@ -112,6 +112,8 @@ public class Loader
         if (VerifySafeMode())
             Plugins.RemoveAll(plugin => !forceEnable.Contains(plugin.Key.Id));
 
+        PluginData.ShareGlobals(Plugins.Select(plugin => plugin.Key));
+
         if (Flags.Current.CheckAllPlugins)
             LogFile.WriteLine(debugCompileResults.ToString());
 

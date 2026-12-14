@@ -41,7 +41,7 @@ internal static class NuGetRestore
 
     private static async Task<NuGetRestoreResult> RunAsync(NuGetPackageList packageList)
     {
-        Dictionary<string, PackageIdentity> packages = GetPackages(packageList);
+        var packages = GetPackages(packageList, out var declared);
         if (packages.Count == 0)
             return new NuGetRestoreResult
             {
@@ -56,12 +56,16 @@ internal static class NuGetRestore
         PackageSpec project = CreateProject(packages.Values);
         LockFile lockFile = await RestoreAsync(project, settings, packageFolder);
 
-        return CreateResult(lockFile, packageFolder);
+        return CreateResult(lockFile, packageFolder, declared);
     }
 
-    private static Dictionary<string, PackageIdentity> GetPackages(NuGetPackageList packageList)
+    private static Dictionary<string, PackageIdentity> GetPackages(
+        NuGetPackageList packageList,
+        out Dictionary<string, PluginVisibility> declared
+    )
     {
         Dictionary<string, PackageIdentity> packages = new(StringComparer.OrdinalIgnoreCase);
+        declared = new(StringComparer.OrdinalIgnoreCase);
 
         foreach (NuGetPackageId package in packageList.PackageIds ?? [])
         {
@@ -80,6 +84,7 @@ internal static class NuGetRestore
                 );
 
             packages[identity.Id] = identity;
+            declared[identity.Id] = package.Visibility;
         }
 
         return packages;
@@ -175,7 +180,11 @@ internal static class NuGetRestore
         return request;
     }
 
-    private static NuGetRestoreResult CreateResult(LockFile lockFile, string packageFolder)
+    private static NuGetRestoreResult CreateResult(
+        LockFile lockFile,
+        string packageFolder,
+        Dictionary<string, PluginVisibility> declared
+    )
     {
         LockFileTarget compileTarget = lockFile.GetTarget(framework, null);
         LockFileTarget runtimeTarget = lockFile.GetTarget(framework, Tools.RuntimeIdentifier);
@@ -187,28 +196,28 @@ internal static class NuGetRestore
 
         return new NuGetRestoreResult
         {
-            CompileFiles = GetCompileFiles(lockFile, compileTarget, packageFolder),
+            CompileFiles = GetCompileFiles(lockFile, compileTarget, packageFolder, declared),
             SourceFiles = GetSourceFiles(lockFile, compileTarget, packageFolder),
             RuntimeFiles = GetRuntimeFiles(lockFile, runtimeTarget, packageFolder),
         };
     }
 
-    private static string[] GetCompileFiles(
+    private static PluginCache.CachedReference[] GetCompileFiles(
         LockFile lockFile,
         LockFileTarget target,
-        string packageFolder
+        string packageFolder,
+        Dictionary<string, PluginVisibility> declared
     )
     {
-        List<string> files = [];
+        List<PluginCache.CachedReference> files = [];
         foreach (LockFileTargetLibrary library in target.Libraries)
         {
             string root = GetPackageRoot(lockFile, library, packageFolder);
+            declared.TryGetValue(library.Name, out var visibility);
+
             foreach (LockFileItem item in library.CompileTimeAssemblies)
-            {
-                string file = FindPackageFile(root, item.Path);
-                if (file is not null)
-                    files.Add(file);
-            }
+                if (FindPackageFile(root, item.Path) is string file)
+                    files.Add(new() { Path = file, Visibility = visibility });
         }
         return [.. files];
     }
@@ -387,7 +396,7 @@ internal static class NuGetRestore
 
 internal sealed class NuGetRestoreResult
 {
-    public string[] CompileFiles { get; set; }
+    public PluginCache.CachedReference[] CompileFiles { get; set; }
     public NuGetRestoreFile[] SourceFiles { get; set; }
     public NuGetRestoreFile[] RuntimeFiles { get; set; }
 }

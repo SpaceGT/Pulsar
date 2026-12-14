@@ -1,4 +1,5 @@
-﻿using System.Xml.Serialization;
+﻿using System.ComponentModel;
+using System.Xml.Serialization;
 using NuGet.Packaging.Core;
 using NuGet.Versioning;
 
@@ -18,6 +19,10 @@ public class NuGetPackageId
 
     [XmlElement]
     public string Version { get; set; }
+
+    [XmlAttribute]
+    [DefaultValue(PluginVisibility.Private)]
+    public PluginVisibility Visibility { get; set; }
 
     [XmlAttribute]
     public string Platforms { get; set; }
