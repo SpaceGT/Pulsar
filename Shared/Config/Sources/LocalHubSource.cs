@@ -1,9 +1,7 @@
 ﻿namespace Pulsar.Shared.Config;
 
-public class LocalHubConfig
+public class LocalHubSource : Source
 {
-    public string Name { get; set; }
     public string Folder { get; set; }
-    public bool Enabled { get; set; }
     public string Hash { get; set; }
 }

@@ -157,9 +157,9 @@ static class Program
         if (se2Version is null) // Prevent NRE from Keen updates
             updater.ShowBitrotPrompt();
 
-        RemoteHubConfig[] defaultHubs =
+        RemoteHubSource[] defaultHubs =
         [
-            new RemoteHubConfig()
+            new RemoteHubSource()
             {
                 Name = "PluginHub",
                 Repo = "StarCpt/PluginHub-SE2",

@@ -1,9 +1,7 @@
 ﻿namespace Pulsar.Shared.Config;
 
-public class LocalPluginConfig
+public class FolderSource : Source
 {
-    public string Name { get; set; }
     public string Folder { get; set; }
     public string File { get; set; }
-    public bool Enabled { get; set; }
 }

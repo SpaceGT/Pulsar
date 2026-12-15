@@ -7,7 +7,7 @@ using System.Linq;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.UI.Screens;
-using Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
+using Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen;
 using Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared;
@@ -23,9 +23,6 @@ internal class SourcesScreenViewModel : ScreenViewModel
     public bool PluginSourcesEmpty => PluginSources.Count == 0;
     public ObservableCollection<SourceViewModel> ModSources { get; private set; } = [];
     public bool ModSourcesEmpty => ModSources.Count == 0;
-
-    // viewmodel | enabled | shouldRemove
-    private readonly List<Tuple<SourceViewModel, bool, bool>> sourceChanges = [];
 
     private SourcesConfig sourcesConfig;
     private readonly Action onScreenClose;
@@ -71,77 +68,14 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void ApplyChanges()
     {
-        List<RemoteHubConfig> remoteHubList = [.. sourcesConfig.RemoteHubSources];
-        List<LocalHubConfig> localHubList = [.. sourcesConfig.LocalHubSources];
-        List<RemotePluginConfig> remotePluginList = [.. sourcesConfig.RemotePluginSources];
-        List<LocalPluginConfig> localPluginList = [.. sourcesConfig.LocalPluginSources];
-        List<ModConfig> modList = [.. sourcesConfig.ModSources];
-
-        for (int i = 0; i < sourceChanges.Count; i++)
+        List<Source> sources = [];
+        foreach (SourceViewModel source in HubSources.Concat(PluginSources).Concat(ModSources))
         {
-            if (sourceChanges[i].Item1.IsHub)
-            {
-                if (sourceChanges[i].Item1.Config is RemoteHubConfig remoteHub)
-                {
-                    remoteHub.Enabled = sourceChanges[i].Item2;
-
-                    if (sourceChanges[i].Item3)
-                        remoteHubList.Remove(remoteHub);
-                    else if (!remoteHubList.Contains(remoteHub))
-                        remoteHubList.Add(remoteHub);
-                }
-                else if (sourceChanges[i].Item1.Config is LocalHubConfig localHub)
-                {
-                    localHub.Enabled = sourceChanges[i].Item2;
-
-                    if (sourceChanges[i].Item3)
-                        localHubList.Remove(localHub);
-                    else if (!localHubList.Contains(localHub))
-                        localHubList.Add(localHub);
-                }
-
-                continue;
-            }
-
-            if (sourceChanges[i].Item1.IsPlugin)
-            {
-                if (sourceChanges[i].Item1.Config is RemotePluginConfig remotePlugin)
-                {
-                    remotePlugin.Enabled = sourceChanges[i].Item2;
-
-                    if (sourceChanges[i].Item3)
-                        remotePluginList.Remove(remotePlugin);
-                    else if (!remotePluginList.Contains(remotePlugin))
-                        remotePluginList.Add(remotePlugin);
-                }
-                else if (sourceChanges[i].Item1.Config is LocalPluginConfig localPlugin)
-                {
-                    localPlugin.Enabled = sourceChanges[i].Item2;
-
-                    if (sourceChanges[i].Item3)
-                        localPluginList.Remove(localPlugin);
-                    else if (!localPluginList.Contains(localPlugin))
-                        localPluginList.Add(localPlugin);
-                }
-
-                continue;
-            }
-
-            var config = sourceChanges[i].Item1.Config as ModConfig;
-            config.Enabled = sourceChanges[i].Item2;
-
-            if (sourceChanges[i].Item3)
-                modList.Remove(config);
-            else if (!modList.Contains(config))
-                modList.Add(config);
+            source.Config.Enabled = source.IsEnabled;
+            sources.Add(source.Config);
         }
 
-        sourcesConfig.RemoteHubSources = [.. remoteHubList];
-        sourcesConfig.LocalHubSources = [.. localHubList];
-        sourcesConfig.RemotePluginSources = [.. remotePluginList];
-        sourcesConfig.LocalPluginSources = [.. localPluginList];
-        sourcesConfig.ModSources = [.. modList];
-
+        sourcesConfig.SetSources(sources);
         ConfigManager.Instance.List.UpdateRemoteList(force: true);
         ConfigManager.Instance.List.UpdateLocalList();
         sourcesConfig.Save();
@@ -154,59 +88,31 @@ internal class SourcesScreenViewModel : ScreenViewModel
         HubSources.Clear();
         PluginSources.Clear();
         ModSources.Clear();
-        sourceChanges.Clear();
 
-        foreach (RemoteHubConfig source in sourcesConfig.RemoteHubSources)
-            HubSources.Add(new(source));
+        foreach (Source source in sourcesConfig.GetSources())
+        {
+            SourceViewModel vm = new(source);
+            GetSourceList(vm).Add(vm);
+        }
+    }
 
-        foreach (LocalHubConfig source in sourcesConfig.LocalHubSources)
-            HubSources.Add(new(source));
+    private ObservableCollection<SourceViewModel> GetSourceList(SourceViewModel vm)
+    {
+        if (vm.IsHub)
+            return HubSources;
 
-        foreach (RemotePluginConfig source in sourcesConfig.RemotePluginSources)
-            PluginSources.Add(new(source));
-
-        foreach (LocalPluginConfig source in sourcesConfig.LocalPluginSources)
-            PluginSources.Add(new(source));
-
-        foreach (ModConfig source in sourcesConfig.ModSources)
-            ModSources.Add(new(source));
+        return vm.IsPlugin ? PluginSources : ModSources;
     }
 
     public void ModifySource(SourceViewModel vm, bool enabled, bool remove)
     {
         vm.IsEnabled = enabled;
+        var sources = GetSourceList(vm);
+
         if (remove)
-        {
-            // Collection.Remove() already checks if the object is in the list
-            // so we don't need to check if it is in the list
-
-            if (vm.IsHub)
-                HubSources.Remove(vm);
-            if (vm.IsPlugin)
-                PluginSources.Remove(vm);
-            else
-                ModSources.Remove(vm);
-        }
-        else
-        {
-            if (vm.IsHub && !HubSources.Contains(vm))
-                HubSources.Add(vm);
-            if (vm.IsPlugin && !PluginSources.Contains(vm))
-                PluginSources.Add(vm);
-            else if (vm.WorkshopId != 0 && !ModSources.Contains(vm))
-                ModSources.Add(vm);
-        }
-
-        for (int i = 0; i < sourceChanges.Count; i++)
-        {
-            if (sourceChanges[i].Item1 == vm)
-            {
-                sourceChanges[i] = new(vm, enabled, remove);
-                return;
-            }
-        }
-
-        sourceChanges.Add(new(vm, enabled, remove));
+            sources.Remove(vm);
+        else if (!sources.Contains(vm))
+            sources.Add(vm);
     }
 
     public void OpenDetailsScreen(SourceViewModel vm)
@@ -219,14 +125,12 @@ internal class SourcesScreenViewModel : ScreenViewModel
             );
     }
 
-    public void OpenAddRemoteSourceScreen(
-        AddRemoteSourceScreenViewModel.RemoteSourceType sourceType
-    )
+    public void OpenAddSourceScreen(AddSourceScreenViewModel.SourceType sourceType)
     {
         ScreenTools
             .GetSharedUIComponent()
-            .CreateScreen<AddRemoteSourceScreen.AddRemoteSourceScreen>(
-                new AddRemoteSourceScreenViewModel(this, sourceType),
+            .CreateScreen<AddSourceScreen.AddSourceScreen>(
+                new AddSourceScreenViewModel(this, sourceType),
                 true
             );
     }
@@ -239,7 +143,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
             {
                 folder = Path.GetFullPath(folder);
                 bool exists = HubSources.Any(p =>
-                    p.Config is LocalHubConfig localHub && Tools.PathsEqual(localHub.Folder, folder)
+                    p.Config is LocalHubSource localHub && Tools.PathsEqual(localHub.Folder, folder)
                 );
                 if (exists)
                 {
@@ -255,7 +159,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
                     return;
                 }
 
-                LocalHubConfig hub = new()
+                LocalHubSource hub = new()
                 {
                     Name = new DirectoryInfo(folder).Name,
                     Folder = folder,
@@ -278,7 +182,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
         if (
             PluginSources.Any(source =>
-                source.Config is LocalPluginConfig local && Tools.PathsEqual(local.Folder, folder)
+                source.Config is FolderSource local && Tools.PathsEqual(local.Folder, folder)
             )
         )
         {
@@ -321,7 +225,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
     {
         file = Tools.GetRelativePath(folder, file) ?? file;
 
-        LocalPluginConfig plugin = new()
+        FolderSource plugin = new()
         {
             Name = new DirectoryInfo(folder).Name,
             Folder = folder,
@@ -346,15 +250,9 @@ internal class SourcesScreenViewModel : ScreenViewModel
         }
     }
 
-    public void AddRemoteHub(SourceViewModel source)
+    public void AddRemoteHub(RemoteHubSource source)
     {
-        if (
-            HubSources.Any(
-                (x) =>
-                    x.Config is RemoteHubConfig remoteHub
-                    && remoteHub.Repo == ((RemoteHubConfig)source.Config).Repo
-            )
-        )
+        if (HubSources.Any(x => x.Config is RemoteHubSource hub && hub.Repo == source.Repo))
         {
             var definition = ScreenTools.GetDefaultOkDialog();
             definition.Title = ScreenTools.GetKeyFromString("Source Error");
@@ -367,19 +265,13 @@ internal class SourcesScreenViewModel : ScreenViewModel
         }
         else
         {
-            ModifySource(source, true, false);
+            ModifySource(new(source), true, false);
         }
     }
 
-    public void AddRemotePlugin(SourceViewModel source)
+    public void AddRemoteGit(RemoteGitSource source)
     {
-        if (
-            PluginSources.Any(
-                (x) =>
-                    x.Config is RemotePluginConfig remotePlugin
-                    && remotePlugin.Repo == ((RemotePluginConfig)source.Config).Repo
-            )
-        )
+        if (PluginSources.Any(x => x.Config is RemoteGitSource git && git.Repo == source.Repo))
         {
             var definition = ScreenTools.GetDefaultOkDialog();
             definition.Title = ScreenTools.GetKeyFromString("Source Error");
@@ -392,13 +284,13 @@ internal class SourcesScreenViewModel : ScreenViewModel
         }
         else
         {
-            ModifySource(source, true, false);
+            ModifySource(new(source), true, false);
         }
     }
 
-    public void AddMod(SourceViewModel source)
+    public void AddMod(WorkshopSource source)
     {
-        if (ModSources.Any((x) => x.WorkshopId == source.WorkshopId))
+        if (ModSources.Any(x => x.WorkshopId == source.ID))
         {
             var definition = ScreenTools.GetDefaultOkDialog();
             definition.Title = ScreenTools.GetKeyFromString("Source Error");
@@ -411,7 +303,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
         }
         else
         {
-            ModifySource(source, true, false);
+            ModifySource(new(source), true, false);
         }
     }
 }

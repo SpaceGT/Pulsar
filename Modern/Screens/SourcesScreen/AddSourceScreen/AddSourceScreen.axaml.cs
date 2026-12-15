@@ -6,26 +6,26 @@ using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
 
-namespace Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
+namespace Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen;
 
 [NeedsWindowStyles]
-public partial class AddRemoteSourceScreen : ScreenView
+public partial class AddSourceScreen : ScreenView
 {
-    public AddRemoteSourceScreen()
+    public AddSourceScreen()
     {
         InitializeComponent();
 
-        switch (((AddRemoteSourceScreenViewModel)DataContext).SourceType)
+        switch (((AddSourceScreenViewModel)DataContext).Type)
         {
-            case AddRemoteSourceScreenViewModel.RemoteSourceType.Hub:
+            case AddSourceScreenViewModel.SourceType.Hub:
                 TitleText.Text = "Hub (Remote)";
                 AddHubControls();
                 break;
-            case AddRemoteSourceScreenViewModel.RemoteSourceType.Plugin:
+            case AddSourceScreenViewModel.SourceType.RemoteGit:
                 TitleText.Text = "Git Repo (Remote)";
-                AddPluginControls();
+                AddRemoteGitControls();
                 break;
-            case AddRemoteSourceScreenViewModel.RemoteSourceType.Mod:
+            case AddSourceScreenViewModel.SourceType.Mod:
                 TitleText.Text = "Workshop Mod";
                 AddModControls();
                 break;
@@ -34,7 +34,7 @@ public partial class AddRemoteSourceScreen : ScreenView
 
     private void AddButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        if (!((AddRemoteSourceScreenViewModel)DataContext).AddSource())
+        if (!((AddSourceScreenViewModel)DataContext).AddSource())
         {
             var definition = ScreenTools.GetDefaultOkDialog();
             definition.Title = ScreenTools.GetKeyFromString("Missing Required Info");
@@ -59,26 +59,26 @@ public partial class AddRemoteSourceScreen : ScreenView
 
     private void AddHubControls()
     {
-        AddInputField("Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
-        AddInputField("Repository", nameof(AddRemoteSourceScreenViewModel.Repository));
-        AddInputField("Revision", nameof(AddRemoteSourceScreenViewModel.Revision), "main");
+        AddInputField("Name", nameof(AddSourceScreenViewModel.DisplayName));
+        AddInputField("Repository", nameof(AddSourceScreenViewModel.Repository));
+        AddInputField("Revision", nameof(AddSourceScreenViewModel.Revision), "main");
     }
 
-    private void AddPluginControls()
+    private void AddRemoteGitControls()
     {
-        AddInputField("Repository", nameof(AddRemoteSourceScreenViewModel.Repository));
-        AddInputField("Revision", nameof(AddRemoteSourceScreenViewModel.Revision), "main");
+        AddInputField("Repository", nameof(AddSourceScreenViewModel.Repository));
+        AddInputField("Revision", nameof(AddSourceScreenViewModel.Revision), "main");
         AddInputField(
             "Metadata File",
-            nameof(AddRemoteSourceScreenViewModel.MetadataFile),
+            nameof(AddSourceScreenViewModel.MetadataFile),
             "PluginHub.xml"
         );
     }
 
     private void AddModControls()
     {
-        AddInputField("Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
-        AddInputField("Workshop ID", nameof(AddRemoteSourceScreenViewModel.SteamId));
+        AddInputField("Name", nameof(AddSourceScreenViewModel.DisplayName));
+        AddInputField("Workshop ID", nameof(AddSourceScreenViewModel.SteamId));
     }
 
     private void AddInputField(string name, string propertyName, string defaultText = "")

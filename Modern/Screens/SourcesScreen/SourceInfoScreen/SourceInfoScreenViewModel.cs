@@ -49,7 +49,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         hubInfoText += $"Name: {hubVm.Name}\n";
 
-        if (hubVm.Config is RemoteHubConfig remoteCfg)
+        if (hubVm.Config is RemoteHubSource remoteCfg)
         {
             hubInfoText += "Type: Hub (Remote)\n";
             hubInfoText += $"Repository: {remoteCfg.Repo}\n";
@@ -57,7 +57,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
             hubInfoText += $"Last Check: {DateToString(remoteCfg.LastCheck)}\n";
             hubInfoText += $"Commit: {remoteCfg.Hash ?? "Unknown"}\n";
         }
-        else if (hubVm.Config is LocalHubConfig localCfg)
+        else if (hubVm.Config is LocalHubSource localCfg)
         {
             hubInfoText += "Type: Hub (Local)\n";
             hubInfoText += $"Folder: {localCfg.Folder}\n";
@@ -66,7 +66,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         hubInfoText += $"Enabled: {hubVm.IsEnabled}\n";
 
-        if (hubVm.Config is RemoteHubConfig remoteHub)
+        if (hubVm.Config is RemoteHubSource remoteHub)
             hubInfoText += $"Trusted: {remoteHub.Trusted}\n";
 
         return hubInfoText;
@@ -78,7 +78,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         pluginInfoText += $"Name: {pluginVm.Name}\n";
 
-        if (pluginVm.Config is RemotePluginConfig remoteCfg)
+        if (pluginVm.Config is RemoteGitSource remoteCfg)
         {
             pluginInfoText += "Type: Git Repo (Remote)\n";
             pluginInfoText += $"Repository: {remoteCfg.Repo}\n";
@@ -87,7 +87,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
             pluginInfoText += $"Commit: {remoteCfg.Hash ?? "Unknown"}\n";
             pluginInfoText += $"Last Check: {DateToString(remoteCfg.LastCheck)}\n";
         }
-        else if (pluginVm.Config is LocalPluginConfig localCfg)
+        else if (pluginVm.Config is FolderSource localCfg)
         {
             pluginInfoText += "Type: Folder (Local)\n";
             pluginInfoText += $"Folder: {localCfg.Folder}\n";
@@ -97,7 +97,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         pluginInfoText += $"Enabled: {pluginVm.IsEnabled}\n";
 
-        if (pluginVm.Config is RemotePluginConfig remotePlugin)
+        if (pluginVm.Config is RemoteGitSource remotePlugin)
             pluginInfoText += $"Trusted: {remotePlugin.Trusted}\n";
 
         return pluginInfoText;

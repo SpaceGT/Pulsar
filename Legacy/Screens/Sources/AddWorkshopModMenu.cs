@@ -7,10 +7,10 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens.Sources;
 
-internal class AddWorkshopModMenu(Action<ModConfig> onAdd)
+internal class AddWorkshopModMenu(Action<WorkshopSource> onAdd)
     : PluginScreen(size: new Vector2(0.5f, 0.36f))
 {
-    private readonly Action<ModConfig> AddSource = onAdd;
+    private readonly Action<WorkshopSource> AddSource = onAdd;
 
     private MyGuiControlTextbox NameInput;
     private MyGuiControlTextbox IdInput;
@@ -100,7 +100,7 @@ internal class AddWorkshopModMenu(Action<ModConfig> onAdd)
             return;
         }
 
-        ModConfig source = new()
+        WorkshopSource source = new()
         {
             Name = NameInput.Text,
             ID = long.Parse(IdInput.Text),

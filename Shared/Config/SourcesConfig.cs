@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml.Serialization;
 
 namespace Pulsar.Shared.Config;
@@ -15,75 +16,41 @@ public class SourcesConfig
 
     [XmlArray]
     [XmlArrayItem("LocalHub")]
-    public LocalHubConfig[] LocalHubSources
-    {
-        get { return [.. localHubSources]; }
-        set
-        {
-            localHubSources.Clear();
-            foreach (LocalHubConfig url in value)
-                localHubSources.Add(url);
-        }
-    }
-    private readonly HashSet<LocalHubConfig> localHubSources = [];
+    public LocalHubSource[] LocalHubSources { get; set; } = [];
 
     [XmlArray]
     [XmlArrayItem("RemoteHub")]
-    public RemoteHubConfig[] RemoteHubSources
-    {
-        get { return [.. remoteHubSources]; }
-        set
-        {
-            remoteHubSources.Clear();
-            foreach (RemoteHubConfig url in value)
-                remoteHubSources.Add(url);
-        }
-    }
-    private readonly HashSet<RemoteHubConfig> remoteHubSources = [];
+    public RemoteHubSource[] RemoteHubSources { get; set; } = [];
 
-    [XmlArray]
+    [XmlArray("RemotePluginSources")]
     [XmlArrayItem("RemotePlugin")]
-    public RemotePluginConfig[] RemotePluginSources
-    {
-        get { return [.. remotePluginSources]; }
-        set
-        {
-            remotePluginSources.Clear();
-            foreach (RemotePluginConfig url in value)
-                remotePluginSources.Add(url);
-        }
-    }
-    private readonly HashSet<RemotePluginConfig> remotePluginSources = [];
+    public RemoteGitSource[] RemoteGitSources { get; set; } = [];
 
-    [XmlArray]
+    [XmlArray("LocalPluginSources")]
     [XmlArrayItem("LocalPlugin")]
-    public LocalPluginConfig[] LocalPluginSources
-    {
-        get { return [.. localPluginSources]; }
-        set
-        {
-            localPluginSources.Clear();
-            foreach (LocalPluginConfig url in value)
-                localPluginSources.Add(url);
-        }
-    }
-    private readonly HashSet<LocalPluginConfig> localPluginSources = [];
+    public FolderSource[] FolderSources { get; set; } = [];
 
-    [XmlArray]
+    [XmlArray("ModSources")]
     [XmlArrayItem("Mod")]
-    public ModConfig[] ModSources
-    {
-        get { return [.. modSources]; }
-        set
-        {
-            modSources.Clear();
-            foreach (ModConfig url in value)
-                modSources.Add(url);
-        }
-    }
-    private readonly HashSet<ModConfig> modSources = [];
+    public WorkshopSource[] WorkshopSources { get; set; } = [];
 
-    public SourcesConfig() { }
+    public List<Source> GetSources() =>
+        [
+            .. RemoteHubSources,
+            .. LocalHubSources,
+            .. RemoteGitSources,
+            .. FolderSources,
+            .. WorkshopSources,
+        ];
+
+    public void SetSources(List<Source> sources)
+    {
+        RemoteHubSources = [.. sources.OfType<RemoteHubSource>()];
+        LocalHubSources = [.. sources.OfType<LocalHubSource>()];
+        RemoteGitSources = [.. sources.OfType<RemoteGitSource>()];
+        FolderSources = [.. sources.OfType<FolderSource>()];
+        WorkshopSources = [.. sources.OfType<WorkshopSource>()];
+    }
 
     public void Save()
     {
@@ -107,7 +74,7 @@ public class SourcesConfig
         }
     }
 
-    public static SourcesConfig Load(string mainDirectory, RemoteHubConfig[] defaultHubs)
+    public static SourcesConfig Load(string mainDirectory, RemoteHubSource[] defaultHubs)
     {
         SourcesConfig config;
         string path = Path.Combine(mainDirectory, fileName);

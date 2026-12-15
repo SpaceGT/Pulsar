@@ -19,19 +19,9 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
     private MyGuiControlParent pluginsPanel;
     private MyGuiControlParent modsPanel;
 
-    private readonly SourcesConfig Sources = sources;
-    private readonly List<ModConfig> ModSources = [.. sources.ModSources];
-
-    private readonly List<RemoteHubConfig> RemoteHubSources = [.. sources.RemoteHubSources];
-    private readonly List<LocalHubConfig> LocalHubSources = [.. sources.LocalHubSources];
-
-    private readonly List<RemotePluginConfig> RemotePluginSources =
-    [
-        .. sources.RemotePluginSources,
-    ];
-    private readonly List<LocalPluginConfig> LocalPluginSources = [.. sources.LocalPluginSources];
-
-    private readonly Dictionary<object, bool> EnabledSourceChanges = [];
+    private readonly SourcesConfig SourcesConfig = sources;
+    private readonly List<Source> Sources = sources.GetSources();
+    private readonly Dictionary<Source, bool> EnabledSourceChanges = [];
 
     private enum PluginType
     {
@@ -64,7 +54,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             {
                 list.UpdateRemoteList(force: true);
                 list.UpdateLocalList();
-                Sources.Save();
+                SourcesConfig.Save();
                 RefreshSourcesLists();
             }
         );
@@ -122,13 +112,12 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         CreateSourcesPanel(modsPanel, PluginType.Mod);
     }
 
-    private void OpenSourceView(object source)
+    private void OpenSourceView(object data)
     {
-        if (source is null)
+        if (data is not Source source)
             return;
 
-        bool? enabled = EnabledSourceChanges.TryGetValue(source, out bool value) ? value : null;
-        ViewSourceMenu view = new(source, RemoveSource, enabled);
+        ViewSourceMenu view = new(source, RemoveSource, IsEnabled(source));
         MyGuiSandbox.AddScreen(view);
     }
 
@@ -184,7 +173,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
                 switch (dropdown.GetSelectedKey())
                 {
                     case 0:
-                        MyGuiSandbox.AddScreen(new AddRemoteGitMenu(AddRemotePlugin));
+                        MyGuiSandbox.AddScreen(new AddRemoteGitMenu(AddRemoteGit));
                         break;
                     case 1:
                         AddLocalFile(btn);
@@ -209,52 +198,23 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
     {
         PluginList list = ConfigManager.Instance.List;
 
-        Sources.RemoteHubSources = [.. RemoteHubSources];
-        Sources.LocalHubSources = [.. LocalHubSources];
-        Sources.RemotePluginSources = [.. RemotePluginSources];
-        Sources.LocalPluginSources = [.. LocalPluginSources];
-        Sources.ModSources = [.. ModSources];
-
-        ApplyEnabledChanges();
+        SourcesConfig.SetSources(Sources);
+        foreach (var change in EnabledSourceChanges)
+            change.Key.Enabled = change.Value;
 
         list.UpdateRemoteList();
         list.UpdateLocalList();
-        Sources.Save();
+        SourcesConfig.Save();
     }
 
-    private void RemoveSource(object source)
+    private void RemoveSource(Source source)
     {
-        if (source is RemoteHubConfig remoteHub)
-            RemoteHubSources.Remove(remoteHub);
-        else if (source is LocalHubConfig localHub)
-            LocalHubSources.Remove(localHub);
-        else if (source is RemotePluginConfig remotePlugin)
-            RemotePluginSources.Remove(remotePlugin);
-        else if (source is LocalPluginConfig localPlugin)
-            LocalPluginSources.Remove(localPlugin);
-        else if (source is ModConfig mod)
-            ModSources.Remove(mod);
-
+        Sources.Remove(source);
         RefreshSourcesLists();
     }
 
-    private void ApplyEnabledChanges()
-    {
-        foreach (KeyValuePair<object, bool> kvp in EnabledSourceChanges)
-        {
-            object source = kvp.Key;
-            if (source is RemoteHubConfig remoteHub)
-                remoteHub.Enabled = kvp.Value;
-            else if (source is LocalHubConfig localHub)
-                localHub.Enabled = kvp.Value;
-            else if (source is RemotePluginConfig remotePlugin)
-                remotePlugin.Enabled = kvp.Value;
-            else if (source is LocalPluginConfig localPlugin)
-                localPlugin.Enabled = kvp.Value;
-            else if (source is ModConfig mod)
-                mod.Enabled = kvp.Value;
-        }
-    }
+    private bool IsEnabled(Source source) =>
+        EnabledSourceChanges.TryGetValue(source, out bool enabled) ? enabled : source.Enabled;
 
     private MyGuiControlTable CreateSourceTable(
         Vector2 parentSize,
@@ -321,16 +281,37 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         return x.CompareTo(y);
     }
 
-    private void AddEnabledCell(
+    private void AddSourceRow(
         MyGuiControlTable list,
-        MyGuiControlTable.Row row,
-        object source,
-        bool enabled
+        Source source,
+        string lastCheck = null,
+        bool trusted = false
     )
     {
-        if (EnabledSourceChanges.TryGetValue(source, out bool value))
-            enabled = value;
+        var row = new MyGuiControlTable.Row(source);
 
+        MyGuiHighlightTexture? icon = null;
+        if (trusted)
+            icon = new MyGuiHighlightTexture
+            {
+                Normal = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
+                Highlight = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
+                Focus = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
+                Active = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
+                SizePx = new Vector2(40f, 40f),
+            };
+
+        var nameCell = new MyGuiControlTable.Cell(
+            source.Name,
+            iconOriginAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER,
+            icon: icon
+        );
+        row.AddCell(nameCell);
+
+        if (lastCheck is not null)
+            row.AddCell(new MyGuiControlTable.Cell(lastCheck));
+
+        bool enabled = IsEnabled(source);
         var enabledCell = new MyGuiControlTable.Cell(enabled.ToString());
         var enabledCheckbox = new MyGuiControlCheckbox(isChecked: enabled)
         {
@@ -341,105 +322,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         enabledCell.Control = enabledCheckbox;
         list.Controls.Add(enabledCheckbox);
         row.AddCell(enabledCell);
-    }
-
-    private void MakeHubRows(MyGuiControlTable list)
-    {
-        foreach (RemoteHubConfig source in RemoteHubSources)
-        {
-            var row = new MyGuiControlTable.Row(source);
-
-            MyGuiHighlightTexture? icon = null;
-            if (source.Trusted)
-                icon = new MyGuiHighlightTexture
-                {
-                    Normal = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    Highlight = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    Focus = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    Active = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    SizePx = new Vector2(40f, 40f),
-                };
-
-            var nameCell = new MyGuiControlTable.Cell(
-                source.Name,
-                iconOriginAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER,
-                icon: icon
-            );
-            row.AddCell(nameCell);
-
-            row.AddCell(new MyGuiControlTable.Cell(Tools.DateToString(source.LastCheck)));
-
-            AddEnabledCell(list, row, source, source.Enabled);
-
-            list.Add(row);
-        }
-
-        foreach (LocalHubConfig source in LocalHubSources)
-        {
-            var row = new MyGuiControlTable.Row(source);
-            row.AddCell(new MyGuiControlTable.Cell(source.Name));
-            row.AddCell(new MyGuiControlTable.Cell("-"));
-
-            AddEnabledCell(list, row, source, source.Enabled);
-
-            list.Add(row);
-        }
-    }
-
-    private void MakePluginRows(MyGuiControlTable list)
-    {
-        foreach (RemotePluginConfig source in RemotePluginSources)
-        {
-            var row = new MyGuiControlTable.Row(source);
-
-            MyGuiHighlightTexture? icon = null;
-            if (source.Trusted)
-                icon = new MyGuiHighlightTexture
-                {
-                    Normal = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    Highlight = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    Focus = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    Active = @"Textures\GUI\Icons\buttons\ModModioIcon.dds",
-                    SizePx = new Vector2(40f, 40f),
-                };
-
-            var nameCell = new MyGuiControlTable.Cell(
-                source.Name,
-                iconOriginAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER,
-                icon: icon
-            );
-            row.AddCell(nameCell);
-
-            row.AddCell(new MyGuiControlTable.Cell(Tools.DateToString(source.LastCheck)));
-
-            AddEnabledCell(list, row, source, source.Enabled);
-
-            list.Add(row);
-        }
-
-        foreach (LocalPluginConfig source in LocalPluginSources)
-        {
-            var row = new MyGuiControlTable.Row(source);
-            row.AddCell(new MyGuiControlTable.Cell(source.Name));
-            row.AddCell(new MyGuiControlTable.Cell("-"));
-
-            AddEnabledCell(list, row, source, source.Enabled);
-
-            list.Add(row);
-        }
-    }
-
-    private void MakeModRows(MyGuiControlTable list)
-    {
-        foreach (ModConfig source in ModSources)
-        {
-            var row = new MyGuiControlTable.Row(source);
-            row.AddCell(new MyGuiControlTable.Cell(source.Name));
-
-            AddEnabledCell(list, row, source, source.Enabled);
-
-            list.Add(row);
-        }
+        list.Add(row);
     }
 
     private void PopulateList(MyGuiControlTable list, PluginType type)
@@ -448,11 +331,24 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         list.Controls.Clear();
 
         if (type == PluginType.Hub)
-            MakeHubRows(list);
+        {
+            foreach (RemoteHubSource source in Sources.OfType<RemoteHubSource>())
+                AddSourceRow(list, source, Tools.DateToString(source.LastCheck), source.Trusted);
+
+            foreach (LocalHubSource source in Sources.OfType<LocalHubSource>())
+                AddSourceRow(list, source, "-");
+        }
         else if (type == PluginType.Plugin)
-            MakePluginRows(list);
+        {
+            foreach (RemoteGitSource source in Sources.OfType<RemoteGitSource>())
+                AddSourceRow(list, source, Tools.DateToString(source.LastCheck), source.Trusted);
+
+            foreach (FolderSource source in Sources.OfType<FolderSource>())
+                AddSourceRow(list, source, "-");
+        }
         else if (type == PluginType.Mod)
-            MakeModRows(list);
+            foreach (WorkshopSource source in Sources.OfType<WorkshopSource>())
+                AddSourceRow(list, source);
 
         if (list.RowsCount == 0)
         {
@@ -478,7 +374,9 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             (folder) =>
             {
                 folder = Path.GetFullPath(folder);
-                bool exists = LocalHubSources.Any(p => Tools.PathsEqual(p.Folder, folder));
+                bool exists = Sources
+                    .OfType<LocalHubSource>()
+                    .Any(p => Tools.PathsEqual(p.Folder, folder));
                 if (exists)
                 {
                     MyGuiSandbox.AddScreen(
@@ -491,13 +389,13 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
                     return;
                 }
 
-                LocalHubConfig hub = new()
+                LocalHubSource hub = new()
                 {
                     Name = new DirectoryInfo(folder).Name,
                     Folder = folder,
                     Enabled = true,
                 };
-                LocalHubSources.Add(hub);
+                Sources.Add(hub);
                 RefreshSourcesLists();
             }
         );
@@ -513,7 +411,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
     {
         folder = Path.GetFullPath(folder);
 
-        if (LocalPluginSources.Any(source => Tools.PathsEqual(source.Folder, folder)))
+        if (Sources.OfType<FolderSource>().Any(source => Tools.PathsEqual(source.Folder, folder)))
         {
             MyGuiSandbox.AddScreen(
                 MyGuiSandbox.CreateMessageBox(
@@ -555,7 +453,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
     {
         file = Tools.GetRelativePath(folder, file) ?? file;
 
-        LocalPluginConfig plugin = new()
+        FolderSource plugin = new()
         {
             Name = new DirectoryInfo(folder).Name,
             Folder = folder,
@@ -563,7 +461,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             Enabled = true,
         };
 
-        LocalPluginSources.Add(plugin);
+        Sources.Add(plugin);
         RefreshSourcesLists();
     }
 
@@ -582,9 +480,9 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         }
     }
 
-    private void AddRemoteHub(RemoteHubConfig source)
+    private void AddRemoteHub(RemoteHubSource source)
     {
-        if (RemoteHubSources.Any((x) => x.Repo == source.Repo))
+        if (Sources.OfType<RemoteHubSource>().Any((x) => x.Repo == source.Repo))
         {
             MyGuiSandbox.CreateMessageBox(
                 messageCaption: new StringBuilder("Source Error"),
@@ -593,14 +491,14 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         }
         else
         {
-            RemoteHubSources.Add(source);
+            Sources.Add(source);
             RefreshSourcesLists();
         }
     }
 
-    private void AddRemotePlugin(RemotePluginConfig source)
+    private void AddRemoteGit(RemoteGitSource source)
     {
-        if (RemotePluginSources.Any((x) => x.Repo == source.Repo))
+        if (Sources.OfType<RemoteGitSource>().Any((x) => x.Repo == source.Repo))
         {
             MyGuiSandbox.CreateMessageBox(
                 messageCaption: new StringBuilder("Source Error"),
@@ -609,14 +507,14 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         }
         else
         {
-            RemotePluginSources.Add(source);
+            Sources.Add(source);
             RefreshSourcesLists();
         }
     }
 
-    private void AddMod(ModConfig source)
+    private void AddMod(WorkshopSource source)
     {
-        if (ModSources.Any((x) => x.ID == source.ID))
+        if (Sources.OfType<WorkshopSource>().Any((x) => x.ID == source.ID))
         {
             MyGuiSandbox.CreateMessageBox(
                 messageCaption: new StringBuilder("Source Error"),
@@ -625,7 +523,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         }
         else
         {
-            ModSources.Add(source);
+            Sources.Add(source);
             RefreshSourcesLists();
         }
     }

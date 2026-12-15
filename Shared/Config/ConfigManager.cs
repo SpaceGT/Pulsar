@@ -39,7 +39,7 @@ public class ConfigManager
         string gameDir,
         string modDir,
         Version gameVersion,
-        RemoteHubConfig[] defaultHubs
+        RemoteHubSource[] defaultHubs
     )
     {
         ConfigManager i = Instance;

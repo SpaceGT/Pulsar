@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
-using static Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen.AddRemoteSourceScreenViewModel;
+using static Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen.AddSourceScreenViewModel;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
@@ -39,7 +39,7 @@ public partial class SourcesScreen : ScreenView
     {
         var vm = (SourcesScreenViewModel)DataContext;
         if (HubType.SelectedIndex == 0)
-            vm.OpenAddRemoteSourceScreen(RemoteSourceType.Hub);
+            vm.OpenAddSourceScreen(SourceType.Hub);
         else
             vm.AddLocalHub();
     }
@@ -50,7 +50,7 @@ public partial class SourcesScreen : ScreenView
         switch (PluginType.SelectedIndex)
         {
             case 0:
-                vm.OpenAddRemoteSourceScreen(RemoteSourceType.Plugin);
+                vm.OpenAddSourceScreen(SourceType.RemoteGit);
                 break;
             case 1:
                 vm.AddCompiledPlugin();
@@ -63,7 +63,7 @@ public partial class SourcesScreen : ScreenView
 
     private void AddModSourceButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        ((SourcesScreenViewModel)DataContext).OpenAddRemoteSourceScreen(RemoteSourceType.Mod);
+        ((SourcesScreenViewModel)DataContext).OpenAddSourceScreen(SourceType.Mod);
     }
 
     private void HubItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)

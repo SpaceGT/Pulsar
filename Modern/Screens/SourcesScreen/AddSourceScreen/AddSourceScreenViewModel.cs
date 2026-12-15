@@ -3,18 +3,18 @@ using Keen.VRage.UI.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 
-namespace Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
+namespace Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen;
 
-internal class AddRemoteSourceScreenViewModel : ScreenViewModel
+internal class AddSourceScreenViewModel : ScreenViewModel
 {
-    public enum RemoteSourceType
+    public enum SourceType
     {
         Hub,
-        Plugin,
+        RemoteGit,
         Mod,
     }
 
-    public RemoteSourceType SourceType { get; private set; }
+    public SourceType Type { get; private set; }
 
     public string DisplayName { get; set; } = string.Empty;
     public string Repository { get; set; } = string.Empty;
@@ -40,18 +40,15 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
     {
         get
         {
-            return SourceType switch
+            return Type switch
             {
-                RemoteSourceType.Hub or RemoteSourceType.Plugin => (
-                    string.IsNullOrWhiteSpace(DisplayName) && SourceType == RemoteSourceType.Hub
+                SourceType.Hub or SourceType.RemoteGit => (
+                    string.IsNullOrWhiteSpace(DisplayName) && Type == SourceType.Hub
                 )
                     || Tools.GetRepoName(Repository) is null
                     || string.IsNullOrWhiteSpace(Revision)
-                    || (
-                        string.IsNullOrWhiteSpace(MetadataFile)
-                        && SourceType == RemoteSourceType.Plugin
-                    ),
-                RemoteSourceType.Mod => string.IsNullOrWhiteSpace(DisplayName)
+                    || (string.IsNullOrWhiteSpace(MetadataFile) && Type == SourceType.RemoteGit),
+                SourceType.Mod => string.IsNullOrWhiteSpace(DisplayName)
                     || string.IsNullOrWhiteSpace(SteamId),
 
                 _ => false,
@@ -61,7 +58,7 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
 
     private readonly SourcesScreenViewModel parentVm;
 
-    public AddRemoteSourceScreenViewModel(SourcesScreenViewModel vm, RemoteSourceType sourceType)
+    public AddSourceScreenViewModel(SourcesScreenViewModel vm, SourceType sourceType)
     {
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
@@ -69,7 +66,7 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
         InitializeInputContext();
 
         parentVm = vm;
-        SourceType = sourceType;
+        Type = sourceType;
     }
 
     public bool AddSource()
@@ -77,10 +74,10 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
         if (IsRequiredFieldsEmpty)
             return false;
 
-        switch (SourceType)
+        switch (Type)
         {
-            case RemoteSourceType.Hub:
-                RemoteHubConfig hubSource = new()
+            case SourceType.Hub:
+                RemoteHubSource hubSource = new()
                 {
                     Name = DisplayName,
                     Repo = Repository,
@@ -90,10 +87,10 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
                     Enabled = true,
                     Trusted = false,
                 };
-                parentVm.AddRemoteHub(new(hubSource));
+                parentVm.AddRemoteHub(hubSource);
                 break;
-            case RemoteSourceType.Plugin:
-                RemotePluginConfig pluginSource = new()
+            case SourceType.RemoteGit:
+                RemoteGitSource pluginSource = new()
                 {
                     Name = Tools.GetRepoName(Repository),
                     Repo = Repository,
@@ -103,16 +100,16 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
                     Enabled = true,
                     Trusted = false,
                 };
-                parentVm.AddRemotePlugin(new(pluginSource));
+                parentVm.AddRemoteGit(pluginSource);
                 break;
-            case RemoteSourceType.Mod:
-                ModConfig source = new()
+            case SourceType.Mod:
+                WorkshopSource source = new()
                 {
                     Name = DisplayName,
                     ID = long.Parse(SteamId),
                     Enabled = true,
                 };
-                parentVm.AddMod(new(source));
+                parentVm.AddMod(source);
                 break;
         }
 

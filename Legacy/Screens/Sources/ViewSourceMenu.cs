@@ -7,11 +7,9 @@ using static Sandbox.Graphics.GUI.MyGuiControlTable;
 
 namespace Pulsar.Legacy.Screens.Sources;
 
-internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enabled)
+internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabled)
     : PluginScreen(size: new Vector2(0.75f, 0.5f))
 {
-    private readonly object Source = source;
-    private readonly Action<object> OnRemove = onRemove;
     private MyGuiControlButton CloseButton;
     private MyGuiControlButton RemoveButton;
 
@@ -99,7 +97,7 @@ internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enab
         return x.CompareTo(y);
     }
 
-    private void RemoteHubList(MyGuiControlTable list, RemoteHubConfig remoteHub)
+    private void RemoteHubList(MyGuiControlTable list, RemoteHubSource remoteHub)
     {
         AddRow(list, "Type", "Hub (Remote)");
         AddRow(list, "Name", remoteHub.Name);
@@ -107,20 +105,20 @@ internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enab
         AddRow(list, "Revision", remoteHub.Revision);
         AddRow(list, "Last Check", DateToString(remoteHub.LastCheck));
         AddRow(list, "Commit", remoteHub.Hash ?? "Unknown");
-        AddRow(list, "Enabled", (enabled ?? remoteHub.Enabled).ToString());
+        AddRow(list, "Enabled", enabled.ToString());
         AddRow(list, "Trusted", remoteHub.Trusted.ToString());
     }
 
-    private void LocalHubList(MyGuiControlTable list, LocalHubConfig localHub)
+    private void LocalHubList(MyGuiControlTable list, LocalHubSource localHub)
     {
         AddRow(list, "Type", "Hub (Local)");
         AddRow(list, "Name", localHub.Name);
         AddRow(list, "Folder", localHub.Folder);
         AddRow(list, "Content Hash", localHub.Hash ?? "Unknown");
-        AddRow(list, "Enabled", (enabled ?? localHub.Enabled).ToString());
+        AddRow(list, "Enabled", enabled.ToString());
     }
 
-    private void RemotePluginList(MyGuiControlTable list, RemotePluginConfig remotePlugin)
+    private void RemotePluginList(MyGuiControlTable list, RemoteGitSource remotePlugin)
     {
         AddRow(list, "Type", "Git Repo (Remote)");
         AddRow(list, "Name", remotePlugin.Name);
@@ -129,11 +127,11 @@ internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enab
         AddRow(list, "Metadata File", remotePlugin.File);
         AddRow(list, "Commit", remotePlugin.Hash ?? "Unknown");
         AddRow(list, "Last Check", DateToString(remotePlugin.LastCheck));
-        AddRow(list, "Enabled", (enabled ?? remotePlugin.Enabled).ToString());
+        AddRow(list, "Enabled", enabled.ToString());
         AddRow(list, "Trusted", remotePlugin.Trusted.ToString());
     }
 
-    private void LocalPluginList(MyGuiControlTable list, LocalPluginConfig localPlugin)
+    private void LocalPluginList(MyGuiControlTable list, FolderSource localPlugin)
     {
         AddRow(list, "Type", "Folder (Local)");
         AddRow(list, "Name", localPlugin.Name);
@@ -143,15 +141,15 @@ internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enab
             "Metadata File",
             string.IsNullOrEmpty(localPlugin.File) ? "None" : localPlugin.File
         );
-        AddRow(list, "Enabled", (enabled ?? localPlugin.Enabled).ToString());
+        AddRow(list, "Enabled", enabled.ToString());
     }
 
-    private void ModList(MyGuiControlTable list, ModConfig mod)
+    private void ModList(MyGuiControlTable list, WorkshopSource mod)
     {
         AddRow(list, "Type", "Workshop Mod");
         AddRow(list, "Name", mod.Name);
         AddRow(list, "Workshop ID", mod.ID.ToString());
-        AddRow(list, "Enabled", (enabled ?? mod.Enabled).ToString());
+        AddRow(list, "Enabled", enabled.ToString());
     }
 
     private string DateToString(DateTime? dateTime)
@@ -167,36 +165,24 @@ internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enab
         list.Clear();
         list.Controls.Clear();
 
-        if (Source is RemoteHubConfig remoteHub)
+        if (source is RemoteHubSource remoteHub)
             RemoteHubList(list, remoteHub);
-        else if (Source is LocalHubConfig localHub)
+        else if (source is LocalHubSource localHub)
             LocalHubList(list, localHub);
-        else if (Source is RemotePluginConfig remotePlugin)
+        else if (source is RemoteGitSource remotePlugin)
             RemotePluginList(list, remotePlugin);
-        else if (Source is LocalPluginConfig localPlugin)
+        else if (source is FolderSource localPlugin)
             LocalPluginList(list, localPlugin);
-        else if (Source is ModConfig mod)
+        else if (source is WorkshopSource mod)
             ModList(list, mod);
     }
 
     private void PromptRemoveSource()
     {
-        string name = string.Empty;
-        if (Source is RemoteHubConfig remoteHub)
-            name = remoteHub.Name;
-        else if (Source is LocalHubConfig localHub)
-            name = localHub.Name;
-        else if (Source is RemotePluginConfig remotePlugin)
-            name = remotePlugin.Name;
-        else if (Source is LocalPluginConfig localPlugin)
-            name = localPlugin.Name;
-        else if (Source is ModConfig mod)
-            name = mod.Name;
-
         var msgBox = MyGuiSandbox.CreateMessageBox(
             messageCaption: new StringBuilder("Remove Source?"),
             messageText: new StringBuilder(
-                $"Are you sure you want to remove {name} from the list?"
+                $"Are you sure you want to remove {source.Name} from the list?"
             ),
             buttonType: MyMessageBoxButtonsType.YES_NO,
             callback: (x) =>
@@ -204,7 +190,7 @@ internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enab
                 if (x == MyGuiScreenMessageBox.ResultEnum.YES)
                 {
                     CloseScreenNow();
-                    OnRemove(Source);
+                    onRemove(source);
                 }
             }
         );

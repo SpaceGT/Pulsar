@@ -7,10 +7,10 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens.Sources;
 
-internal class AddRemoteGitMenu(Action<RemotePluginConfig> onAdd)
+internal class AddRemoteGitMenu(Action<RemoteGitSource> onAdd)
     : PluginScreen(size: new Vector2(0.5f, 0.45f))
 {
-    private readonly Action<RemotePluginConfig> AddSource = onAdd;
+    private readonly Action<RemoteGitSource> AddSource = onAdd;
 
     private MyGuiControlTextbox FileInput;
     private MyGuiControlTextbox RepoInput;
@@ -98,7 +98,7 @@ internal class AddRemoteGitMenu(Action<RemotePluginConfig> onAdd)
 
     private void OnAddClick()
     {
-        RemotePluginConfig source = new()
+        RemoteGitSource source = new()
         {
             Name = Tools.GetRepoName(RepoInput.Text),
             Repo = RepoInput.Text,

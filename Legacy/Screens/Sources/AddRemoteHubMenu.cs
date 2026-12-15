@@ -7,10 +7,10 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens.Sources;
 
-internal class AddRemoteHubMenu(Action<RemoteHubConfig> onAdd)
+internal class AddRemoteHubMenu(Action<RemoteHubSource> onAdd)
     : PluginScreen(size: new Vector2(0.5f, 0.45f))
 {
-    private readonly Action<RemoteHubConfig> AddSource = onAdd;
+    private readonly Action<RemoteHubSource> AddSource = onAdd;
 
     private MyGuiControlTextbox NameInput;
     private MyGuiControlTextbox RepoInput;
@@ -97,7 +97,7 @@ internal class AddRemoteHubMenu(Action<RemoteHubConfig> onAdd)
 
     private void OnAddClick()
     {
-        RemoteHubConfig source = new()
+        RemoteHubSource source = new()
         {
             Name = NameInput.Text,
             Repo = RepoInput.Text,

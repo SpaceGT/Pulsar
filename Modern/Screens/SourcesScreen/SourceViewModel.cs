@@ -4,81 +4,24 @@ using Pulsar.Shared.Config;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
-internal class SourceViewModel(object config) : AttachedViewModel
+internal class SourceViewModel(Source config) : AttachedViewModel
 {
-    public string Name
-    {
-        get =>
-            config switch
-            {
-                RemoteHubConfig remoteHub => remoteHub.Name,
-                LocalHubConfig localHub => localHub.Name,
-                RemotePluginConfig remotePlugin => remotePlugin.Name,
-                LocalPluginConfig localPlugin => localPlugin.Name,
-                ModConfig modConfig => modConfig.Name,
-                _ => null,
-            };
-    }
+    public Source Config => config;
+    public string Name => config.Name;
+    public bool IsEnabled { get; set; } = config.Enabled;
+    public bool IsHub => config is RemoteHubSource or LocalHubSource;
+    public bool IsPlugin => !IsHub && config is not WorkshopSource;
+    public bool IsTrusted =>
+        config is RemoteHubSource { Trusted: true } or RemoteGitSource { Trusted: true };
+    public long WorkshopId => config is WorkshopSource mod ? mod.ID : 0;
 
-    public string LastCheckedText
-    {
-        get =>
-            config switch
-            {
-                RemoteHubConfig remoteHub => Tools.DateToString(remoteHub.LastCheck),
-                RemotePluginConfig remotePlugin => Tools.DateToString(remotePlugin.LastCheck),
-                _ => "-",
-            };
-    }
-
-    public void Refresh() => OnPropertyChanged(nameof(LastCheckedText));
-
-    public bool IsTrusted
-    {
-        get =>
-            config switch
-            {
-                RemoteHubConfig remoteHub => remoteHub.Trusted,
-                RemotePluginConfig remotePlugin => remotePlugin.Trusted,
-                _ => false,
-            };
-    }
-
-    public bool IsEnabled { get; set; } =
+    public string LastCheckedText =>
         config switch
         {
-            RemoteHubConfig remoteHub => remoteHub.Enabled,
-            LocalHubConfig localHub => localHub.Enabled,
-            RemotePluginConfig remotePlugin => remotePlugin.Enabled,
-            LocalPluginConfig localPlugin => localPlugin.Enabled,
-            ModConfig modConfig => modConfig.Enabled,
-            _ => false,
+            RemoteHubSource hub => Tools.DateToString(hub.LastCheck),
+            RemoteGitSource git => Tools.DateToString(git.LastCheck),
+            _ => "-",
         };
 
-    public string Hash
-    {
-        get =>
-            config switch
-            {
-                RemoteHubConfig remoteHub => remoteHub.Hash,
-                LocalHubConfig localHub => localHub.Hash,
-                _ => "NOT_A_HUB",
-            };
-    }
-
-    public long WorkshopId
-    {
-        get =>
-            config switch
-            {
-                ModConfig modConfig => modConfig.ID,
-                _ => 0,
-            };
-    }
-
-    public bool IsHub => Hash != "NOT_A_HUB";
-
-    public bool IsPlugin => !IsHub && WorkshopId == 0;
-
-    public object Config => config;
+    public void Refresh() => OnPropertyChanged(nameof(LastCheckedText));
 }

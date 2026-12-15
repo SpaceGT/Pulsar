@@ -189,7 +189,7 @@ public class PluginList : IEnumerable<PluginData>
         dict[sourceKey] = plugins;
     }
 
-    private void AddLocalPlugin(LocalPluginConfig source)
+    private void AddLocalPlugin(FolderSource source)
     {
         if (!Directory.Exists(source.Folder))
             return;
@@ -200,7 +200,7 @@ public class PluginList : IEnumerable<PluginData>
         devFolderPlugins[folder] = local;
     }
 
-    private void AddMod(ModConfig source)
+    private void AddMod(WorkshopSource source)
     {
         // TODO: Support fetching mod metadata from Steam
 
@@ -217,24 +217,22 @@ public class PluginList : IEnumerable<PluginData>
 
     private void InitRemoteList()
     {
-        foreach (RemoteHubConfig source in SourcesConfig.RemoteHubSources)
+        foreach (RemoteHubSource source in SourcesConfig.RemoteHubSources)
             if (source.Enabled)
                 LoadRemoteHub(source, source.Trusted);
 
-        foreach (RemotePluginConfig source in SourcesConfig.RemotePluginSources)
+        foreach (RemoteGitSource source in SourcesConfig.RemoteGitSources)
             if (source.Enabled)
                 LoadRemotePlugin(source, false);
 
-        foreach (ModConfig source in SourcesConfig.ModSources)
+        foreach (WorkshopSource source in SourcesConfig.WorkshopSources)
             if (source.Enabled)
                 AddMod(source);
     }
 
     public void UpdateRemoteList(bool force = false)
     {
-        foreach (
-            RemoteHubConfig source in new List<RemoteHubConfig>(SourcesConfig.RemoteHubSources)
-        )
+        foreach (RemoteHubSource source in SourcesConfig.RemoteHubSources)
         {
             if (source.Enabled)
                 LoadRemoteHub(source, force);
@@ -245,11 +243,7 @@ public class PluginList : IEnumerable<PluginData>
             if (!SourcesConfig.RemoteHubSources.Any(x => x.Repo == source))
                 remoteHubPlugins.Remove(source);
 
-        foreach (
-            RemotePluginConfig source in new List<RemotePluginConfig>(
-                SourcesConfig.RemotePluginSources
-            )
-        )
+        foreach (RemoteGitSource source in SourcesConfig.RemoteGitSources)
         {
             if (source.Enabled)
                 LoadRemotePlugin(source, force);
@@ -257,22 +251,22 @@ public class PluginList : IEnumerable<PluginData>
                 purePlugins.Remove(source.Repo);
         }
         foreach (string source in new List<string>(purePlugins.Keys))
-            if (!SourcesConfig.RemotePluginSources.Any(x => x.Repo == source))
+            if (!SourcesConfig.RemoteGitSources.Any(x => x.Repo == source))
                 purePlugins.Remove(source);
 
-        foreach (ModConfig source in new List<ModConfig>(SourcesConfig.ModSources))
+        foreach (WorkshopSource source in SourcesConfig.WorkshopSources)
             if (source.Enabled)
                 AddMod(source);
             else
                 modPlugins.Remove(source.ID.ToString());
         foreach (string source in new List<string>(modPlugins.Keys))
-            if (!SourcesConfig.ModSources.Any(x => x.ID.ToString() == source))
+            if (!SourcesConfig.WorkshopSources.Any(x => x.ID.ToString() == source))
                 modPlugins.Remove(source);
     }
 
     public void UpdateLocalList()
     {
-        foreach (LocalHubConfig source in new List<LocalHubConfig>(SourcesConfig.LocalHubSources))
+        foreach (LocalHubSource source in SourcesConfig.LocalHubSources)
         {
             if (!Directory.Exists(source.Folder))
                 continue;
@@ -302,7 +296,7 @@ public class PluginList : IEnumerable<PluginData>
         }
 
         devFolderPlugins.Clear();
-        foreach (LocalPluginConfig source in SourcesConfig.LocalPluginSources)
+        foreach (FolderSource source in SourcesConfig.FolderSources)
             if (source.Enabled)
                 AddLocalPlugin(source);
     }
@@ -333,7 +327,7 @@ public class PluginList : IEnumerable<PluginData>
         }
     }
 
-    private void LoadRemoteHub(RemoteHubConfig source, bool refresh)
+    private void LoadRemoteHub(RemoteHubSource source, bool refresh)
     {
         if (!remoteHubPlugins.TryGetValue(source.Repo, out Dictionary<string, PluginData> current))
             remoteHubPlugins.Add(source.Repo, []);
@@ -367,7 +361,7 @@ public class PluginList : IEnumerable<PluginData>
         );
     }
 
-    private void LoadRemotePlugin(RemotePluginConfig source, bool refresh)
+    private void LoadRemotePlugin(RemoteGitSource source, bool refresh)
     {
         void Load(GitRepo git)
         {
@@ -471,16 +465,16 @@ public class PluginList : IEnumerable<PluginData>
             localPlugins[file] = local;
         }
 
-        foreach (LocalPluginConfig source in SourcesConfig.LocalPluginSources)
+        foreach (FolderSource source in SourcesConfig.FolderSources)
             if (source.Enabled)
                 AddLocalPlugin(source);
 
-        foreach (LocalHubConfig source in SourcesConfig.LocalHubSources)
+        foreach (LocalHubSource source in SourcesConfig.LocalHubSources)
             if (source.Enabled)
                 AddLocalHub(source);
     }
 
-    private void AddLocalHub(LocalHubConfig source)
+    private void AddLocalHub(LocalHubSource source)
     {
         if (!Directory.Exists(source.Folder))
             return;

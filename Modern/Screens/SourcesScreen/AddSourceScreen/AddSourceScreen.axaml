@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen.AddRemoteSourceScreen"
-			 xmlns:vm="using:Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen"
-			 x:DataType="vm:AddRemoteSourceScreenViewModel">
+             x:Class="Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen.AddSourceScreen"
+			 xmlns:vm="using:Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen"
+			 x:DataType="vm:AddSourceScreenViewModel">
 	<Grid Width="649" RowDefinitions="Auto" VerticalAlignment="Center">
 		<Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
