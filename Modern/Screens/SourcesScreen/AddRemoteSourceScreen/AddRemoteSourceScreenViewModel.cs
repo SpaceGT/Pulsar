@@ -70,47 +70,6 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
 
         parentVm = vm;
         SourceType = sourceType;
-
-        CheckClipboard();
-    }
-
-    private void CheckClipboard()
-    {
-        string clipboard = Tools.GetClipboard();
-
-        if (string.IsNullOrEmpty(clipboard))
-            return;
-
-        string[] parts = null;
-        switch (SourceType)
-        {
-            case RemoteSourceType.Hub:
-                parts = clipboard.Split('/');
-                if (parts.Length == 4 && parts[0] == "sehub")
-                {
-                    DisplayName = parts[1] + "/" + parts[2];
-                    Repository = DisplayName;
-                    Revision = parts[3];
-                }
-                break;
-            case RemoteSourceType.Plugin:
-                parts = clipboard.Split('/');
-                if (parts.Length == 5 && parts[0] == "seplugin")
-                {
-                    Repository = parts[1] + "/" + parts[2];
-                    Revision = parts[3];
-                    MetadataFile = parts[4];
-                }
-                break;
-            case RemoteSourceType.Mod:
-                parts = clipboard.Split('/');
-                if (parts.Length == 3 && parts[0] == "semod")
-                {
-                    DisplayName = parts[1];
-                    SteamId = parts[2];
-                }
-                break;
-        }
     }
 
     public bool AddSource()

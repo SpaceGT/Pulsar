@@ -78,7 +78,7 @@ public partial class AddRemoteSourceScreen : ScreenView
     private void AddModControls()
     {
         AddInputField("Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
-        AddInputField("Steam ID", nameof(AddRemoteSourceScreenViewModel.SteamId));
+        AddInputField("Workshop ID", nameof(AddRemoteSourceScreenViewModel.SteamId));
     }
 
     private void AddInputField(string name, string propertyName, string defaultText = "")

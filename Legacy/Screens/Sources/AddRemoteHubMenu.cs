@@ -93,18 +93,6 @@ internal class AddRemoteHubMenu(Action<RemoteHubConfig> onAdd)
         );
         Controls.Add(revisionLabel);
         Controls.Add(RevisionInput);
-
-        string clipboard = Tools.GetClipboard();
-        if (!string.IsNullOrEmpty(clipboard))
-        {
-            string[] parts = clipboard.Split('/');
-            if (parts.Length == 4 && parts[0] == "sehub")
-            {
-                NameInput.Text = parts[1] + "/" + parts[2];
-                RepoInput.Text = NameInput.Text;
-                RevisionInput.Text = parts[3];
-            }
-        }
     }
 
     private void OnAddClick()

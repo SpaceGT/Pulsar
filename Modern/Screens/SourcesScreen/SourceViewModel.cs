@@ -31,6 +31,8 @@ internal class SourceViewModel(object config) : AttachedViewModel
             };
     }
 
+    public void Refresh() => OnPropertyChanged(nameof(LastCheckedText));
+
     public bool IsTrusted
     {
         get =>
@@ -42,19 +44,16 @@ internal class SourceViewModel(object config) : AttachedViewModel
             };
     }
 
-    public bool IsEnabled
-    {
-        get =>
-            config switch
-            {
-                RemoteHubConfig remoteHub => remoteHub.Enabled,
-                LocalHubConfig localHub => localHub.Enabled,
-                RemotePluginConfig remotePlugin => remotePlugin.Enabled,
-                LocalPluginConfig localPlugin => localPlugin.Enabled,
-                ModConfig modConfig => modConfig.Enabled,
-                _ => false,
-            };
-    }
+    public bool IsEnabled { get; set; } =
+        config switch
+        {
+            RemoteHubConfig remoteHub => remoteHub.Enabled,
+            LocalHubConfig localHub => localHub.Enabled,
+            RemotePluginConfig remotePlugin => remotePlugin.Enabled,
+            LocalPluginConfig localPlugin => localPlugin.Enabled,
+            ModConfig modConfig => modConfig.Enabled,
+            _ => false,
+        };
 
     public string Hash
     {

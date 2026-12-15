@@ -51,18 +51,23 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         if (hubVm.Config is RemoteHubConfig remoteCfg)
         {
+            hubInfoText += "Type: Hub (Remote)\n";
             hubInfoText += $"Repository: {remoteCfg.Repo}\n";
             hubInfoText += $"Revision: {remoteCfg.Revision}\n";
             hubInfoText += $"Last Check: {DateToString(remoteCfg.LastCheck)}\n";
+            hubInfoText += $"Commit: {remoteCfg.Hash ?? "Unknown"}\n";
         }
         else if (hubVm.Config is LocalHubConfig localCfg)
+        {
+            hubInfoText += "Type: Hub (Local)\n";
             hubInfoText += $"Folder: {localCfg.Folder}\n";
+            hubInfoText += $"Content Hash: {localCfg.Hash ?? "Unknown"}\n";
+        }
 
-        hubInfoText += $"Hash: {hubVm.Hash ?? "Unknown"}\n";
         hubInfoText += $"Enabled: {hubVm.IsEnabled}\n";
 
         if (hubVm.Config is RemoteHubConfig remoteHub)
-            hubInfoText += $"Official: {remoteHub.Trusted}\n";
+            hubInfoText += $"Trusted: {remoteHub.Trusted}\n";
 
         return hubInfoText;
     }
@@ -75,20 +80,25 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         if (pluginVm.Config is RemotePluginConfig remoteCfg)
         {
+            pluginInfoText += "Type: Git Repo (Remote)\n";
             pluginInfoText += $"Repository: {remoteCfg.Repo}\n";
             pluginInfoText += $"Revision: {remoteCfg.Revision}\n";
+            pluginInfoText += $"Metadata File: {remoteCfg.File}\n";
+            pluginInfoText += $"Commit: {remoteCfg.Hash ?? "Unknown"}\n";
             pluginInfoText += $"Last Check: {DateToString(remoteCfg.LastCheck)}\n";
         }
         else if (pluginVm.Config is LocalPluginConfig localCfg)
         {
+            pluginInfoText += "Type: Folder (Local)\n";
             pluginInfoText += $"Folder: {localCfg.Folder}\n";
-            pluginInfoText += $"File: {localCfg.File ?? "None"}\n";
+            string file = string.IsNullOrEmpty(localCfg.File) ? "None" : localCfg.File;
+            pluginInfoText += $"Metadata File: {file}\n";
         }
 
         pluginInfoText += $"Enabled: {pluginVm.IsEnabled}\n";
 
         if (pluginVm.Config is RemotePluginConfig remotePlugin)
-            pluginInfoText += $"Official: {remotePlugin.Trusted}\n";
+            pluginInfoText += $"Trusted: {remotePlugin.Trusted}\n";
 
         return pluginInfoText;
     }
@@ -97,8 +107,9 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
     {
         string modInfoText = string.Empty;
 
+        modInfoText += "Type: Workshop Mod\n";
         modInfoText += $"Name: {modVm.Name}\n";
-        modInfoText += $"Id: {modVm.WorkshopId}\n";
+        modInfoText += $"Workshop ID: {modVm.WorkshopId}\n";
         modInfoText += $"Enabled: {modVm.IsEnabled}\n";
 
         return modInfoText;

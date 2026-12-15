@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using System.Text;
-using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Sandbox.Graphics.GUI;
 using VRageMath;
@@ -53,7 +52,7 @@ internal class AddWorkshopModMenu(Action<ModConfig> onAdd)
 
         MyGuiControlLabel nameLabel = new(
             position: new Vector2(0, caption.PositionY + caption.Size.Y + 1.5f * GuiSpacing),
-            text: "Display Name",
+            text: "Name",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
         NameInput = new MyGuiControlTextbox(
@@ -70,7 +69,7 @@ internal class AddWorkshopModMenu(Action<ModConfig> onAdd)
                 0,
                 NameInput.PositionY + NameInput.Size.Y + GuiSpacing + vPadding
             ),
-            text: "Steam ID",
+            text: "Workshop ID",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
         IdInput = new MyGuiControlTextbox(
@@ -83,17 +82,6 @@ internal class AddWorkshopModMenu(Action<ModConfig> onAdd)
 
         Controls.Add(idLabel);
         Controls.Add(IdInput);
-
-        string clipboard = Tools.GetClipboard();
-        if (!string.IsNullOrEmpty(clipboard))
-        {
-            string[] parts = clipboard.Split('/');
-            if (parts.Length == 3 && parts[0] == "semod")
-            {
-                NameInput.Text = parts[1];
-                IdInput.Text = parts[2];
-            }
-        }
     }
 
     private void TextSanitizer(MyGuiControlTextbox textBox)

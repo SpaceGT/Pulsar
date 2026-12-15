@@ -94,18 +94,6 @@ internal class AddRemoteGitMenu(Action<RemotePluginConfig> onAdd)
         );
         Controls.Add(fileLabel);
         Controls.Add(FileInput);
-
-        string clipboard = Tools.GetClipboard();
-        if (!string.IsNullOrEmpty(clipboard))
-        {
-            string[] parts = clipboard.Split('/');
-            if (parts.Length == 5 && parts[0] == "seplugin")
-            {
-                RepoInput.Text = parts[1] + "/" + parts[2];
-                RevisionInput.Text = parts[3];
-                FileInput.Text = parts[4];
-            }
-        }
     }
 
     private void OnAddClick()

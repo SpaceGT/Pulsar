@@ -7,7 +7,7 @@ using static Sandbox.Graphics.GUI.MyGuiControlTable;
 
 namespace Pulsar.Legacy.Screens.Sources;
 
-internal class ViewSourceMenu(object source, Action<object> onRemove)
+internal class ViewSourceMenu(object source, Action<object> onRemove, bool? enabled)
     : PluginScreen(size: new Vector2(0.75f, 0.5f))
 {
     private readonly object Source = source;
@@ -71,7 +71,7 @@ internal class ViewSourceMenu(object source, Action<object> onRemove)
         list.ColumnsCount = 2;
         list.HeaderVisible = false;
         list.BorderHighlightEnabled = false;
-        list.SetCustomColumnWidths([0.2f, 0.8f]);
+        list.SetCustomColumnWidths([0.27f, 0.73f]);
         list.SetColumnComparison(0, CellTextComparison);
         list.SortByColumn(0, SortStateEnum.Ascending, true);
 
@@ -101,47 +101,57 @@ internal class ViewSourceMenu(object source, Action<object> onRemove)
 
     private void RemoteHubList(MyGuiControlTable list, RemoteHubConfig remoteHub)
     {
+        AddRow(list, "Type", "Hub (Remote)");
         AddRow(list, "Name", remoteHub.Name);
         AddRow(list, "Repository", remoteHub.Repo);
         AddRow(list, "Revision", remoteHub.Revision);
         AddRow(list, "Last Check", DateToString(remoteHub.LastCheck));
-        AddRow(list, "Hash", remoteHub.Hash ?? "Unknown");
-        AddRow(list, "Enabled", remoteHub.Enabled.ToString());
-        AddRow(list, "Official", remoteHub.Trusted.ToString());
+        AddRow(list, "Commit", remoteHub.Hash ?? "Unknown");
+        AddRow(list, "Enabled", (enabled ?? remoteHub.Enabled).ToString());
+        AddRow(list, "Trusted", remoteHub.Trusted.ToString());
     }
 
     private void LocalHubList(MyGuiControlTable list, LocalHubConfig localHub)
     {
+        AddRow(list, "Type", "Hub (Local)");
         AddRow(list, "Name", localHub.Name);
         AddRow(list, "Folder", localHub.Folder);
-        AddRow(list, "Hash", localHub.Hash ?? "Unknown");
-        AddRow(list, "Enabled", localHub.Enabled.ToString());
+        AddRow(list, "Content Hash", localHub.Hash ?? "Unknown");
+        AddRow(list, "Enabled", (enabled ?? localHub.Enabled).ToString());
     }
 
     private void RemotePluginList(MyGuiControlTable list, RemotePluginConfig remotePlugin)
     {
+        AddRow(list, "Type", "Git Repo (Remote)");
         AddRow(list, "Name", remotePlugin.Name);
         AddRow(list, "Repository", remotePlugin.Repo);
         AddRow(list, "Revision", remotePlugin.Revision);
-        AddRow(list, "File", remotePlugin.File);
+        AddRow(list, "Metadata File", remotePlugin.File);
+        AddRow(list, "Commit", remotePlugin.Hash ?? "Unknown");
         AddRow(list, "Last Check", DateToString(remotePlugin.LastCheck));
-        AddRow(list, "Enabled", remotePlugin.Enabled.ToString());
-        AddRow(list, "Official", remotePlugin.Trusted.ToString());
+        AddRow(list, "Enabled", (enabled ?? remotePlugin.Enabled).ToString());
+        AddRow(list, "Trusted", remotePlugin.Trusted.ToString());
     }
 
     private void LocalPluginList(MyGuiControlTable list, LocalPluginConfig localPlugin)
     {
+        AddRow(list, "Type", "Folder (Local)");
         AddRow(list, "Name", localPlugin.Name);
         AddRow(list, "Folder", localPlugin.Folder);
-        AddRow(list, "File", localPlugin.File ?? "None");
-        AddRow(list, "Enabled", localPlugin.Enabled.ToString());
+        AddRow(
+            list,
+            "Metadata File",
+            string.IsNullOrEmpty(localPlugin.File) ? "None" : localPlugin.File
+        );
+        AddRow(list, "Enabled", (enabled ?? localPlugin.Enabled).ToString());
     }
 
     private void ModList(MyGuiControlTable list, ModConfig mod)
     {
+        AddRow(list, "Type", "Workshop Mod");
         AddRow(list, "Name", mod.Name);
-        AddRow(list, "ID", mod.ID.ToString());
-        AddRow(list, "Enabled", mod.Enabled.ToString());
+        AddRow(list, "Workshop ID", mod.ID.ToString());
+        AddRow(list, "Enabled", (enabled ?? mod.Enabled).ToString());
     }
 
     private string DateToString(DateTime? dateTime)
@@ -206,7 +216,7 @@ internal class ViewSourceMenu(object source, Action<object> onRemove)
     {
         var row = new Row();
         row.AddCell(new Cell(name));
-        row.AddCell(new Cell(value));
+        row.AddCell(new Cell(value, toolTip: value));
         list.Add(row);
     }
 

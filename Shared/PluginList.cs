@@ -195,7 +195,7 @@ public class PluginList : IEnumerable<PluginData>
             return;
 
         string folder = Path.GetFullPath(source.Folder);
-        FolderPlugin local = new(folder, source.File) { Source = "DevFolder" };
+        FolderPlugin local = new(folder, source.File) { Source = "Folder (Local)" };
         LoadPluginData(local);
         devFolderPlugins[folder] = local;
     }
@@ -209,7 +209,7 @@ public class PluginList : IEnumerable<PluginData>
             Id = source.ID.ToString(),
             FriendlyName = source.Name,
             Author = "Unknown",
-            Source = "Mod",
+            Source = "Workshop Mod",
         };
 
         modPlugins[modPlugin.Id] = modPlugin;
@@ -296,7 +296,7 @@ public class PluginList : IEnumerable<PluginData>
         foreach (string dll in EnumerateLocalPlugins())
         {
             string file = Path.GetFullPath(dll);
-            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Local" };
+            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Prebuilt (Local)" };
             LoadPluginData(local);
             localPlugins[file] = local;
         }
@@ -380,7 +380,7 @@ public class PluginList : IEnumerable<PluginData>
                 throw new InvalidDataException($"Expected a plugin descriptor in {source.File}.");
 
             LoadPluginData(data);
-            data.Source = "Git";
+            data.Source = "Git Repo (Remote)";
             purePlugins[source.Repo] = data;
         }
 
@@ -466,7 +466,7 @@ public class PluginList : IEnumerable<PluginData>
         foreach (string dll in EnumerateLocalPlugins())
         {
             string file = Path.GetFullPath(dll);
-            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Local" };
+            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Prebuilt (Local)" };
             LoadPluginData(local);
             localPlugins[file] = local;
         }

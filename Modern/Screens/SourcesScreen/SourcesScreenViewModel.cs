@@ -60,13 +60,13 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void RefreshSources()
     {
-        // FIXME: Syncronise working copy and with real sources before refreshing
         ConfigManager.Instance.List.UpdateRemoteList(force: true);
         ConfigManager.Instance.List.UpdateLocalList();
 
         sourcesConfig.Save();
 
-        RefreshSourcesLists();
+        foreach (SourceViewModel source in HubSources.Concat(PluginSources))
+            source.Refresh();
     }
 
     public void ApplyChanges()
@@ -174,6 +174,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void ModifySource(SourceViewModel vm, bool enabled, bool remove)
     {
+        vm.IsEnabled = enabled;
         if (remove)
         {
             // Collection.Remove() already checks if the object is in the list

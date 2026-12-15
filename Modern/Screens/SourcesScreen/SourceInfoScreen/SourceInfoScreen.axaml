@@ -7,7 +7,7 @@
 			BorderBrush="rgba(66,77,99,96)"
 			BorderThickness="1.5" 
 			Width="1076" 
-			Height="540">
+			Height="600">
         <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="30">
 			<Grid Grid.Row="0">
 				<TextBlock HorizontalAlignment="Center"

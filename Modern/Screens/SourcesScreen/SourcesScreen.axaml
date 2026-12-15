@@ -50,7 +50,7 @@
 										 Margin="0,8,0,0" 
 										 FontWeight="Normal"
 										 Foreground="White" 
-										 Text="Update"/>
+										 Text="Last Check"/>
 						<TextBlock Grid.Column="3" Margin="0,8,0,0" 
 										 FontWeight="Normal"
 										 Foreground="White" 
@@ -125,19 +125,14 @@
 								 Grid.Column="3" 
 								 Margin="0,16,0,0" 
 								 HorizontalAlignment="Right">
+						<ComboBox Name="HubType"
+								  Width="260"
+								  Height="40"
+								  Margin="0,0,6,0"/>
 						<Button Name="AddHubButton"
 								  Width="30" 
 								  Height="30" 
-								  Margin="0,0,6,0" 
-								  ToolTip.Tip="Add Remote Hub"
 								  Click="AddHubButton_Click">
-							<Image Source="{DynamicResource IconsConfiguration_UploadIcon}"/>
-						</Button>
-						<Button Name="AddLocalHubButton"
-								  Width="30" 
-								  Height="30" 
-								  ToolTip.Tip="Add Local Hub" 
-								  Click="AddLocalHubButton_Click">
 							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
@@ -172,7 +167,7 @@
 										 Margin="0,8,0,0" 
 										 FontWeight="Normal"
 										 Foreground="White" 
-										 Text="Update"/>
+										 Text="Last Check"/>
 						<TextBlock Grid.Column="3" Margin="0,8,0,0" 
 										 FontWeight="Normal"
 										 Foreground="White" 
@@ -247,27 +242,14 @@
 								 Grid.Column="3" 
 								 Margin="0,16,0,0" 
 								 HorizontalAlignment="Right">
-						<Button Name="AddRemotePluginButton"
-								  Width="30" 
-								  Height="30" 
-								  Margin="0,0,6,0" 
-								  ToolTip.Tip="Add Remote Plugin"
-								  Click="AddRemotePluginButton_Click">
-							<Image Source="{DynamicResource IconsConfiguration_UploadIcon}"/>
-						</Button>
-						<Button Name="AddDevFolderButton"
-								  Width="30" 
-								  Height="30" 
-								  Margin="0,0,6,0"
-								  ToolTip.Tip="Add Development Folder" 
-								  Click="AddDevFolderButton_Click">
-							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
-						</Button>
-						<Button Name="AddLocalPluginButton"
-								  Width="30" 
-								  Height="30" 
-								  ToolTip.Tip="Add Precompiled Plugin" 
-								  Click="AddLocalPluginButton_Click">
+						<ComboBox Name="PluginType"
+								  Width="260"
+								  Height="40"
+								  Margin="0,0,6,0"/>
+						<Button Name="AddPluginButton"
+								  Width="30"
+								  Height="30"
+								  Click="AddPluginButton_Click">
 							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
@@ -360,9 +342,9 @@
 						<Button Name="AddModSourceButton"
 								  Width="30" 
 								  Height="30" 
-								  ToolTip.Tip="Add Mod"
+								  ToolTip.Tip="Add Workshop Mod"
 								  Click="AddModSourceButton_Click">
-							<Image Source="{DynamicResource IconsConfiguration_UploadIcon}"/>
+							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
 				</StackPanel>

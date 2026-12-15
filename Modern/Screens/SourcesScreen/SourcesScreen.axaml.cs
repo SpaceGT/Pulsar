@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
-using Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen;
+using static Pulsar.Modern.Screens.SourcesScreen.AddRemoteSourceScreen.AddRemoteSourceScreenViewModel;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
@@ -15,45 +15,55 @@ public partial class SourcesScreen : ScreenView
     public SourcesScreen()
     {
         InitializeComponent();
+
+        HubType.Items.Add("Hub (Remote)");
+        HubType.Items.Add("Hub (Local)");
+        HubType.SelectionChanged += (x, e) =>
+            ToolTip.SetTip(AddHubButton, "Add " + HubType.SelectedItem);
+        HubType.SelectedIndex = 0;
+
+        PluginType.Items.Add("Git Repo (Remote)");
+        PluginType.Items.Add("Prebuilt (Local)");
+        PluginType.Items.Add("Folder (Local)");
+        PluginType.SelectionChanged += (x, e) =>
+            ToolTip.SetTip(
+                AddPluginButton,
+                PluginType.SelectedIndex == 1
+                    ? "Open Local DLL Folder"
+                    : "Add " + PluginType.SelectedItem
+            );
+        PluginType.SelectedIndex = 0;
     }
 
     private void AddHubButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        ((SourcesScreenViewModel)DataContext).OpenAddRemoteSourceScreen(
-            AddRemoteSourceScreenViewModel.RemoteSourceType.Hub
-        );
+        var vm = (SourcesScreenViewModel)DataContext;
+        if (HubType.SelectedIndex == 0)
+            vm.OpenAddRemoteSourceScreen(RemoteSourceType.Hub);
+        else
+            vm.AddLocalHub();
     }
 
-    private void AddLocalHubButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void AddPluginButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        ((SourcesScreenViewModel)DataContext).AddLocalHub();
-    }
-
-    private void AddRemotePluginButton_Click(
-        object sender,
-        Avalonia.Interactivity.RoutedEventArgs e
-    )
-    {
-        ((SourcesScreenViewModel)DataContext).OpenAddRemoteSourceScreen(
-            AddRemoteSourceScreenViewModel.RemoteSourceType.Plugin
-        );
-    }
-
-    private void AddDevFolderButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        ((SourcesScreenViewModel)DataContext).AddDevFolder();
-    }
-
-    private void AddLocalPluginButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        ((SourcesScreenViewModel)DataContext).AddCompiledPlugin();
+        var vm = (SourcesScreenViewModel)DataContext;
+        switch (PluginType.SelectedIndex)
+        {
+            case 0:
+                vm.OpenAddRemoteSourceScreen(RemoteSourceType.Plugin);
+                break;
+            case 1:
+                vm.AddCompiledPlugin();
+                break;
+            case 2:
+                vm.AddDevFolder();
+                break;
+        }
     }
 
     private void AddModSourceButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        ((SourcesScreenViewModel)DataContext).OpenAddRemoteSourceScreen(
-            AddRemoteSourceScreenViewModel.RemoteSourceType.Mod
-        );
+        ((SourcesScreenViewModel)DataContext).OpenAddRemoteSourceScreen(RemoteSourceType.Mod);
     }
 
     private void HubItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)

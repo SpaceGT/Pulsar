@@ -62,7 +62,6 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM,
             onButtonClick: (x) =>
             {
-                // FIXME: Syncronise working copy and with real sources before refreshing
                 list.UpdateRemoteList(force: true);
                 list.UpdateLocalList();
                 Sources.Save();
@@ -128,7 +127,8 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         if (source is null)
             return;
 
-        ViewSourceMenu view = new(source, RemoveSource);
+        bool? enabled = EnabledSourceChanges.TryGetValue(source, out bool value) ? value : null;
+        ViewSourceMenu view = new(source, RemoveSource, enabled);
         MyGuiSandbox.AddScreen(view);
     }
 
@@ -137,100 +137,72 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         const float ButtonSpacing = 0.5f * GuiSpacing;
 
         Vector2 topLeft = parent.Size * -0.5f;
-        MyGuiControlButton template = new(
-            visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall
+        MyGuiControlButton add = new(
+            visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
+            originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP
         );
-        MyGuiControlTable list = CreateSourceTable(parent.Size, template.Size.Y, type);
+        MyGuiControlTable list = CreateSourceTable(parent.Size, add.Size.Y, type);
         list.ItemDoubleClicked += (x, _) => OpenSourceView(x.SelectedRow.UserData);
         parent.Controls.Add(list);
 
+        add.Position = new Vector2(-topLeft.X, topLeft.Y + list.Size.Y + ButtonSpacing);
+        AddImageToButton(add, @"Textures\GUI\Controls\button_increase.dds");
+        parent.Controls.Add(add);
+
+        if (type == PluginType.Mod)
+        {
+            add.SetToolTip("Add Workshop Mod");
+            add.ButtonClicked += _ => MyGuiSandbox.AddScreen(new AddWorkshopModMenu(AddMod));
+            return;
+        }
+
+        MyGuiControlCombobox dropdown = new(
+            position: new Vector2(add.PositionX - add.Size.X - ButtonSpacing, add.PositionY),
+            size: new Vector2(parent.Size.X - add.Size.X - ButtonSpacing, add.Size.Y),
+            originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP
+        );
+
         if (type == PluginType.Hub)
         {
-            MyGuiControlButton remoteHubAdd = new(
-                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
-                toolTip: "Add Remote Hub",
-                originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddRemoteHubMenu(AddRemoteHub))
-            )
+            dropdown.AddItem(0, "Hub (Remote)");
+            dropdown.AddItem(1, "Hub (Local)");
+            add.ButtonClicked += btn =>
             {
-                Position = new Vector2(
-                    -topLeft.X - template.Size.X - ButtonSpacing,
-                    topLeft.Y + list.Size.Y + ButtonSpacing
-                ),
+                if (dropdown.GetSelectedKey() == 0)
+                    MyGuiSandbox.AddScreen(new AddRemoteHubMenu(AddRemoteHub));
+                else
+                    AddLocalHub(btn);
             };
-            AddImageToButton(remoteHubAdd, @"Textures\GUI\link.dds");
-            parent.Controls.Add(remoteHubAdd);
-
-            MyGuiControlButton localHubAdd = new(
-                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
-                toolTip: "Add Local Hub",
-                originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: AddLocalHub
-            )
-            {
-                Position = new Vector2(-topLeft.X, topLeft.Y + list.Size.Y + ButtonSpacing),
-            };
-            AddImageToButton(localHubAdd, @"Textures\GUI\Controls\button_increase.dds");
-            parent.Controls.Add(localHubAdd);
         }
-        else if (type == PluginType.Plugin)
+        else
         {
-            MyGuiControlButton remotePluginAdd = new(
-                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
-                toolTip: "Add Remote Plugin",
-                originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddRemoteGitMenu(AddRemotePlugin))
-            )
+            dropdown.AddItem(0, "Git Repo (Remote)");
+            dropdown.AddItem(1, "Prebuilt (Local)");
+            dropdown.AddItem(2, "Folder (Local)");
+            add.ButtonClicked += btn =>
             {
-                Position = new Vector2(
-                    -topLeft.X - 2 * template.Size.X - 2 * ButtonSpacing,
-                    topLeft.Y + list.Size.Y + ButtonSpacing
-                ),
+                switch (dropdown.GetSelectedKey())
+                {
+                    case 0:
+                        MyGuiSandbox.AddScreen(new AddRemoteGitMenu(AddRemotePlugin));
+                        break;
+                    case 1:
+                        AddLocalFile(btn);
+                        break;
+                    case 2:
+                        AddDevelopmentFolder(btn);
+                        break;
+                }
             };
-            AddImageToButton(remotePluginAdd, @"Textures\GUI\link.dds");
-            parent.Controls.Add(remotePluginAdd);
-
-            MyGuiControlButton folderPluginAdd = new(
-                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
-                toolTip: "Add Development Folder",
-                originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: AddDevelopmentFolder
-            )
-            {
-                Position = new Vector2(
-                    -topLeft.X - template.Size.X - ButtonSpacing,
-                    topLeft.Y + list.Size.Y + ButtonSpacing
-                ),
-            };
-            AddImageToButton(folderPluginAdd, @"Textures\GUI\Controls\button_increase.dds");
-            parent.Controls.Add(folderPluginAdd);
-
-            MyGuiControlButton copmiledPluginAdd = new(
-                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
-                toolTip: "Add Precompiled Plugin",
-                originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: AddLocalFile
-            )
-            {
-                Position = new Vector2(-topLeft.X, topLeft.Y + list.Size.Y + ButtonSpacing),
-            };
-            AddImageToButton(copmiledPluginAdd, @"Textures\GUI\Controls\button_increase.dds");
-            parent.Controls.Add(copmiledPluginAdd);
         }
-        else if (type == PluginType.Mod)
+
+        dropdown.ItemSelected += () =>
         {
-            MyGuiControlButton modAdd = new(
-                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
-                toolTip: "Add Mod",
-                originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddWorkshopModMenu(AddMod))
-            )
-            {
-                Position = new Vector2(-topLeft.X, topLeft.Y + list.Size.Y + ButtonSpacing),
-            };
-            AddImageToButton(modAdd, @"Textures\GUI\link.dds");
-            parent.Controls.Add(modAdd);
-        }
+            string name = dropdown.GetSelectedValue().ToString();
+            add.SetToolTip(name == "Prebuilt (Local)" ? "Open Local DLL Folder" : "Add " + name);
+        };
+        dropdown.SelectItemByKey(0);
+        parent.Controls.Add(dropdown);
     }
 
     private void ApplyChanges()
@@ -310,7 +282,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             list.ColumnsCount = 3;
             list.SetCustomColumnWidths([0.45f, 0.45f, 0.1f]);
             list.SetColumnName(0, new StringBuilder("Name"));
-            list.SetColumnName(1, new StringBuilder("Update"));
+            list.SetColumnName(1, new StringBuilder("Last Check"));
         }
 
         list.SetColumnComparison(0, CellTextComparison);
@@ -349,6 +321,28 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         return x.CompareTo(y);
     }
 
+    private void AddEnabledCell(
+        MyGuiControlTable list,
+        MyGuiControlTable.Row row,
+        object source,
+        bool enabled
+    )
+    {
+        if (EnabledSourceChanges.TryGetValue(source, out bool value))
+            enabled = value;
+
+        var enabledCell = new MyGuiControlTable.Cell(enabled.ToString());
+        var enabledCheckbox = new MyGuiControlCheckbox(isChecked: enabled)
+        {
+            UserData = source,
+            Visible = true,
+        };
+        enabledCheckbox.IsCheckedChanged += box => EnabledSourceChanges[source] = box.IsChecked;
+        enabledCell.Control = enabledCheckbox;
+        list.Controls.Add(enabledCheckbox);
+        row.AddCell(enabledCell);
+    }
+
     private void MakeHubRows(MyGuiControlTable list)
     {
         foreach (RemoteHubConfig source in RemoteHubSources)
@@ -375,17 +369,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
 
             row.AddCell(new MyGuiControlTable.Cell(Tools.DateToString(source.LastCheck)));
 
-            var enabledCell = new MyGuiControlTable.Cell(source.Enabled.ToString());
-            var enabledCheckbox = new MyGuiControlCheckbox(isChecked: source.Enabled)
-            {
-                UserData = source,
-                Visible = true,
-            };
-            enabledCheckbox.IsCheckedChanged += (x) =>
-                EnabledSourceChanges[source] = enabledCheckbox.IsChecked;
-            enabledCell.Control = enabledCheckbox;
-            list.Controls.Add(enabledCheckbox);
-            row.AddCell(enabledCell);
+            AddEnabledCell(list, row, source, source.Enabled);
 
             list.Add(row);
         }
@@ -396,17 +380,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             row.AddCell(new MyGuiControlTable.Cell(source.Name));
             row.AddCell(new MyGuiControlTable.Cell("-"));
 
-            var enabledCell = new MyGuiControlTable.Cell(source.Enabled.ToString());
-            var enabledCheckbox = new MyGuiControlCheckbox(isChecked: source.Enabled)
-            {
-                UserData = source,
-                Visible = true,
-            };
-            enabledCheckbox.IsCheckedChanged += (x) =>
-                EnabledSourceChanges[source] = enabledCheckbox.IsChecked;
-            enabledCell.Control = enabledCheckbox;
-            list.Controls.Add(enabledCheckbox);
-            row.AddCell(enabledCell);
+            AddEnabledCell(list, row, source, source.Enabled);
 
             list.Add(row);
         }
@@ -438,17 +412,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
 
             row.AddCell(new MyGuiControlTable.Cell(Tools.DateToString(source.LastCheck)));
 
-            var enabledCell = new MyGuiControlTable.Cell(source.Enabled.ToString());
-            var enabledCheckbox = new MyGuiControlCheckbox(isChecked: source.Enabled)
-            {
-                UserData = source,
-                Visible = true,
-            };
-            enabledCheckbox.IsCheckedChanged += (x) =>
-                EnabledSourceChanges[source] = enabledCheckbox.IsChecked;
-            enabledCell.Control = enabledCheckbox;
-            list.Controls.Add(enabledCheckbox);
-            row.AddCell(enabledCell);
+            AddEnabledCell(list, row, source, source.Enabled);
 
             list.Add(row);
         }
@@ -459,16 +423,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             row.AddCell(new MyGuiControlTable.Cell(source.Name));
             row.AddCell(new MyGuiControlTable.Cell("-"));
 
-            var enabledCell = new MyGuiControlTable.Cell(source.Enabled.ToString());
-            var enabledCheckbox = new MyGuiControlCheckbox(isChecked: source.Enabled)
-            {
-                UserData = source,
-                Visible = true,
-            };
-            enabledCheckbox.IsCheckedChanged += (x) => source.Enabled = enabledCheckbox.IsChecked;
-            enabledCell.Control = enabledCheckbox;
-            list.Controls.Add(enabledCheckbox);
-            row.AddCell(enabledCell);
+            AddEnabledCell(list, row, source, source.Enabled);
 
             list.Add(row);
         }
@@ -481,16 +436,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             var row = new MyGuiControlTable.Row(source);
             row.AddCell(new MyGuiControlTable.Cell(source.Name));
 
-            var enabledCell = new MyGuiControlTable.Cell(source.Enabled.ToString());
-            var enabledCheckbox = new MyGuiControlCheckbox(isChecked: source.Enabled)
-            {
-                UserData = source,
-                Visible = true,
-            };
-            enabledCheckbox.IsCheckedChanged += (x) => source.Enabled = enabledCheckbox.IsChecked;
-            enabledCell.Control = enabledCheckbox;
-            list.Controls.Add(enabledCheckbox);
-            row.AddCell(enabledCell);
+            AddEnabledCell(list, row, source, source.Enabled);
 
             list.Add(row);
         }
