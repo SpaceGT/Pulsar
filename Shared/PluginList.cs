@@ -359,7 +359,7 @@ public class PluginList : IEnumerable<PluginData>
 
         (source.Hash, source.LastCheck) = LoadRemoteSource(
             source.Repo,
-            source.Branch,
+            source.Revision,
             source.Hash,
             refresh ? null : source.LastCheck,
             current?.Count > 0,
@@ -386,7 +386,7 @@ public class PluginList : IEnumerable<PluginData>
 
         (source.Hash, source.LastCheck) = LoadRemoteSource(
             source.Repo,
-            source.Branch,
+            source.Revision,
             source.Hash,
             refresh ? null : source.LastCheck,
             purePlugins.ContainsKey(source.Repo),
@@ -396,18 +396,18 @@ public class PluginList : IEnumerable<PluginData>
 
     private (string Hash, DateTime? LastCheck) LoadRemoteSource(
         string repo,
-        string branch,
+        string revision,
         string pin,
         DateTime? lastCheck,
         bool loaded,
         Action<GitRepo> load
     )
     {
-        string TryLoad(string revision)
+        string TryLoad(string target)
         {
             try
             {
-                using GitRepo git = new(repo, revision);
+                using GitRepo git = new(repo, target);
                 if (!loaded || pin != git.Commit.Sha)
                     load(git);
 
@@ -415,7 +415,7 @@ public class PluginList : IEnumerable<PluginData>
             }
             catch (Exception e)
             {
-                LogFile.Error($"Error loading plugin data from {repo} at {revision}: {e}");
+                LogFile.Error($"Error loading plugin data from {repo} at {target}: {e}");
                 return null;
             }
         }
@@ -431,10 +431,10 @@ public class PluginList : IEnumerable<PluginData>
         if (recent && TryLoad(pin) is string cached)
             return (cached, lastCheck);
 
-        if ((!recent || pin != branch) && TryLoad(branch) is string hash)
+        if ((!recent || pin != revision) && TryLoad(revision) is string hash)
             return (hash, DateTime.UtcNow);
 
-        if (!loaded && !recent && pin is not null && pin != branch)
+        if (!loaded && !recent && pin is not null && pin != revision)
             pin = TryLoad(pin) ?? pin;
 
         return (pin, null);

@@ -51,8 +51,8 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         if (hubVm.Config is RemoteHubConfig remoteCfg)
         {
-            hubInfoText += $"Repo: {remoteCfg.Repo}\n";
-            hubInfoText += $"Branch: {remoteCfg.Branch}\n";
+            hubInfoText += $"Repository: {remoteCfg.Repo}\n";
+            hubInfoText += $"Revision: {remoteCfg.Revision}\n";
             hubInfoText += $"Last Check: {DateToString(remoteCfg.LastCheck)}\n";
         }
         else if (hubVm.Config is LocalHubConfig localCfg)
@@ -75,8 +75,8 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         if (pluginVm.Config is RemotePluginConfig remoteCfg)
         {
-            pluginInfoText += $"Repo: {remoteCfg.Repo}\n";
-            pluginInfoText += $"Branch: {remoteCfg.Branch}\n";
+            pluginInfoText += $"Repository: {remoteCfg.Repo}\n";
+            pluginInfoText += $"Revision: {remoteCfg.Revision}\n";
             pluginInfoText += $"Last Check: {DateToString(remoteCfg.LastCheck)}\n";
         }
         else if (pluginVm.Config is LocalPluginConfig localCfg)

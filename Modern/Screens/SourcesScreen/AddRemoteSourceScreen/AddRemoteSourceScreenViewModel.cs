@@ -17,9 +17,8 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
     public RemoteSourceType SourceType { get; private set; }
 
     public string DisplayName { get; set; } = string.Empty;
-    public string GithubUser { get; set; } = string.Empty;
-    public string RepoName { get; set; } = string.Empty;
-    public string BranchName { get; set; } = "main";
+    public string Repository { get; set; } = string.Empty;
+    public string Revision { get; set; } = "main";
     public string MetadataFile { get; set; } = "PluginHub.xml";
     public string SteamId
     {
@@ -46,9 +45,8 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
                 RemoteSourceType.Hub or RemoteSourceType.Plugin => (
                     string.IsNullOrWhiteSpace(DisplayName) && SourceType == RemoteSourceType.Hub
                 )
-                    || string.IsNullOrWhiteSpace(GithubUser)
-                    || string.IsNullOrWhiteSpace(RepoName)
-                    || string.IsNullOrWhiteSpace(BranchName)
+                    || Tools.GetRepoName(Repository) is null
+                    || string.IsNullOrWhiteSpace(Revision)
                     || (
                         string.IsNullOrWhiteSpace(MetadataFile)
                         && SourceType == RemoteSourceType.Plugin
@@ -91,18 +89,16 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
                 if (parts.Length == 4 && parts[0] == "sehub")
                 {
                     DisplayName = parts[1] + "/" + parts[2];
-                    GithubUser = parts[1];
-                    RepoName = parts[2];
-                    BranchName = parts[3];
+                    Repository = DisplayName;
+                    Revision = parts[3];
                 }
                 break;
             case RemoteSourceType.Plugin:
                 parts = clipboard.Split('/');
                 if (parts.Length == 5 && parts[0] == "seplugin")
                 {
-                    GithubUser = parts[1];
-                    RepoName = parts[2];
-                    BranchName = parts[3];
+                    Repository = parts[1] + "/" + parts[2];
+                    Revision = parts[3];
                     MetadataFile = parts[4];
                 }
                 break;
@@ -128,8 +124,8 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
                 RemoteHubConfig hubSource = new()
                 {
                     Name = DisplayName,
-                    Repo = GithubUser + "/" + RepoName,
-                    Branch = BranchName,
+                    Repo = Repository,
+                    Revision = Revision,
                     LastCheck = null,
                     Hash = null,
                     Enabled = true,
@@ -140,9 +136,9 @@ internal class AddRemoteSourceScreenViewModel : ScreenViewModel
             case RemoteSourceType.Plugin:
                 RemotePluginConfig pluginSource = new()
                 {
-                    Name = RepoName,
-                    Repo = GithubUser + "/" + RepoName,
-                    Branch = BranchName,
+                    Name = Tools.GetRepoName(Repository),
+                    Repo = Repository,
+                    Revision = Revision,
                     File = MetadataFile,
                     LastCheck = null,
                     Enabled = true,

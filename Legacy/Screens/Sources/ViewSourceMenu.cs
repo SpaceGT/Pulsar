@@ -5,7 +5,7 @@ using Sandbox.Graphics.GUI;
 using VRageMath;
 using static Sandbox.Graphics.GUI.MyGuiControlTable;
 
-namespace Pulsar.Legacy.Screens;
+namespace Pulsar.Legacy.Screens.Sources;
 
 internal class ViewSourceMenu(object source, Action<object> onRemove)
     : PluginScreen(size: new Vector2(0.75f, 0.5f))
@@ -102,8 +102,8 @@ internal class ViewSourceMenu(object source, Action<object> onRemove)
     private void RemoteHubList(MyGuiControlTable list, RemoteHubConfig remoteHub)
     {
         AddRow(list, "Name", remoteHub.Name);
-        AddRow(list, "Repo", remoteHub.Repo);
-        AddRow(list, "Branch", remoteHub.Branch);
+        AddRow(list, "Repository", remoteHub.Repo);
+        AddRow(list, "Revision", remoteHub.Revision);
         AddRow(list, "Last Check", DateToString(remoteHub.LastCheck));
         AddRow(list, "Hash", remoteHub.Hash ?? "Unknown");
         AddRow(list, "Enabled", remoteHub.Enabled.ToString());
@@ -121,8 +121,8 @@ internal class ViewSourceMenu(object source, Action<object> onRemove)
     private void RemotePluginList(MyGuiControlTable list, RemotePluginConfig remotePlugin)
     {
         AddRow(list, "Name", remotePlugin.Name);
-        AddRow(list, "Repo", remotePlugin.Repo);
-        AddRow(list, "Branch", remotePlugin.Branch);
+        AddRow(list, "Repository", remotePlugin.Repo);
+        AddRow(list, "Revision", remotePlugin.Revision);
         AddRow(list, "File", remotePlugin.File);
         AddRow(list, "Last Check", DateToString(remotePlugin.LastCheck));
         AddRow(list, "Enabled", remotePlugin.Enabled.ToString());

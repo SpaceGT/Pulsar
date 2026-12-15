@@ -12,6 +12,7 @@ using Newtonsoft.Json;
 using Pulsar.Compiler;
 using Pulsar.Interface;
 using Pulsar.Protocol.Interface;
+using Pulsar.Shared.Network;
 #if NETCOREAPP
 using System.Runtime.Versioning;
 #endif
@@ -100,6 +101,18 @@ public static class Tools
             hashBuilder.Append(GetFileHash(path));
 
         return GetStringHash(hashBuilder.ToString());
+    }
+
+    public static string GetRepoName(string repo)
+    {
+        if (GitRepo.GetUrl(repo) is not Uri url)
+            return null;
+
+        string name = Path.GetFileName(url.AbsolutePath.TrimEnd('/'));
+        if (name.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+            name = Path.GetFileNameWithoutExtension(name);
+
+        return Uri.UnescapeDataString(name);
     }
 
     public static string GetClipboard()

@@ -16,6 +16,8 @@ public class GitPlugin : SourcePlugin
 {
     public override bool IsLocal => false;
 
+    public Uri RepositoryUrl => GitRepo.GetUrl(GetSelectedVersion()?.Repo ?? RepoId);
+
     public string Commit { get; set; }
 
     [XmlArray]

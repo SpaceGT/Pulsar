@@ -11,7 +11,7 @@ using Sandbox.Graphics.GUI;
 using VRage.Audio;
 using VRageMath;
 
-namespace Pulsar.Legacy.Screens;
+namespace Pulsar.Legacy.Screens.Sources;
 
 internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vector2(1, 0.9f))
 {
@@ -42,7 +42,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
 
     public override string GetFriendlyName()
     {
-        return typeof(AddPluginMenu).FullName;
+        return typeof(SourcesMenu).FullName;
     }
 
     public override void RecreateControls(bool constructor)
@@ -150,7 +150,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
                 visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
                 toolTip: "Add Remote Hub",
                 originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddRemoteHub(AddRemoteHub))
+                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddRemoteHubMenu(AddRemoteHub))
             )
             {
                 Position = new Vector2(
@@ -179,7 +179,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
                 visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
                 toolTip: "Add Remote Plugin",
                 originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddRemotePlugin(AddRemotePlugin))
+                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddRemoteGitMenu(AddRemotePlugin))
             )
             {
                 Position = new Vector2(
@@ -223,7 +223,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
                 visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
                 toolTip: "Add Mod",
                 originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
-                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddMod(AddMod))
+                onButtonClick: (x) => MyGuiSandbox.AddScreen(new AddWorkshopModMenu(AddMod))
             )
             {
                 Position = new Vector2(-topLeft.X, topLeft.Y + list.Size.Y + ButtonSpacing),

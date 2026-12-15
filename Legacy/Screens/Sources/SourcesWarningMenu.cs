@@ -5,9 +5,9 @@ using Sandbox.Graphics.GUI;
 using VRage.Utils;
 using VRageMath;
 
-namespace Pulsar.Legacy.Screens.Controls;
+namespace Pulsar.Legacy.Screens.Sources;
 
-internal class SourcesWarning(SourcesConfig config, Action<bool> onClose)
+internal class SourcesWarningMenu(SourcesConfig config, Action<bool> onClose)
     : PluginScreen(size: new Vector2(0.5f, 0.4f))
 {
     private readonly Action<bool> CloseFunc = onClose;
@@ -28,7 +28,7 @@ internal class SourcesWarning(SourcesConfig config, Action<bool> onClose)
 
     public override string GetFriendlyName()
     {
-        return typeof(SourcesWarning).FullName;
+        return typeof(SourcesWarningMenu).FullName;
     }
 
     public override void RecreateControls(bool constructor)

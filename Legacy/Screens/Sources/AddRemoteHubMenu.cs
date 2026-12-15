@@ -1,33 +1,34 @@
 ﻿using System;
-using System.Linq;
 using System.Text;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Sandbox.Graphics.GUI;
 using VRageMath;
 
-namespace Pulsar.Legacy.Screens;
+namespace Pulsar.Legacy.Screens.Sources;
 
-internal class AddMod(Action<ModConfig> onAdd) : PluginScreen(size: new Vector2(0.5f, 0.36f))
+internal class AddRemoteHubMenu(Action<RemoteHubConfig> onAdd)
+    : PluginScreen(size: new Vector2(0.5f, 0.45f))
 {
-    private readonly Action<ModConfig> AddSource = onAdd;
+    private readonly Action<RemoteHubConfig> AddSource = onAdd;
 
     private MyGuiControlTextbox NameInput;
-    private MyGuiControlTextbox IdInput;
+    private MyGuiControlTextbox RepoInput;
+    private MyGuiControlTextbox RevisionInput;
 
     private MyGuiControlButton CancelButton;
     private MyGuiControlButton AddButton;
 
     public override string GetFriendlyName()
     {
-        return typeof(AddMod).FullName;
+        return typeof(AddRemoteHubMenu).FullName;
     }
 
     public override void RecreateControls(bool constructor)
     {
         base.RecreateControls(constructor);
 
-        MyGuiControlLabel caption = AddCaption("Mod Source", captionScale: 1.2f);
+        MyGuiControlLabel caption = AddCaption("Hub (Remote)", captionScale: 1.2f);
         AddBarBelow(caption);
 
         Vector2 bottomMid = new(0, m_size.Value.Y / 2);
@@ -48,11 +49,9 @@ internal class AddMod(Action<ModConfig> onAdd) : PluginScreen(size: new Vector2(
         Controls.Add(AddButton);
         Controls.Add(CancelButton);
 
-        float vPadding = 0;
-
         MyGuiControlLabel nameLabel = new(
             position: new Vector2(0, caption.PositionY + caption.Size.Y + 1.5f * GuiSpacing),
-            text: "Display Name",
+            text: "Name",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
         NameInput = new MyGuiControlTextbox(
@@ -64,58 +63,61 @@ internal class AddMod(Action<ModConfig> onAdd) : PluginScreen(size: new Vector2(
         Controls.Add(nameLabel);
         Controls.Add(NameInput);
 
-        MyGuiControlLabel idLabel = new(
-            position: new Vector2(
-                0,
-                NameInput.PositionY + NameInput.Size.Y + GuiSpacing + vPadding
-            ),
-            text: "Steam ID",
+        MyGuiControlLabel repoLabel = new(
+            position: new Vector2(0, NameInput.PositionY + NameInput.Size.Y + GuiSpacing),
+            text: "Repository",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
-        IdInput = new MyGuiControlTextbox(
+        RepoInput = new MyGuiControlTextbox(
             position: new Vector2(
-                idLabel.PositionX,
-                idLabel.PositionY + idLabel.Size.Y + GuiSpacing
+                repoLabel.PositionX,
+                repoLabel.PositionY + repoLabel.Size.Y + GuiSpacing
             )
         );
-        IdInput.TextChanged += TextSanitizer;
+        AddButton.Enabled = false;
+        RepoInput.TextChanged += box => AddButton.Enabled = Tools.GetRepoName(box.Text) is not null;
+        Controls.Add(repoLabel);
+        Controls.Add(RepoInput);
 
-        Controls.Add(idLabel);
-        Controls.Add(IdInput);
+        MyGuiControlLabel revisionLabel = new(
+            position: new Vector2(0, RepoInput.PositionY + RepoInput.Size.Y + GuiSpacing),
+            text: "Revision",
+            originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
+        );
+        RevisionInput = new MyGuiControlTextbox(
+            position: new Vector2(
+                revisionLabel.PositionX,
+                revisionLabel.PositionY + revisionLabel.Size.Y + GuiSpacing
+            ),
+            defaultText: "main"
+        );
+        Controls.Add(revisionLabel);
+        Controls.Add(RevisionInput);
 
         string clipboard = Tools.GetClipboard();
         if (!string.IsNullOrEmpty(clipboard))
         {
             string[] parts = clipboard.Split('/');
-            if (parts.Length == 3 && parts[0] == "semod")
+            if (parts.Length == 4 && parts[0] == "sehub")
             {
-                NameInput.Text = parts[1];
-                IdInput.Text = parts[2];
+                NameInput.Text = parts[1] + "/" + parts[2];
+                RepoInput.Text = NameInput.Text;
+                RevisionInput.Text = parts[3];
             }
         }
     }
 
-    private void TextSanitizer(MyGuiControlTextbox textBox)
-    {
-        string text = textBox.Text;
-        if (text.All(c => char.IsDigit(c)))
-            return;
-
-        textBox.Text = string.Concat(text.Where(char.IsNumber));
-    }
-
     private void OnAddClick()
     {
-        if (IdInput.Text.Length == 0)
-        {
-            return;
-        }
-
-        ModConfig source = new()
+        RemoteHubConfig source = new()
         {
             Name = NameInput.Text,
-            ID = long.Parse(IdInput.Text),
+            Repo = RepoInput.Text,
+            Revision = RevisionInput.Text,
+            LastCheck = null,
+            Hash = null,
             Enabled = true,
+            Trusted = false,
         };
 
         AddSource(source);

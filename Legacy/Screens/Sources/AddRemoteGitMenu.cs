@@ -5,31 +5,30 @@ using Pulsar.Shared.Config;
 using Sandbox.Graphics.GUI;
 using VRageMath;
 
-namespace Pulsar.Legacy.Screens;
+namespace Pulsar.Legacy.Screens.Sources;
 
-internal class AddRemotePlugin(Action<RemotePluginConfig> onAdd)
-    : PluginScreen(size: new Vector2(0.5f, 0.54f))
+internal class AddRemoteGitMenu(Action<RemotePluginConfig> onAdd)
+    : PluginScreen(size: new Vector2(0.5f, 0.45f))
 {
     private readonly Action<RemotePluginConfig> AddSource = onAdd;
 
     private MyGuiControlTextbox FileInput;
-    private MyGuiControlTextbox UserInput;
     private MyGuiControlTextbox RepoInput;
-    private MyGuiControlTextbox BranchInput;
+    private MyGuiControlTextbox RevisionInput;
 
     private MyGuiControlButton CancelButton;
     private MyGuiControlButton AddButton;
 
     public override string GetFriendlyName()
     {
-        return typeof(AddRemoteHub).FullName;
+        return typeof(AddRemoteGitMenu).FullName;
     }
 
     public override void RecreateControls(bool constructor)
     {
         base.RecreateControls(constructor);
 
-        MyGuiControlLabel caption = AddCaption("Remote Plugin Source", captionScale: 1.2f);
+        MyGuiControlLabel caption = AddCaption("Git Repo (Remote)", captionScale: 1.2f);
         AddBarBelow(caption);
 
         Vector2 bottomMid = new(0, m_size.Value.Y / 2);
@@ -50,28 +49,9 @@ internal class AddRemotePlugin(Action<RemotePluginConfig> onAdd)
         Controls.Add(AddButton);
         Controls.Add(CancelButton);
 
-        float vPadding = 0;
-
-        MyGuiControlLabel userLabel = new(
-            position: new Vector2(0, caption.PositionY + caption.Size.Y + 1.5f * GuiSpacing),
-            text: "GitHub User",
-            originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
-        );
-        UserInput = new MyGuiControlTextbox(
-            position: new Vector2(
-                userLabel.PositionX,
-                userLabel.PositionY + userLabel.Size.Y + GuiSpacing
-            )
-        );
-        Controls.Add(userLabel);
-        Controls.Add(UserInput);
-
         MyGuiControlLabel repoLabel = new(
-            position: new Vector2(
-                0,
-                UserInput.PositionY + UserInput.Size.Y + GuiSpacing + vPadding
-            ),
-            text: "Repo Name",
+            position: new Vector2(0, caption.PositionY + caption.Size.Y + 1.5f * GuiSpacing),
+            text: "Repository",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
         RepoInput = new MyGuiControlTextbox(
@@ -80,32 +60,28 @@ internal class AddRemotePlugin(Action<RemotePluginConfig> onAdd)
                 repoLabel.PositionY + repoLabel.Size.Y + GuiSpacing
             )
         );
+        AddButton.Enabled = false;
+        RepoInput.TextChanged += box => AddButton.Enabled = Tools.GetRepoName(box.Text) is not null;
         Controls.Add(repoLabel);
         Controls.Add(RepoInput);
 
-        MyGuiControlLabel branchLabel = new(
-            position: new Vector2(
-                0,
-                RepoInput.PositionY + RepoInput.Size.Y + GuiSpacing + vPadding
-            ),
-            text: "Branch Name",
+        MyGuiControlLabel revisionLabel = new(
+            position: new Vector2(0, RepoInput.PositionY + RepoInput.Size.Y + GuiSpacing),
+            text: "Revision",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
-        BranchInput = new MyGuiControlTextbox(
+        RevisionInput = new MyGuiControlTextbox(
             position: new Vector2(
-                branchLabel.PositionX,
-                branchLabel.PositionY + repoLabel.Size.Y + GuiSpacing
+                revisionLabel.PositionX,
+                revisionLabel.PositionY + revisionLabel.Size.Y + GuiSpacing
             ),
             defaultText: "main"
         );
-        Controls.Add(branchLabel);
-        Controls.Add(BranchInput);
+        Controls.Add(revisionLabel);
+        Controls.Add(RevisionInput);
 
         MyGuiControlLabel fileLabel = new(
-            position: new Vector2(
-                0,
-                BranchInput.PositionY + BranchInput.Size.Y + GuiSpacing + vPadding
-            ),
+            position: new Vector2(0, RevisionInput.PositionY + RevisionInput.Size.Y + GuiSpacing),
             text: "Metadata File",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP
         );
@@ -125,9 +101,8 @@ internal class AddRemotePlugin(Action<RemotePluginConfig> onAdd)
             string[] parts = clipboard.Split('/');
             if (parts.Length == 5 && parts[0] == "seplugin")
             {
-                UserInput.Text = parts[1];
-                RepoInput.Text = parts[2];
-                BranchInput.Text = parts[3];
+                RepoInput.Text = parts[1] + "/" + parts[2];
+                RevisionInput.Text = parts[3];
                 FileInput.Text = parts[4];
             }
         }
@@ -137,9 +112,9 @@ internal class AddRemotePlugin(Action<RemotePluginConfig> onAdd)
     {
         RemotePluginConfig source = new()
         {
-            Name = RepoInput.Text,
-            Repo = UserInput.Text + "/" + RepoInput.Text,
-            Branch = BranchInput.Text,
+            Name = Tools.GetRepoName(RepoInput.Text),
+            Repo = RepoInput.Text,
+            Revision = RevisionInput.Text,
             File = FileInput.Text,
             LastCheck = null,
             Enabled = true,

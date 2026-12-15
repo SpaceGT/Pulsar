@@ -169,7 +169,7 @@ static class Program
             {
                 Name = "PluginHub",
                 Repo = "StarCpt/PluginHub",
-                Branch = "main",
+                Revision = "main",
                 Enabled = true,
                 Hash = null,
                 LastCheck = null,

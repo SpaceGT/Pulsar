@@ -18,12 +18,15 @@ public partial class AddRemoteSourceScreen : ScreenView
         switch (((AddRemoteSourceScreenViewModel)DataContext).SourceType)
         {
             case AddRemoteSourceScreenViewModel.RemoteSourceType.Hub:
+                TitleText.Text = "Hub (Remote)";
                 AddHubControls();
                 break;
             case AddRemoteSourceScreenViewModel.RemoteSourceType.Plugin:
+                TitleText.Text = "Git Repo (Remote)";
                 AddPluginControls();
                 break;
             case AddRemoteSourceScreenViewModel.RemoteSourceType.Mod:
+                TitleText.Text = "Workshop Mod";
                 AddModControls();
                 break;
         }
@@ -56,17 +59,15 @@ public partial class AddRemoteSourceScreen : ScreenView
 
     private void AddHubControls()
     {
-        AddInputField("Display Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
-        AddInputField("GitHub User", nameof(AddRemoteSourceScreenViewModel.GithubUser));
-        AddInputField("Repo Name", nameof(AddRemoteSourceScreenViewModel.RepoName));
-        AddInputField("Branch Name", nameof(AddRemoteSourceScreenViewModel.BranchName), "main");
+        AddInputField("Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
+        AddInputField("Repository", nameof(AddRemoteSourceScreenViewModel.Repository));
+        AddInputField("Revision", nameof(AddRemoteSourceScreenViewModel.Revision), "main");
     }
 
     private void AddPluginControls()
     {
-        AddInputField("GitHub User", nameof(AddRemoteSourceScreenViewModel.GithubUser));
-        AddInputField("Repo Name", nameof(AddRemoteSourceScreenViewModel.RepoName));
-        AddInputField("Branch Name", nameof(AddRemoteSourceScreenViewModel.BranchName), "main");
+        AddInputField("Repository", nameof(AddRemoteSourceScreenViewModel.Repository));
+        AddInputField("Revision", nameof(AddRemoteSourceScreenViewModel.Revision), "main");
         AddInputField(
             "Metadata File",
             nameof(AddRemoteSourceScreenViewModel.MetadataFile),
@@ -76,7 +77,7 @@ public partial class AddRemoteSourceScreen : ScreenView
 
     private void AddModControls()
     {
-        AddInputField("Display Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
+        AddInputField("Name", nameof(AddRemoteSourceScreenViewModel.DisplayName));
         AddInputField("Steam ID", nameof(AddRemoteSourceScreenViewModel.SteamId));
     }
 

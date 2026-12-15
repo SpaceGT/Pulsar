@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Pulsar.Legacy.Loader;
-using Pulsar.Legacy.Screens.Controls;
+using Pulsar.Legacy.Screens.Sources;
 using Pulsar.Shared;
 using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Config;
@@ -356,7 +356,7 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
     {
         if (sources.ShowWarning)
         {
-            SourcesWarning warning = new(
+            SourcesWarningMenu warning = new(
                 sources,
                 (state) =>
                 {
