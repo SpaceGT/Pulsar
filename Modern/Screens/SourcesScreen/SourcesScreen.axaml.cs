@@ -27,12 +27,7 @@ public partial class SourcesScreen : ScreenView
         PluginType.Items.Add("Prebuilt (Local)");
         PluginType.Items.Add("Folder (Local)");
         PluginType.SelectionChanged += (x, e) =>
-            ToolTip.SetTip(
-                AddPluginButton,
-                PluginType.SelectedIndex == 2
-                    ? "Open Local DLL Folder"
-                    : "Add " + PluginType.SelectedItem
-            );
+            ToolTip.SetTip(AddPluginButton, "Add " + PluginType.SelectedItem);
         PluginType.SelectedIndex = 0;
     }
 

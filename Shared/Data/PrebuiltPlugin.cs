@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Mono.Cecil;
 using Pulsar.Shared.Assets;
+using Pulsar.Shared.Config;
 
 namespace Pulsar.Shared.Data;
 
@@ -20,20 +21,8 @@ public class PrebuiltPlugin : PluginData
     {
         Dll = dll;
 
-        string directory = Path.GetDirectoryName(dll);
-        if (
-            Path.GetFileName(dll) == PluginCache.PluginFile
-            && !Tools.PathsEqual(directory, localRoot)
-        )
-        {
-            FriendlyName = Path.GetFileName(directory);
-            Id = FriendlyName + ".dll";
-        }
-        else
-        {
-            FriendlyName = Path.GetFileNameWithoutExtension(dll);
-            Id = Path.GetFileName(dll);
-        }
+        Id = GetId(dll, localRoot);
+        FriendlyName = Path.GetFileNameWithoutExtension(Id);
 
         Status = PluginStatus.None;
         (Runtimes, Platforms) = GetEnvironment(dll);
@@ -42,6 +31,29 @@ public class PrebuiltPlugin : PluginData
         // FIXME: Fallback for legacy naming convention
         dataFile = File.Exists(dataFile) ? dataFile : Dll + ".xml";
         ReadDataFile(dataFile);
+    }
+
+    public static string ValidateFile(string file, out string name)
+    {
+        string localRoot = ConfigManager.Instance.List.LocalPluginDir;
+        name = GetId(file, localRoot);
+
+        if (Tools.GetRelativePath(localRoot, file) is not null)
+            return "The Local folder is reserved for automatic discovery.";
+
+        return Tools.IsManagedDll(file) ? null : "Select a managed DLL.";
+    }
+
+    private static string GetId(string dll, string localRoot)
+    {
+        string directory = Path.GetDirectoryName(dll);
+        if (
+            Path.GetFileName(dll) == PluginCache.PluginFile
+            && !Tools.PathsEqual(directory, localRoot)
+        )
+            return Path.GetFileName(directory) + ".dll";
+
+        return Path.GetFileName(dll);
     }
 
     private static (string runtimes, string platforms) GetEnvironment(string dll)

@@ -142,6 +142,14 @@ internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabl
         AddRow(list, "Enabled", enabled.ToString());
     }
 
+    private void LocalPrebuiltList(MyGuiControlTable list, LocalPrebuiltSource plugin)
+    {
+        AddRow(list, "Type", "Prebuilt (Local)");
+        AddRow(list, "Name", plugin.Name);
+        AddRow(list, "File", plugin.File);
+        AddRow(list, "Enabled", enabled.ToString());
+    }
+
     private void LocalPluginList(MyGuiControlTable list, FolderSource localPlugin)
     {
         AddRow(list, "Type", "Folder (Local)");
@@ -184,6 +192,8 @@ internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabl
             RemotePluginList(list, remotePlugin);
         else if (source is LocalGitSource localGit)
             LocalGitList(list, localGit);
+        else if (source is LocalPrebuiltSource prebuilt)
+            LocalPrebuiltList(list, prebuilt);
         else if (source is FolderSource localPlugin)
             LocalPluginList(list, localPlugin);
         else if (source is WorkshopSource mod)

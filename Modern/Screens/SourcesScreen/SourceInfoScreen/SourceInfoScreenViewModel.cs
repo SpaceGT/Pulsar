@@ -96,6 +96,11 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
             pluginInfoText += $"Metadata File: {file}\n";
             pluginInfoText += $"Commit: {localGit.Hash ?? "Unknown"}\n";
         }
+        else if (pluginVm.Config is LocalPrebuiltSource prebuilt)
+        {
+            pluginInfoText += "Type: Prebuilt (Local)\n";
+            pluginInfoText += $"File: {prebuilt.File}\n";
+        }
         else if (pluginVm.Config is FolderSource localCfg)
         {
             pluginInfoText += "Type: Folder (Local)\n";

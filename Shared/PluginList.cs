@@ -56,7 +56,7 @@ public class PluginList : IEnumerable<PluginData>
 
     private readonly SourcesConfig SourcesConfig;
     private readonly ProfilesConfig ProfilesConfig;
-    private readonly string LocalPluginDir;
+    internal readonly string LocalPluginDir;
 
     public bool Contains(string id) => Plugins.ContainsKey(id);
 
@@ -316,6 +316,10 @@ public class PluginList : IEnumerable<PluginData>
 
     private IEnumerable<string> EnumerateLocalPlugins()
     {
+        foreach (LocalPrebuiltSource source in SourcesConfig.LocalPrebuiltSources)
+            if (source.Enabled && source.File is string file && Tools.IsManagedDll(file))
+                yield return file;
+
         IEnumerable<string> files = Directory
             .EnumerateFiles(LocalPluginDir, "*", SearchOption.TopDirectoryOnly)
             .Where(Tools.IsManagedDll);

@@ -12,6 +12,7 @@ using Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
@@ -238,16 +239,41 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void AddCompiledPlugin()
     {
-        try
+        Tools.OpenFileDialog(
+            "Open a plugin DLL",
+            null,
+            [new FilePickerFilter { Name = "DLL files (*.dll)", Patterns = ["*.dll"] }],
+            AddCompiledPlugin
+        );
+    }
+
+    private void AddCompiledPlugin(string file)
+    {
+        file = Path.GetFullPath(file);
+        string error = PrebuiltPlugin.ValidateFile(file, out string name);
+
+        if (PluginSources.Any(x => x.Config is LocalPrebuiltSource local && local.Name == name))
+            error ??= "This source already exists in the list.";
+
+        if (error is not null)
         {
-            string localPluginDir = Path.Combine(ConfigManager.Instance.PulsarDir, "Local");
-            Directory.CreateDirectory(localPluginDir);
-            Tools.ShowInFileManager(localPluginDir);
+            var definition = ScreenTools.GetDefaultOkDialog();
+            definition.Title = ScreenTools.GetKeyFromString("Source Error");
+            definition.Content = ScreenTools.GetKeyFromString(error);
+            definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
+
+            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            return;
         }
-        catch (Exception e)
+
+        LocalPrebuiltSource source = new()
         {
-            LogFile.Error("Error while opening local plugins folder: " + e);
-        }
+            Name = name,
+            File = file,
+            Enabled = true,
+        };
+
+        ModifySource(new(source), true, false);
     }
 
     public void AddRemoteHub(RemoteHubSource source)

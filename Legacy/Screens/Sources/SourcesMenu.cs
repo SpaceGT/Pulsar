@@ -6,6 +6,7 @@ using System.Text;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Data;
 using Sandbox;
 using Sandbox.Graphics.GUI;
 using VRage.Audio;
@@ -189,11 +190,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             };
         }
 
-        dropdown.ItemSelected += () =>
-        {
-            string name = dropdown.GetSelectedValue().ToString();
-            add.SetToolTip(name == "Prebuilt (Local)" ? "Open Local DLL Folder" : "Add " + name);
-        };
+        dropdown.ItemSelected += () => add.SetToolTip("Add " + dropdown.GetSelectedValue());
         dropdown.SelectItemByKey(0);
         parent.Controls.Add(dropdown);
     }
@@ -350,6 +347,9 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             foreach (LocalGitSource source in Sources.OfType<LocalGitSource>())
                 AddSourceRow(list, source, "-");
 
+            foreach (LocalPrebuiltSource source in Sources.OfType<LocalPrebuiltSource>())
+                AddSourceRow(list, source, "-");
+
             foreach (FolderSource source in Sources.OfType<FolderSource>())
                 AddSourceRow(list, source, "-");
         }
@@ -474,17 +474,44 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
 
     private void AddLocalFile(MyGuiControlButton btn)
     {
-        try
+        MyGuiSoundManager.PlaySound(GuiSounds.MouseClick);
+        Tools.OpenFileDialog(
+            "Open a plugin DLL",
+            null,
+            [new FilePickerFilter { Name = "DLL files (*.dll)", Patterns = ["*.dll"] }],
+            AddLocalFile
+        );
+    }
+
+    private void AddLocalFile(string file)
+    {
+        file = Path.GetFullPath(file);
+        string error = PrebuiltPlugin.ValidateFile(file, out string name);
+
+        if (Sources.OfType<LocalPrebuiltSource>().Any(x => x.Name == name))
+            error ??= "This source already exists in the list.";
+
+        if (error is not null)
         {
-            string localPluginDir = Path.Combine(ConfigManager.Instance.PulsarDir, "Local");
-            Directory.CreateDirectory(localPluginDir);
-            Tools.ShowInFileManager(localPluginDir);
-            MyGuiSoundManager.PlaySound(GuiSounds.MouseClick);
+            MyGuiSandbox.AddScreen(
+                MyGuiSandbox.CreateMessageBox(
+                    MyMessageBoxStyleEnum.Error,
+                    messageCaption: new StringBuilder("Source Error"),
+                    messageText: new StringBuilder(error)
+                )
+            );
+            return;
         }
-        catch (Exception e)
+
+        LocalPrebuiltSource source = new()
         {
-            LogFile.Error("Error while opening local plugins folder: " + e);
-        }
+            Name = name,
+            File = file,
+            Enabled = true,
+        };
+
+        Sources.Add(source);
+        RefreshSourcesLists();
     }
 
     private void AddRemoteHub(RemoteHubSource source)
