@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Xml.Serialization;
+using LibGit2Sharp;
 using Pulsar.Compiler;
 using Pulsar.Shared.Assets;
 using Pulsar.Shared.Config;
@@ -14,7 +15,7 @@ namespace Pulsar.Shared.Data;
 [XmlType("GitHubPlugin")]
 public class GitPlugin : SourcePlugin
 {
-    public override bool IsLocal => false;
+    public override bool IsLocal => RepositoryUrl?.IsFile == true;
 
     public Uri RepositoryUrl => GitRepo.GetUrl(GetSelectedVersion()?.Repo ?? RepoId);
 
@@ -40,6 +41,7 @@ public class GitPlugin : SourcePlugin
 
     public override void LoadData(PluginDataConfig config)
     {
+        settings = null;
         if (config is GitHubPluginConfig githubConfig && IsValidConfig(githubConfig))
             settings = Tools.DeepCopy(githubConfig);
     }
@@ -60,6 +62,13 @@ public class GitPlugin : SourcePlugin
         GitHubSource selected = GetSelectedVersion();
         string repo = selected?.Repo ?? RepoId;
         string commit = selected?.Commit ?? Commit;
+
+        if (RepositoryUrl is { IsFile: true } url && !ObjectId.TryParse(commit, out _))
+        {
+            using Repository git = new(url.LocalPath);
+            commit = GitRepo.GetLocalCommit(git, commit).Sha;
+        }
+
         string fingerprint = GetFingerprint(repo, commit);
 
         if (DotNetBuild is not null)

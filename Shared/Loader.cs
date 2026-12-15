@@ -117,10 +117,11 @@ public class Loader
         if (Flags.Current.CheckAllPlugins)
             LogFile.WriteLine(debugCompileResults.ToString());
 
+        string[] ids = GetTrackablePluginIds();
         Task.Run(() =>
         {
             ConfigManager.Instance.UpdatePlayerStats();
-            ReportEnabledPlugins();
+            ReportEnabledPlugins(ids);
         });
     }
 
@@ -194,7 +195,7 @@ public class Loader
         return manager.SafeMode;
     }
 
-    private void ReportEnabledPlugins()
+    private void ReportEnabledPlugins(string[] ids)
     {
         if (!StatsClient.CanSend || !ConfigManager.Instance.Core.DataHandlingConsent)
             return;
@@ -202,9 +203,7 @@ public class Loader
         splash?.SetText("Reporting plugin usage...");
         LogFile.WriteLine("Reporting plugin usage");
 
-        // Config has already been validated at this point so all enabled plugins will have list items
-        // FIXME: Move into a background thread
-        if (StatsClient.Track(GetTrackablePluginIds()))
+        if (StatsClient.Track(ids))
             LogFile.WriteLine("List of enabled plugins has been sent to the statistics server");
         else
             LogFile.Error("Failed to send the list of enabled plugins to the statistics server");
@@ -214,7 +213,11 @@ public class Loader
     // all of which got loaded since a failed core plugin exits Pulsar
     public string[] GetTrackablePluginIds()
     {
-        return [.. profiles.Current.GetPluginIDs(false).Union(corePluginIds)];
+        var plugins = ConfigManager.Instance.List.Where(plugin => !plugin.IsLocal);
+        var ids = profiles
+            .Current.GetPluginIDs(false)
+            .Intersect(plugins.Select(plugin => plugin.Id));
+        return [.. ids.Union(corePluginIds)];
     }
 
     private bool IsEnabled(PluginData plugin) =>

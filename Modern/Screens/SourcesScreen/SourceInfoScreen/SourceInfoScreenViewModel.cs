@@ -87,6 +87,15 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
             pluginInfoText += $"Commit: {remoteCfg.Hash ?? "Unknown"}\n";
             pluginInfoText += $"Last Check: {DateToString(remoteCfg.LastCheck)}\n";
         }
+        else if (pluginVm.Config is LocalGitSource localGit)
+        {
+            pluginInfoText += "Type: Git Repo (Local)\n";
+            pluginInfoText += $"Repository: {localGit.Folder}\n";
+            pluginInfoText += $"Revision: {localGit.Revision}\n";
+            string file = string.IsNullOrEmpty(localGit.File) ? "None" : localGit.File;
+            pluginInfoText += $"Metadata File: {file}\n";
+            pluginInfoText += $"Commit: {localGit.Hash ?? "Unknown"}\n";
+        }
         else if (pluginVm.Config is FolderSource localCfg)
         {
             pluginInfoText += "Type: Folder (Local)\n";

@@ -23,12 +23,13 @@ public partial class SourcesScreen : ScreenView
         HubType.SelectedIndex = 0;
 
         PluginType.Items.Add("Git Repo (Remote)");
+        PluginType.Items.Add("Git Repo (Local)");
         PluginType.Items.Add("Prebuilt (Local)");
         PluginType.Items.Add("Folder (Local)");
         PluginType.SelectionChanged += (x, e) =>
             ToolTip.SetTip(
                 AddPluginButton,
-                PluginType.SelectedIndex == 1
+                PluginType.SelectedIndex == 2
                     ? "Open Local DLL Folder"
                     : "Add " + PluginType.SelectedItem
             );
@@ -53,9 +54,12 @@ public partial class SourcesScreen : ScreenView
                 vm.OpenAddSourceScreen(SourceType.RemoteGit);
                 break;
             case 1:
-                vm.AddCompiledPlugin();
+                vm.OpenAddSourceScreen(SourceType.LocalGit);
                 break;
             case 2:
+                vm.AddCompiledPlugin();
+                break;
+            case 3:
                 vm.AddDevFolder();
                 break;
         }

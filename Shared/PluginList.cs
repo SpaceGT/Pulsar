@@ -26,6 +26,7 @@ public class PluginList : IEnumerable<PluginData>
     private readonly Dictionary<string, PluginData> modPlugins = [];
     private readonly Dictionary<string, PluginData> purePlugins = [];
     private readonly Dictionary<string, PluginData> localPlugins = new(PathComparer);
+    private readonly Dictionary<string, PluginData> localGitPlugins = new(PathComparer);
     private readonly Dictionary<string, PluginData> devFolderPlugins = new(PathComparer);
 
     private Dictionary<string, PluginData> Plugins =>
@@ -33,6 +34,7 @@ public class PluginList : IEnumerable<PluginData>
             .Empty<PluginData>()
             .Concat(purePlugins.Values)
             .Concat(modPlugins.Values)
+            .Concat(localGitPlugins.Values)
             .Concat(devFolderPlugins.Values)
             .Concat(localPlugins.Values)
             .Concat(localHubPlugins.Values.SelectMany(hub => hub.Values))
@@ -295,6 +297,17 @@ public class PluginList : IEnumerable<PluginData>
             localPlugins[file] = local;
         }
 
+        foreach (LocalGitSource source in SourcesConfig.LocalGitSources)
+        {
+            if (source.Enabled)
+                LoadLocalGit(source);
+            else
+                localGitPlugins.Remove(source.Folder);
+        }
+        foreach (string source in new List<string>(localGitPlugins.Keys))
+            if (!SourcesConfig.LocalGitSources.Any(x => PathComparer.Equals(x.Folder, source)))
+                localGitPlugins.Remove(source);
+
         devFolderPlugins.Clear();
         foreach (FolderSource source in SourcesConfig.FolderSources)
             if (source.Enabled)
@@ -465,6 +478,10 @@ public class PluginList : IEnumerable<PluginData>
             localPlugins[file] = local;
         }
 
+        foreach (LocalGitSource source in SourcesConfig.LocalGitSources)
+            if (source.Enabled)
+                LoadLocalGit(source);
+
         foreach (FolderSource source in SourcesConfig.FolderSources)
             if (source.Enabled)
                 AddLocalPlugin(source);
@@ -472,6 +489,45 @@ public class PluginList : IEnumerable<PluginData>
         foreach (LocalHubSource source in SourcesConfig.LocalHubSources)
             if (source.Enabled)
                 AddLocalHub(source);
+    }
+
+    private void LoadLocalGit(LocalGitSource source)
+    {
+        try
+        {
+            using Repository git = new(source.Folder);
+            Commit commit = GitRepo.GetLocalCommit(git, source.Revision);
+            source.Name ??= new DirectoryInfo(source.Folder).Name;
+            GitPlugin data;
+
+            if (string.IsNullOrEmpty(source.File))
+                data = new() { Id = source.Name, FriendlyName = source.Name };
+            else
+            {
+                if (commit.Tree[source.File.TrimStart('/')]?.Target is not Blob file)
+                    throw new FileNotFoundException("Plugin descriptor not found.", source.File);
+
+                XmlSerializer xml = new(typeof(PluginData));
+                data = ReadDescriptor(xml, file, source.File) as GitPlugin;
+                if (data is null)
+                    throw new InvalidDataException($"Expected a Git plugin in {source.File}.");
+            }
+
+            data.RepoId = git.Info.WorkingDirectory ?? git.Info.Path;
+            data.Commit = commit.Sha;
+            data.AlternateVersions = null;
+
+            LoadPluginData(data);
+            data.Source = "Git Repo (Local)";
+            localGitPlugins[source.Folder] = data;
+            source.Hash = commit.Sha;
+        }
+        catch (Exception e)
+        {
+            LogFile.Error(
+                $"Error loading plugin data from {source.Folder} at {source.Revision}: {e}"
+            );
+        }
     }
 
     private void AddLocalHub(LocalHubSource source)

@@ -33,7 +33,10 @@ public abstract class SourcePlugin : PluginData
         Version gameVersion = ConfigManager.Instance.GameVersion;
         fingerprint = GetBuildFingerprint(fingerprint);
 
-        if ((IsLocal && DotNetBuild is not null) || !cache.IsValid(fingerprint, gameVersion))
+        if (
+            (this is FolderPlugin && DotNetBuild is not null)
+            || !cache.IsValid(fingerprint, gameVersion)
+        )
         {
             var lbl = SplashManager.Instance;
             lbl?.SetText(IsLocal ? $"Compiling '{FriendlyName}'" : $"Downloading '{FriendlyName}'");

@@ -20,7 +20,7 @@ internal sealed class GitRepo : IDisposable
     public GitRepo(string repo, string revision)
     {
         if (GetUrl(repo) is not Uri url)
-            throw new ArgumentException("Expected an HTTPS repository URL or owner/repo.");
+            throw new ArgumentException("Expected an HTTPS URL, owner/repo or local path.");
 
         try
         {
@@ -36,6 +36,12 @@ internal sealed class GitRepo : IDisposable
 
     private Commit Open(Uri url, string revision)
     {
+        if (url.IsFile)
+        {
+            repository = new Repository(url.LocalPath);
+            return GetLocalCommit(repository, revision);
+        }
+
         string path = GetDirectory(url);
         string key = Tools.IsWindows() ? path.ToUpperInvariant() : path;
         using Mutex mutex = new(false, "Pulsar.Git." + Tools.GetStringHash(key));
@@ -60,6 +66,15 @@ internal sealed class GitRepo : IDisposable
         }
     }
 
+    public static Commit GetLocalCommit(Repository git, string revision)
+    {
+        if (string.IsNullOrWhiteSpace(revision))
+            revision = "HEAD";
+
+        return git.Lookup<Commit>(revision + "^{commit}")
+            ?? throw new InvalidDataException($"Git revision '{revision}' not found.");
+    }
+
     public static Uri GetUrl(string repo)
     {
         if (repo is not null && Regex.IsMatch(repo, @"\A[\w.-]+/[\w.-]+\z"))
@@ -67,7 +82,7 @@ internal sealed class GitRepo : IDisposable
 
         if (
             !Uri.TryCreate(repo, UriKind.Absolute, out Uri url)
-            || url.Scheme != Uri.UriSchemeHttps
+            || (url.Scheme != Uri.UriSchemeHttps && !url.IsFile)
             || url.UserInfo.Length != 0
             || url.Query.Length != 0
             || url.Fragment.Length != 0
@@ -267,13 +282,23 @@ internal sealed class GitRepo : IDisposable
                         $"Invalid submodule configuration for '{path}'."
                     );
 
+                if (url.IsFile && repository.Info.WorkingDirectory is string root)
+                {
+                    string folder = Path.Combine(root, path);
+                    if (Repository.IsValid(folder))
+                        address = folder;
+                }
+
                 bool relative =
                     address.StartsWith("./", StringComparison.Ordinal)
                     || address.StartsWith("../", StringComparison.Ordinal);
 
                 if (relative)
                     address = url.AbsoluteUri.TrimEnd('/') + "/" + address;
-                else if (!Uri.TryCreate(address, UriKind.Absolute, out _))
+                else if (
+                    !Uri.TryCreate(address, UriKind.Absolute, out Uri target)
+                    || !url.IsFile && target.IsFile
+                )
                     throw new InvalidDataException($"Invalid submodule URL '{address}'.");
 
                 submodules.Add(path, new GitRepo(address, link.Sha));

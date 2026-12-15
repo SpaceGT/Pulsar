@@ -105,7 +105,7 @@ public static class Tools
 
     public static string GetRepoName(string repo)
     {
-        if (GitRepo.GetUrl(repo) is not Uri url)
+        if (GitRepo.GetUrl(repo) is not Uri url || url.IsFile)
             return null;
 
         string name = Path.GetFileName(url.AbsolutePath.TrimEnd('/'));

@@ -1,5 +1,6 @@
 ﻿using System;
 using Pulsar.Legacy.Screens;
+using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 using Sandbox.Graphics.GUI;
@@ -55,7 +56,12 @@ internal static class GitPluginExtensions
 
     public static void Show(this GitPlugin gitPlugin)
     {
-        if (gitPlugin.RepositoryUrl is Uri url)
+        if (gitPlugin.RepositoryUrl is not Uri url)
+            return;
+
+        if (url.IsFile)
+            Tools.ShowInFileManager(url.LocalPath);
+        else
             MyGuiSandbox.OpenUrl(url.AbsoluteUri, UrlOpenMode.SteamOrExternalWithConfirm);
     }
 }

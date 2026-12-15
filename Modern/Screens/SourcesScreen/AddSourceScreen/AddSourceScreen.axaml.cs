@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
+using Pulsar.Shared;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen;
 
@@ -24,6 +25,10 @@ public partial class AddSourceScreen : ScreenView
             case AddSourceScreenViewModel.SourceType.RemoteGit:
                 TitleText.Text = "Git Repo (Remote)";
                 AddRemoteGitControls();
+                break;
+            case AddSourceScreenViewModel.SourceType.LocalGit:
+                TitleText.Text = "Git Repo (Local)";
+                AddLocalGitControls();
                 break;
             case AddSourceScreenViewModel.SourceType.Mod:
                 TitleText.Text = "Workshop Mod";
@@ -75,13 +80,41 @@ public partial class AddSourceScreen : ScreenView
         );
     }
 
+    private void AddLocalGitControls()
+    {
+        Button browse = new()
+        {
+            Content = "Browse",
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch,
+            Margin = new Thickness(8, 8, 0, 0),
+        };
+        TextBox folder = AddInputField(
+            "Repository Folder",
+            nameof(AddSourceScreenViewModel.Repository),
+            browse: browse
+        );
+        browse.Click += (x, e) =>
+            Tools.OpenFolderDialog("Open a Git repository", path => folder.Text = path);
+        AddInputField("Revision", nameof(AddSourceScreenViewModel.Revision), "HEAD");
+        AddInputField(
+            "Metadata File",
+            nameof(AddSourceScreenViewModel.MetadataFile),
+            "PluginHub.xml"
+        );
+    }
+
     private void AddModControls()
     {
         AddInputField("Name", nameof(AddSourceScreenViewModel.DisplayName));
         AddInputField("Workshop ID", nameof(AddSourceScreenViewModel.SteamId));
     }
 
-    private void AddInputField(string name, string propertyName, string defaultText = "")
+    private TextBox AddInputField(
+        string name,
+        string propertyName,
+        string defaultText = "",
+        Button browse = null
+    )
     {
         TextBlock inputName = new()
         {
@@ -106,6 +139,17 @@ public partial class AddSourceScreen : ScreenView
 
         inputBox[!TextBox.TextProperty] = new Binding(propertyName);
 
-        ControlsPanel.Children.Add(inputBox);
+        if (browse is null)
+            ControlsPanel.Children.Add(inputBox);
+        else
+        {
+            DockPanel panel = new();
+            DockPanel.SetDock(browse, Dock.Right);
+            panel.Children.Add(browse);
+            panel.Children.Add(inputBox);
+            ControlsPanel.Children.Add(panel);
+        }
+
+        return inputBox;
     }
 }

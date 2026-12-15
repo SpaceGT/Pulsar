@@ -131,6 +131,17 @@ internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabl
         AddRow(list, "Trusted", remotePlugin.Trusted.ToString());
     }
 
+    private void LocalGitList(MyGuiControlTable list, LocalGitSource localGit)
+    {
+        AddRow(list, "Type", "Git Repo (Local)");
+        AddRow(list, "Name", localGit.Name);
+        AddRow(list, "Repository", localGit.Folder);
+        AddRow(list, "Revision", localGit.Revision);
+        AddRow(list, "Metadata File", string.IsNullOrEmpty(localGit.File) ? "None" : localGit.File);
+        AddRow(list, "Commit", localGit.Hash ?? "Unknown");
+        AddRow(list, "Enabled", enabled.ToString());
+    }
+
     private void LocalPluginList(MyGuiControlTable list, FolderSource localPlugin)
     {
         AddRow(list, "Type", "Folder (Local)");
@@ -171,6 +182,8 @@ internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabl
             LocalHubList(list, localHub);
         else if (source is RemoteGitSource remotePlugin)
             RemotePluginList(list, remotePlugin);
+        else if (source is LocalGitSource localGit)
+            LocalGitList(list, localGit);
         else if (source is FolderSource localPlugin)
             LocalPluginList(list, localPlugin);
         else if (source is WorkshopSource mod)

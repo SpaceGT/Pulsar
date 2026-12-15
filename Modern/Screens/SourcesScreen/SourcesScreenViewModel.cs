@@ -288,6 +288,29 @@ internal class SourcesScreenViewModel : ScreenViewModel
         }
     }
 
+    public void AddLocalGit(LocalGitSource source)
+    {
+        if (
+            PluginSources.Any(x =>
+                x.Config is LocalGitSource git && Tools.PathsEqual(git.Folder, source.Folder)
+            )
+        )
+        {
+            var definition = ScreenTools.GetDefaultOkDialog();
+            definition.Title = ScreenTools.GetKeyFromString("Source Error");
+            definition.Content = ScreenTools.GetKeyFromString(
+                $"This source already exists in the list."
+            );
+            definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
+
+            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+        }
+        else
+        {
+            ModifySource(new(source), true, false);
+        }
+    }
+
     public void AddMod(WorkshopSource source)
     {
         if (ModSources.Any(x => x.WorkshopId == source.ID))

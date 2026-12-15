@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.IO;
+using System.Linq;
 using Keen.VRage.UI.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
@@ -11,6 +12,7 @@ internal class AddSourceScreenViewModel : ScreenViewModel
     {
         Hub,
         RemoteGit,
+        LocalGit,
         Mod,
     }
 
@@ -48,6 +50,7 @@ internal class AddSourceScreenViewModel : ScreenViewModel
                     || Tools.GetRepoName(Repository) is null
                     || string.IsNullOrWhiteSpace(Revision)
                     || (string.IsNullOrWhiteSpace(MetadataFile) && Type == SourceType.RemoteGit),
+                SourceType.LocalGit => !Directory.Exists(Repository),
                 SourceType.Mod => string.IsNullOrWhiteSpace(DisplayName)
                     || string.IsNullOrWhiteSpace(SteamId),
 
@@ -67,6 +70,9 @@ internal class AddSourceScreenViewModel : ScreenViewModel
 
         parentVm = vm;
         Type = sourceType;
+
+        if (sourceType == SourceType.LocalGit)
+            Revision = "HEAD";
     }
 
     public bool AddSource()
@@ -101,6 +107,18 @@ internal class AddSourceScreenViewModel : ScreenViewModel
                     Trusted = false,
                 };
                 parentVm.AddRemoteGit(pluginSource);
+                break;
+            case SourceType.LocalGit:
+                DirectoryInfo folder = new(Repository);
+                LocalGitSource localSource = new()
+                {
+                    Name = folder.Name,
+                    Folder = folder.FullName,
+                    Revision = string.IsNullOrWhiteSpace(Revision) ? "HEAD" : Revision,
+                    File = MetadataFile,
+                    Enabled = true,
+                };
+                parentVm.AddLocalGit(localSource);
                 break;
             case SourceType.Mod:
                 WorkshopSource source = new()

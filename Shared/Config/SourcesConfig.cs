@@ -26,6 +26,10 @@ public class SourcesConfig
     [XmlArrayItem("RemotePlugin")]
     public RemoteGitSource[] RemoteGitSources { get; set; } = [];
 
+    [XmlArray]
+    [XmlArrayItem("LocalGit")]
+    public LocalGitSource[] LocalGitSources { get; set; } = [];
+
     [XmlArray("LocalPluginSources")]
     [XmlArrayItem("LocalPlugin")]
     public FolderSource[] FolderSources { get; set; } = [];
@@ -39,6 +43,7 @@ public class SourcesConfig
             .. RemoteHubSources,
             .. LocalHubSources,
             .. RemoteGitSources,
+            .. LocalGitSources,
             .. FolderSources,
             .. WorkshopSources,
         ];
@@ -48,6 +53,7 @@ public class SourcesConfig
         RemoteHubSources = [.. sources.OfType<RemoteHubSource>()];
         LocalHubSources = [.. sources.OfType<LocalHubSource>()];
         RemoteGitSources = [.. sources.OfType<RemoteGitSource>()];
+        LocalGitSources = [.. sources.OfType<LocalGitSource>()];
         FolderSources = [.. sources.OfType<FolderSource>()];
         WorkshopSources = [.. sources.OfType<WorkshopSource>()];
     }
