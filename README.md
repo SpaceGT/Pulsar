@@ -42,10 +42,13 @@ Linux builds run Space Engineers natively **(without Wine)** using [linux-compat
 
 ## Steam
 The Space Engineers [launch options][steam-launch] may be modified so Steam starts Pulsar automatically.<br>
-Replace `[PulsarPath]` with a path to the desired Pulsar executable.<br>
+Replace `[PulsarPath]` with the full path to the Pulsar executable for your platform.<br>
 Replace `[Args]` with the desired Pulsar arguments (leave blank for default).<br>
-For Windows and Linux: `[PulsarPath] %command% [Args]`<br>
-For Proton: `bash -c 'exec "${@:0:$#}" [PulsarPath] "${@:$#}" [Args]' %command%`<br>
+For Windows: `[PulsarPath] %command% [Args]` with `Legacy.exe` or `Interim.exe`<br>
+For native Linux: `[PulsarPath] %command% [Args]` with `Interim.bin` (SE1) or `Modern.bin` (SE2)<br>
+For Proton: `bash -c 'exec "${@:0:$#}" [PulsarPath] "${@:$#}" [Args]' %command%` with the Windows build: `Legacy.exe` or `Interim.exe` (SE1), `Modern.exe` (SE2)<br>
+Proton runs only Windows executables, so never point it at a `.bin` file.<br>
+For example, SE1 on .NET 10 under Proton: `bash -c 'exec "${@:0:$#}" /path/to/Pulsar/Interim.exe "${@:$#}"' %command%`<br>
 Starting Space Engineers from Steam will now open Pulsar as well!<br>
 
 ## Plugins
