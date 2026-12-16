@@ -41,7 +41,7 @@ public class PrebuiltPlugin : PluginData
 
     public static string ValidateFile(string file, out string name)
     {
-        string localRoot = ConfigManager.Instance.List.LocalPluginDir;
+        string localRoot = ConfigManager.Instance.List.LocalScanDir;
         name = GetId(file, localRoot);
 
         if (Tools.GetRelativePath(localRoot, file) is not null)

@@ -24,21 +24,21 @@ public class PluginList : IEnumerable<PluginData>
         PathComparer
     );
     private readonly Dictionary<string, PluginData> modPlugins = [];
-    private readonly Dictionary<string, PluginData> prebuiltPlugins = [];
-    private readonly Dictionary<string, PluginData> purePlugins = [];
-    private readonly Dictionary<string, PluginData> localPlugins = new(PathComparer);
+    private readonly Dictionary<string, PluginData> remotePrebuiltPlugins = [];
+    private readonly Dictionary<string, PluginData> remoteGitPlugins = [];
+    private readonly Dictionary<string, PluginData> localPrebuiltPlugins = new(PathComparer);
     private readonly Dictionary<string, PluginData> localGitPlugins = new(PathComparer);
-    private readonly Dictionary<string, PluginData> devFolderPlugins = new(PathComparer);
+    private readonly Dictionary<string, PluginData> folderPlugins = new(PathComparer);
 
     private Dictionary<string, PluginData> Plugins =>
         Enumerable
             .Empty<PluginData>()
-            .Concat(purePlugins.Values)
-            .Concat(prebuiltPlugins.Values)
+            .Concat(remoteGitPlugins.Values)
+            .Concat(remotePrebuiltPlugins.Values)
             .Concat(modPlugins.Values)
             .Concat(localGitPlugins.Values)
-            .Concat(devFolderPlugins.Values)
-            .Concat(localPlugins.Values)
+            .Concat(folderPlugins.Values)
+            .Concat(localPrebuiltPlugins.Values)
             .Concat(localHubPlugins.Values.SelectMany(hub => hub.Values))
             .Concat(remoteHubPlugins.Values.SelectMany(hub => hub.Values))
             .GroupBy(plugin => plugin.Id)
@@ -58,7 +58,7 @@ public class PluginList : IEnumerable<PluginData>
 
     private readonly SourcesConfig SourcesConfig;
     private readonly ProfilesConfig ProfilesConfig;
-    internal readonly string LocalPluginDir;
+    internal readonly string LocalScanDir;
 
     public bool Contains(string id) => Plugins.ContainsKey(id);
 
@@ -67,11 +67,11 @@ public class PluginList : IEnumerable<PluginData>
 
     public PluginList(string mainDirectory, SourcesConfig sources, ProfilesConfig profiles)
     {
-        LocalPluginDir = Path.Combine(mainDirectory, "Local");
+        LocalScanDir = Path.Combine(mainDirectory, "Local");
         SourcesConfig = sources;
         ProfilesConfig = profiles;
 
-        Directory.CreateDirectory(LocalPluginDir);
+        Directory.CreateDirectory(LocalScanDir);
 
         SplashManager.Instance?.SetText("Downloading plugin list...");
         InitRemoteList();
@@ -83,10 +83,10 @@ public class PluginList : IEnumerable<PluginData>
             );
         }
 
-        FindLocalPlugins();
+        InitLocalList();
         LogFile.WriteLine($"Found {Plugins.Count} plugins");
 
-        // Save changes from InitRemoteList() and FindLocalPlugins()
+        // Save changes from InitRemoteList() and InitLocalList()
         SourcesConfig.Save();
 
         FindPluginGroups();
@@ -193,15 +193,15 @@ public class PluginList : IEnumerable<PluginData>
         dict[sourceKey] = plugins;
     }
 
-    private void AddLocalPlugin(FolderSource source)
+    private void AddFolderPlugin(FolderSource source)
     {
         if (!Directory.Exists(source.Folder))
             return;
 
         string folder = Path.GetFullPath(source.Folder);
-        FolderPlugin local = new(folder, source.File) { Source = "Folder (Local)" };
-        LoadPluginData(local);
-        devFolderPlugins[folder] = local;
+        FolderPlugin plugin = new(folder, source.File) { Source = "Folder (Local)" };
+        LoadPluginData(plugin);
+        folderPlugins[folder] = plugin;
     }
 
     private void AddMod(WorkshopSource source)
@@ -219,7 +219,7 @@ public class PluginList : IEnumerable<PluginData>
         modPlugins[modPlugin.Id] = modPlugin;
     }
 
-    private void AddPrebuiltPlugin(RemotePrebuiltSource source)
+    private void AddRemotePrebuilt(RemotePrebuiltSource source)
     {
         if (string.IsNullOrWhiteSpace(source.Url))
             return;
@@ -233,7 +233,7 @@ public class PluginList : IEnumerable<PluginData>
             Source = "Prebuilt (Remote)",
         };
 
-        prebuiltPlugins[plugin.Id] = plugin;
+        remotePrebuiltPlugins[plugin.Id] = plugin;
     }
 
     private void InitRemoteList()
@@ -244,11 +244,11 @@ public class PluginList : IEnumerable<PluginData>
 
         foreach (RemoteGitSource source in SourcesConfig.RemoteGitSources)
             if (source.Enabled)
-                LoadRemotePlugin(source, false);
+                LoadRemoteGit(source, false);
 
         foreach (RemotePrebuiltSource source in SourcesConfig.RemotePrebuiltSources)
             if (source.Enabled)
-                AddPrebuiltPlugin(source);
+                AddRemotePrebuilt(source);
 
         foreach (WorkshopSource source in SourcesConfig.WorkshopSources)
             if (source.Enabled)
@@ -280,18 +280,18 @@ public class PluginList : IEnumerable<PluginData>
         foreach (RemoteGitSource source in SourcesConfig.RemoteGitSources)
         {
             if (source.Enabled)
-                LoadRemotePlugin(source, force);
+                LoadRemoteGit(source, force);
             else
-                purePlugins.Remove(source.Repo);
+                remoteGitPlugins.Remove(source.Repo);
         }
-        foreach (string source in new List<string>(purePlugins.Keys))
+        foreach (string source in new List<string>(remoteGitPlugins.Keys))
             if (!SourcesConfig.RemoteGitSources.Any(x => x.Repo == source))
-                purePlugins.Remove(source);
+                remoteGitPlugins.Remove(source);
 
-        prebuiltPlugins.Clear();
+        remotePrebuiltPlugins.Clear();
         foreach (RemotePrebuiltSource source in SourcesConfig.RemotePrebuiltSources)
             if (source.Enabled)
-                AddPrebuiltPlugin(source);
+                AddRemotePrebuilt(source);
 
         foreach (WorkshopSource source in SourcesConfig.WorkshopSources)
             if (source.Enabled)
@@ -325,13 +325,13 @@ public class PluginList : IEnumerable<PluginData>
             localHubPlugins.Remove(source);
         }
 
-        localPlugins.Clear();
-        foreach (string dll in EnumerateLocalPlugins())
+        localPrebuiltPlugins.Clear();
+        foreach (string dll in EnumerateLocalPrebuilts())
         {
             string file = Path.GetFullPath(dll);
-            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Prebuilt (Local)" };
-            LoadPluginData(local);
-            localPlugins[file] = local;
+            PrebuiltPlugin plugin = new(file, LocalScanDir) { Source = "Prebuilt (Local)" };
+            LoadPluginData(plugin);
+            localPrebuiltPlugins[file] = plugin;
         }
 
         foreach (LocalGitSource source in SourcesConfig.LocalGitSources)
@@ -345,27 +345,27 @@ public class PluginList : IEnumerable<PluginData>
             if (!SourcesConfig.LocalGitSources.Any(x => PathComparer.Equals(x.Folder, source)))
                 localGitPlugins.Remove(source);
 
-        devFolderPlugins.Clear();
+        folderPlugins.Clear();
         foreach (FolderSource source in SourcesConfig.FolderSources)
             if (source.Enabled)
-                AddLocalPlugin(source);
+                AddFolderPlugin(source);
     }
 
-    private IEnumerable<string> EnumerateLocalPlugins()
+    private IEnumerable<string> EnumerateLocalPrebuilts()
     {
         foreach (LocalPrebuiltSource source in SourcesConfig.LocalPrebuiltSources)
             if (source.Enabled && source.File is string file && Tools.IsManagedDll(file))
                 yield return file;
 
         IEnumerable<string> files = Directory
-            .EnumerateFiles(LocalPluginDir, "*", SearchOption.TopDirectoryOnly)
+            .EnumerateFiles(LocalScanDir, "*", SearchOption.TopDirectoryOnly)
             .Where(Tools.IsManagedDll);
 
         foreach (string dll in files)
             yield return dll;
 
         IEnumerable<string> directories = Directory.EnumerateDirectories(
-            LocalPluginDir,
+            LocalScanDir,
             "*",
             SearchOption.AllDirectories
         );
@@ -415,7 +415,7 @@ public class PluginList : IEnumerable<PluginData>
         );
     }
 
-    private void LoadRemotePlugin(RemoteGitSource source, bool refresh)
+    private void LoadRemoteGit(RemoteGitSource source, bool refresh)
     {
         void Load(GitRepo git)
         {
@@ -429,7 +429,7 @@ public class PluginList : IEnumerable<PluginData>
 
             LoadPluginData(data);
             data.Source = "Git Repo (Remote)";
-            purePlugins[source.Repo] = data;
+            remoteGitPlugins[source.Repo] = data;
         }
 
         (source.Hash, source.LastCheck) = LoadRemoteSource(
@@ -437,7 +437,7 @@ public class PluginList : IEnumerable<PluginData>
             source.Revision,
             source.Hash,
             refresh ? null : source.LastCheck,
-            purePlugins.ContainsKey(source.Repo),
+            remoteGitPlugins.ContainsKey(source.Repo),
             Load
         );
     }
@@ -509,14 +509,14 @@ public class PluginList : IEnumerable<PluginData>
         }
     }
 
-    private void FindLocalPlugins()
+    private void InitLocalList()
     {
-        foreach (string dll in EnumerateLocalPlugins())
+        foreach (string dll in EnumerateLocalPrebuilts())
         {
             string file = Path.GetFullPath(dll);
-            PrebuiltPlugin local = new(file, LocalPluginDir) { Source = "Prebuilt (Local)" };
-            LoadPluginData(local);
-            localPlugins[file] = local;
+            PrebuiltPlugin plugin = new(file, LocalScanDir) { Source = "Prebuilt (Local)" };
+            LoadPluginData(plugin);
+            localPrebuiltPlugins[file] = plugin;
         }
 
         foreach (LocalGitSource source in SourcesConfig.LocalGitSources)
@@ -525,7 +525,7 @@ public class PluginList : IEnumerable<PluginData>
 
         foreach (FolderSource source in SourcesConfig.FolderSources)
             if (source.Enabled)
-                AddLocalPlugin(source);
+                AddFolderPlugin(source);
 
         foreach (LocalHubSource source in SourcesConfig.LocalHubSources)
             if (source.Enabled)
