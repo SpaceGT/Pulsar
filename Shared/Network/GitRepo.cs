@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
 using LibGit2Sharp;
+using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Config;
 
 namespace Pulsar.Shared.Network;
@@ -20,7 +21,7 @@ internal sealed class GitRepo : IDisposable
     public GitRepo(string repo, string revision)
     {
         if (GetUrl(repo) is not Uri url)
-            throw new ArgumentException("Expected an HTTPS URL, owner/repo or local path.");
+            throw new ArgumentException("Expected an HTTPS or SSH URL, owner/repo or local path.");
 
         try
         {
@@ -82,15 +83,18 @@ internal sealed class GitRepo : IDisposable
 
         if (
             !Uri.TryCreate(repo, UriKind.Absolute, out Uri url)
-            || (url.Scheme != Uri.UriSchemeHttps && !url.IsFile)
-            || url.UserInfo.Length != 0
             || url.Query.Length != 0
             || url.Fragment.Length != 0
             || url.AbsolutePath.Trim('/').Length == 0
         )
             return null;
 
-        return url;
+        return url.Scheme switch
+        {
+            "ssh" when url.Host.Length != 0 && !url.UserInfo.Contains(":") => url,
+            "https" or "file" when url.UserInfo.Length == 0 => url,
+            _ => null,
+        };
     }
 
     private static string GetDirectory(Uri url)
@@ -345,11 +349,20 @@ file static class GitTransport
         if (!Reference.IsValidName("refs/heads/" + revision))
             throw new ArgumentException($"Invalid Git revision: {revision}");
 
+        if (Flags.Current.SecureShell && url.Scheme == Uri.UriSchemeHttps)
+            url = new UriBuilder("ssh", url.Host, -1, url.AbsolutePath) { UserName = "git" }.Uri;
+
         RemoteCollection remotes = repository.Network.Remotes;
         Remote remote = remotes["origin"] ?? remotes.Add("origin", url.AbsoluteUri);
         FetchOptions options = new() { TagFetchMode = TagFetchMode.None };
 
-        if (url.Authority == "github.com" && !string.IsNullOrWhiteSpace(GitHub.Token))
+        if (remote.Url != url.AbsoluteUri)
+            remotes.Update(remote.Name, updater => updater.Url = url.AbsoluteUri);
+
+        if (
+            url.GetLeftPart(UriPartial.Authority) == "https://github.com"
+            && !string.IsNullOrWhiteSpace(GitHub.Token)
+        )
             options.CredentialsProvider = GetCredentials;
 
         string[] refspecs = fetchRefs

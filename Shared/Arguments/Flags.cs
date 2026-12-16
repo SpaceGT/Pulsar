@@ -75,6 +75,9 @@ public sealed class Flags
     [Option("-sources", Description = "Enable custom plugin sources.")]
     public bool CustomSources { get; internal set; }
 
+    [Option("-ssh", Description = "Fetch remote Git repos via SSH.")]
+    public bool SecureShell { get; internal set; }
+
     [Option("-continue", Description = "Continue the last game automatically.")]
     public bool ContinueGame { get; internal set; }
 

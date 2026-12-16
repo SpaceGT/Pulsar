@@ -39,6 +39,15 @@ public class GitPlugin : SourcePlugin
 
     private GitHubPluginConfig settings;
 
+    public Uri GetRepositoryLink()
+    {
+        Uri url = RepositoryUrl;
+        if (url?.Scheme != "ssh")
+            return url;
+
+        return new UriBuilder(Uri.UriSchemeHttps, url.Host, -1, url.AbsolutePath).Uri;
+    }
+
     public override void LoadData(PluginDataConfig config)
     {
         settings = null;

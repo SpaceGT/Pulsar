@@ -56,7 +56,7 @@ internal static class GitPluginExtensions
 
     public static void Show(this GitPlugin gitPlugin)
     {
-        if (gitPlugin.RepositoryUrl is not Uri url)
+        if (gitPlugin.GetRepositoryLink() is not Uri url)
             return;
 
         if (url.IsFile)
