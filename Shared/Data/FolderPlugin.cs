@@ -14,7 +14,6 @@ namespace Pulsar.Shared.Data;
 public class FolderPlugin : SourcePlugin
 {
     public override bool IsLocal => true;
-    private string[] sourceDirectories;
     private LocalFolderConfig settings;
 
     public string Folder;
@@ -32,9 +31,9 @@ public class FolderPlugin : SourcePlugin
         settings = new() { Id = Id };
     }
 
-    private void LoadDescriptor(GitPlugin plugin)
+    private void LoadDescriptor(SourcePlugin plugin)
     {
-        sourceDirectories = plugin
+        SourceDirectories = plugin
             .SourceDirectories?.Select(path =>
                 Path.Combine(Folder, path).Replace('\\', '/').TrimEnd('/') + "/"
             )
@@ -163,11 +162,11 @@ public class FolderPlugin : SourcePlugin
 
     private bool IsValidProjectFile(string file)
     {
-        if (sourceDirectories is null || sourceDirectories.Length == 0)
+        if (SourceDirectories is null || SourceDirectories.Length == 0)
             return true;
 
         file = file.Replace('\\', '/');
-        foreach (string dir in sourceDirectories)
+        foreach (string dir in SourceDirectories)
             if (file.StartsWith(dir))
                 return true;
 

@@ -22,10 +22,6 @@ public class GitPlugin : SourcePlugin
     public string Commit { get; set; }
 
     [XmlArray]
-    [XmlArrayItem("Directory")]
-    public string[] SourceDirectories { get; set; }
-
-    [XmlArray]
     [XmlArrayItem("Version")]
     public GitHubSource[] AlternateVersions { get; set; }
 

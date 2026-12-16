@@ -102,7 +102,7 @@ public abstract class PluginData : IEquatable<PluginData>
     /// </summary>
     public virtual void LoadData(PluginDataConfig config) { }
 
-    private protected void ReadDataFile(string file, Action<GitPlugin> load = null)
+    private protected void ReadDataFile(string file, Action<SourcePlugin> load = null)
     {
         try
         {
@@ -119,8 +119,8 @@ public abstract class PluginData : IEquatable<PluginData>
             DependencyIds = plugin.DependencyIds;
             Assets = plugin.Assets;
 
-            if (plugin is GitPlugin git)
-                load?.Invoke(git);
+            if (plugin is SourcePlugin source)
+                load?.Invoke(source);
         }
         catch (Exception e)
         {
@@ -137,7 +137,7 @@ public abstract class PluginData : IEquatable<PluginData>
         using StreamReader reader = File.OpenText(file);
         PluginData plugin = (PluginData)xml.Deserialize(reader);
 
-        if (plugin is GitPlugin || this is PrebuiltPlugin && plugin is PrebuiltPlugin)
+        if (plugin is SourcePlugin || this is PrebuiltPlugin && plugin is PrebuiltPlugin)
             return plugin;
 
         throw new InvalidDataException($"Invalid plugin descriptor for {this}.");

@@ -17,6 +17,10 @@ public abstract class SourcePlugin : PluginData
 {
     public override bool IsCompiled => true;
 
+    [XmlArray]
+    [XmlArrayItem("Directory")]
+    public string[] SourceDirectories { get; set; }
+
     public string DotNetBuild { get; set; }
 
     public NuGetPackageList NuGetReferences { get; set; }
