@@ -30,6 +30,10 @@ public partial class AddSourceScreen : ScreenView
                 TitleText.Text = "Git Repo (Local)";
                 AddLocalGitControls();
                 break;
+            case AddSourceScreenViewModel.SourceType.RemotePrebuilt:
+                TitleText.Text = "Prebuilt (Remote)";
+                AddRemotePrebuiltControls();
+                break;
             case AddSourceScreenViewModel.SourceType.Mod:
                 TitleText.Text = "Workshop Mod";
                 AddModControls();
@@ -101,6 +105,12 @@ public partial class AddSourceScreen : ScreenView
             nameof(AddSourceScreenViewModel.MetadataFile),
             "PluginHub.xml"
         );
+    }
+
+    private void AddRemotePrebuiltControls()
+    {
+        AddInputField("Download URL", nameof(AddSourceScreenViewModel.Url));
+        AddInputField("SHA-256 (optional)", nameof(AddSourceScreenViewModel.Sha256));
     }
 
     private void AddModControls()

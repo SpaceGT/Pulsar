@@ -58,8 +58,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void RefreshSources()
     {
-        ConfigManager.Instance.List.UpdateRemoteList(force: true);
-        ConfigManager.Instance.List.UpdateLocalList();
+        ConfigManager.Instance.List.RefreshSources();
 
         sourcesConfig.Save();
 
@@ -319,6 +318,29 @@ internal class SourcesScreenViewModel : ScreenViewModel
         if (
             PluginSources.Any(x =>
                 x.Config is LocalGitSource git && Tools.PathsEqual(git.Folder, source.Folder)
+            )
+        )
+        {
+            var definition = ScreenTools.GetDefaultOkDialog();
+            definition.Title = ScreenTools.GetKeyFromString("Source Error");
+            definition.Content = ScreenTools.GetKeyFromString(
+                $"This source already exists in the list."
+            );
+            definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
+
+            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+        }
+        else
+        {
+            ModifySource(new(source), true, false);
+        }
+    }
+
+    public void AddRemotePrebuilt(RemotePrebuiltSource source)
+    {
+        if (
+            PluginSources.Any(x =>
+                x.Config is RemotePrebuiltSource plugin && plugin.Url == source.Url
             )
         )
         {

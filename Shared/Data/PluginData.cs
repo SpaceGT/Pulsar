@@ -16,6 +16,7 @@ namespace Pulsar.Shared.Data;
 
 [XmlInclude(typeof(GitPlugin))]
 [XmlInclude(typeof(ModPlugin))]
+[XmlInclude(typeof(PrebuiltPlugin))]
 public abstract class PluginData : IEquatable<PluginData>
 {
     public string Source;
@@ -81,6 +82,13 @@ public abstract class PluginData : IEquatable<PluginData>
     internal Dictionary<string, PluginData> References { get; } =
         new(StringComparer.OrdinalIgnoreCase);
 
+    private protected static string CacheDirectory =>
+        Path.Combine(ConfigManager.Instance.PulsarDir, "Plugins");
+    private protected string PluginDirectory => GetPluginDirectory(Id);
+
+    private protected static string GetPluginDirectory(string id) =>
+        Path.Combine(CacheDirectory, Tools.GetStringHash(id));
+
     private Dictionary<string, string> namedAssets = [];
     private protected readonly List<PluginExport> exports = [];
     internal IReadOnlyList<PluginExport> Exports => exports;
@@ -95,16 +103,10 @@ public abstract class PluginData : IEquatable<PluginData>
 
     private protected void ReadDataFile(string file, Action<GitPlugin> load = null)
     {
-        if (!File.Exists(file))
-            return;
-
         try
         {
-            XmlSerializer xml = new(typeof(PluginData));
-
-            using StreamReader reader = File.OpenText(file);
-            if (xml.Deserialize(reader) is not GitPlugin plugin)
-                throw new InvalidDataException("Xml file is not of type GitHubPlugin!");
+            if (ReadDescriptor(file) is not GitPlugin plugin)
+                return;
 
             Id = plugin.Id ?? Id;
             FriendlyName = plugin.FriendlyName;
@@ -122,6 +124,19 @@ public abstract class PluginData : IEquatable<PluginData>
         {
             LogFile.Error($"Error while reading the xml file {file} for {this}: {e}");
         }
+    }
+
+    private protected static GitPlugin ReadDescriptor(string file)
+    {
+        if (!File.Exists(file))
+            return null;
+
+        XmlSerializer xml = new(typeof(PluginData));
+        using StreamReader reader = File.OpenText(file);
+        if (xml.Deserialize(reader) is not GitPlugin plugin)
+            throw new InvalidDataException("Xml file is not of type GitHubPlugin!");
+
+        return plugin;
     }
 
     private protected void LoadAssets(Dictionary<string, string> assets, string binDir)

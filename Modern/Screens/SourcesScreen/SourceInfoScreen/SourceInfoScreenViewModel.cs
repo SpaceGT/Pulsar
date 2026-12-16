@@ -1,6 +1,7 @@
 ﻿using System;
 using Keen.VRage.UI.Screens;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 
@@ -95,6 +96,14 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
             string file = string.IsNullOrEmpty(localGit.File) ? "None" : localGit.File;
             pluginInfoText += $"Metadata File: {file}\n";
             pluginInfoText += $"Commit: {localGit.Hash ?? "Unknown"}\n";
+        }
+        else if (pluginVm.Config is RemotePrebuiltSource remotePrebuilt)
+        {
+            DateTime? lastCheck = PrebuiltPlugin.GetLastCheck(remotePrebuilt.Url);
+            pluginInfoText += "Type: Prebuilt (Remote)\n";
+            pluginInfoText += $"Download URL: {remotePrebuilt.Url}\n";
+            pluginInfoText += $"SHA-256: {remotePrebuilt.Sha256 ?? "None"}\n";
+            pluginInfoText += $"Last Check: {DateToString(lastCheck)}\n";
         }
         else if (pluginVm.Config is LocalPrebuiltSource prebuilt)
         {

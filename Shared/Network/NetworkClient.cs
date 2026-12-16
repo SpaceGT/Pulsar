@@ -46,6 +46,26 @@ internal static class NetworkClient
         return output;
     }
 
+    public static async Task<string> GetETagAsync(Uri uri)
+    {
+        using CancellationTokenSource timeout = ResponseTimeout();
+        using HttpRequestMessage request = CreateRequest(HttpMethod.Head, uri);
+        using HttpResponseMessage response = await Client
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
+            .ConfigureAwait(false);
+
+        if (
+            response.StatusCode
+            is HttpStatusCode.MethodNotAllowed
+                or HttpStatusCode.NotImplemented
+                or HttpStatusCode.Forbidden
+        )
+            return null;
+
+        response.EnsureSuccessStatusCode();
+        return response.Headers.ETag?.ToString();
+    }
+
     public static async Task DownloadAsync(Uri uri, string destination)
     {
         using CancellationTokenSource timeout = ResponseTimeout();

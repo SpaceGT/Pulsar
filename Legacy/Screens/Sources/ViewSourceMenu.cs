@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Data;
 using Sandbox.Graphics.GUI;
 using VRageMath;
 using static Sandbox.Graphics.GUI.MyGuiControlTable;
@@ -142,6 +143,16 @@ internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabl
         AddRow(list, "Enabled", enabled.ToString());
     }
 
+    private void RemotePrebuiltList(MyGuiControlTable list, RemotePrebuiltSource plugin)
+    {
+        AddRow(list, "Type", "Prebuilt (Remote)");
+        AddRow(list, "Name", plugin.Name);
+        AddRow(list, "Download URL", plugin.Url);
+        AddRow(list, "SHA-256", plugin.Sha256 ?? "None");
+        AddRow(list, "Last Check", DateToString(PrebuiltPlugin.GetLastCheck(plugin.Url)));
+        AddRow(list, "Enabled", enabled.ToString());
+    }
+
     private void LocalPrebuiltList(MyGuiControlTable list, LocalPrebuiltSource plugin)
     {
         AddRow(list, "Type", "Prebuilt (Local)");
@@ -192,6 +203,8 @@ internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabl
             RemotePluginList(list, remotePlugin);
         else if (source is LocalGitSource localGit)
             LocalGitList(list, localGit);
+        else if (source is RemotePrebuiltSource remotePrebuilt)
+            RemotePrebuiltList(list, remotePrebuilt);
         else if (source is LocalPrebuiltSource prebuilt)
             LocalPrebuiltList(list, prebuilt);
         else if (source is FolderSource localPlugin)

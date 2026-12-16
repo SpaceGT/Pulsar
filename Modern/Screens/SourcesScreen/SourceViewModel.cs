@@ -1,6 +1,7 @@
 ﻿using Keen.VRage.UI.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
@@ -20,6 +21,9 @@ internal class SourceViewModel(Source config) : AttachedViewModel
         {
             RemoteHubSource hub => Tools.DateToString(hub.LastCheck),
             RemoteGitSource git => Tools.DateToString(git.LastCheck),
+            RemotePrebuiltSource plugin => Tools.DateToString(
+                PrebuiltPlugin.GetLastCheck(plugin.Url)
+            ),
             _ => "-",
         };
 

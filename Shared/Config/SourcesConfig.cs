@@ -31,6 +31,10 @@ public class SourcesConfig
     public LocalGitSource[] LocalGitSources { get; set; } = [];
 
     [XmlArray]
+    [XmlArrayItem("RemotePrebuilt")]
+    public RemotePrebuiltSource[] RemotePrebuiltSources { get; set; } = [];
+
+    [XmlArray]
     [XmlArrayItem("LocalPrebuilt")]
     public LocalPrebuiltSource[] LocalPrebuiltSources { get; set; } = [];
 
@@ -48,6 +52,7 @@ public class SourcesConfig
             .. LocalHubSources,
             .. RemoteGitSources,
             .. LocalGitSources,
+            .. RemotePrebuiltSources,
             .. LocalPrebuiltSources,
             .. FolderSources,
             .. WorkshopSources,
@@ -59,6 +64,7 @@ public class SourcesConfig
         LocalHubSources = [.. sources.OfType<LocalHubSource>()];
         RemoteGitSources = [.. sources.OfType<RemoteGitSource>()];
         LocalGitSources = [.. sources.OfType<LocalGitSource>()];
+        RemotePrebuiltSources = [.. sources.OfType<RemotePrebuiltSource>()];
         LocalPrebuiltSources = [.. sources.OfType<LocalPrebuiltSource>()];
         FolderSources = [.. sources.OfType<FolderSource>()];
         WorkshopSources = [.. sources.OfType<WorkshopSource>()];

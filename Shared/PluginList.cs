@@ -24,6 +24,7 @@ public class PluginList : IEnumerable<PluginData>
         PathComparer
     );
     private readonly Dictionary<string, PluginData> modPlugins = [];
+    private readonly Dictionary<string, PluginData> prebuiltPlugins = [];
     private readonly Dictionary<string, PluginData> purePlugins = [];
     private readonly Dictionary<string, PluginData> localPlugins = new(PathComparer);
     private readonly Dictionary<string, PluginData> localGitPlugins = new(PathComparer);
@@ -33,6 +34,7 @@ public class PluginList : IEnumerable<PluginData>
         Enumerable
             .Empty<PluginData>()
             .Concat(purePlugins.Values)
+            .Concat(prebuiltPlugins.Values)
             .Concat(modPlugins.Values)
             .Concat(localGitPlugins.Values)
             .Concat(devFolderPlugins.Values)
@@ -217,6 +219,23 @@ public class PluginList : IEnumerable<PluginData>
         modPlugins[modPlugin.Id] = modPlugin;
     }
 
+    private void AddPrebuiltPlugin(RemotePrebuiltSource source)
+    {
+        if (string.IsNullOrWhiteSpace(source.Url))
+            return;
+
+        PrebuiltPlugin plugin = new()
+        {
+            Id = Tools.GetStringHash(source.Url),
+            FriendlyName = source.Name,
+            Url = source.Url,
+            Sha256 = source.Sha256,
+            Source = "Prebuilt (Remote)",
+        };
+
+        prebuiltPlugins[plugin.Id] = plugin;
+    }
+
     private void InitRemoteList()
     {
         foreach (RemoteHubSource source in SourcesConfig.RemoteHubSources)
@@ -227,9 +246,22 @@ public class PluginList : IEnumerable<PluginData>
             if (source.Enabled)
                 LoadRemotePlugin(source, false);
 
+        foreach (RemotePrebuiltSource source in SourcesConfig.RemotePrebuiltSources)
+            if (source.Enabled)
+                AddPrebuiltPlugin(source);
+
         foreach (WorkshopSource source in SourcesConfig.WorkshopSources)
             if (source.Enabled)
                 AddMod(source);
+    }
+
+    public void RefreshSources()
+    {
+        UpdateRemoteList(force: true);
+        UpdateLocalList();
+
+        foreach (PrebuiltPlugin plugin in this.OfType<PrebuiltPlugin>())
+            plugin.RequestRefresh();
     }
 
     public void UpdateRemoteList(bool force = false)
@@ -255,6 +287,11 @@ public class PluginList : IEnumerable<PluginData>
         foreach (string source in new List<string>(purePlugins.Keys))
             if (!SourcesConfig.RemoteGitSources.Any(x => x.Repo == source))
                 purePlugins.Remove(source);
+
+        prebuiltPlugins.Clear();
+        foreach (RemotePrebuiltSource source in SourcesConfig.RemotePrebuiltSources)
+            if (source.Enabled)
+                AddPrebuiltPlugin(source);
 
         foreach (WorkshopSource source in SourcesConfig.WorkshopSources)
             if (source.Enabled)

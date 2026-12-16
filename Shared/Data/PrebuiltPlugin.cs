@@ -2,20 +2,29 @@
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Xml.Serialization;
 using Mono.Cecil;
 using Pulsar.Shared.Assets;
 using Pulsar.Shared.Config;
+using Pulsar.Shared.Network;
 
 namespace Pulsar.Shared.Data;
 
 public class PrebuiltPlugin : PluginData
 {
-    public override bool IsLocal => true;
+    public override bool IsLocal => Dll is not null;
     public override bool IsCompiled => false;
 
+    public string Url { get; set; }
+    public string Sha256 { get; set; }
+
+    [XmlIgnore]
+    public Uri DownloadUrl => GetUrl(Url);
+
+    [XmlIgnore]
     public string Dll;
 
-    private PrebuiltPlugin() { }
+    public PrebuiltPlugin() { }
 
     public PrebuiltPlugin(string dll, string localRoot)
     {
@@ -27,10 +36,7 @@ public class PrebuiltPlugin : PluginData
         Status = PluginStatus.None;
         (Runtimes, Platforms) = GetEnvironment(dll);
 
-        string dataFile = Path.ChangeExtension(Dll, ".xml");
-        // FIXME: Fallback for legacy naming convention
-        dataFile = File.Exists(dataFile) ? dataFile : Dll + ".xml";
-        ReadDataFile(dataFile);
+        ReadDataFile(GetDataFile(dll));
     }
 
     public static string ValidateFile(string file, out string name)
@@ -54,6 +60,13 @@ public class PrebuiltPlugin : PluginData
             return Path.GetFileName(directory) + ".dll";
 
         return Path.GetFileName(dll);
+    }
+
+    private static string GetDataFile(string dll)
+    {
+        string dataFile = Path.ChangeExtension(dll, ".xml");
+        // FIXME: Fallback for legacy naming convention
+        return File.Exists(dataFile) ? dataFile : dll + ".xml";
     }
 
     private static (string runtimes, string platforms) GetEnvironment(string dll)
@@ -87,16 +100,120 @@ public class PrebuiltPlugin : PluginData
 
     public override Assembly GetAssembly()
     {
-        string directory = Path.GetDirectoryName(Path.GetFullPath(Dll));
+        string dll = Dll ?? Download();
+        string directory = Path.GetDirectoryName(Path.GetFullPath(dll));
         LoadAssets(AssetResolver.ResolveLocal(Assets, directory), directory);
 
-        if (File.Exists(Dll))
+        if (File.Exists(dll))
         {
-            Assembly a = AsmResolver.LoadPlugin(this, Dll);
+            Assembly a = AsmResolver.LoadPlugin(this, dll);
             Version = a.GetName().Version;
             return a;
         }
         return null;
+    }
+
+    public static DateTime? GetLastCheck(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return null;
+
+        return PluginCache.GetLastCheck(GetPluginDirectory(Tools.GetStringHash(url)));
+    }
+
+    private static Uri GetUrl(string url)
+    {
+        if (
+            !Uri.TryCreate(url, UriKind.Absolute, out Uri uri)
+            || uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp
+            || string.IsNullOrWhiteSpace(Path.GetFileName(uri.LocalPath))
+        )
+            return null;
+
+        return uri;
+    }
+
+    public static Uri Validate(string url, string sha256)
+    {
+        if (GetUrl(url) is not Uri uri)
+            throw new InvalidDataException("Expected an HTTP or HTTPS URL for a DLL or ZIP.");
+
+        if (
+            !string.IsNullOrWhiteSpace(sha256)
+            && (sha256.Length != 64 || !sha256.All(Uri.IsHexDigit))
+        )
+            throw new InvalidDataException("Expected a SHA-256 hash with 64 hexadecimal digits.");
+
+        return uri;
+    }
+
+    internal void RequestRefresh()
+    {
+        if (!IsLocal && string.IsNullOrWhiteSpace(Sha256))
+            PluginCache.RequestRefresh(PluginDirectory);
+    }
+
+    private string Download()
+    {
+        Uri url = Validate(Url, Sha256);
+        PluginCache cache = PluginCache.Load(PluginDirectory);
+        string dll = cache.DllFile;
+        string sha256 = string.IsNullOrWhiteSpace(Sha256) ? null : Sha256.ToLowerInvariant();
+        string fingerprint = Tools.GetStringHash($"{url.AbsoluteUri}\n{sha256}");
+        bool valid = File.Exists(dll) && cache.Fingerprint == fingerprint + Tools.GetFileHash(dll);
+
+        if (CheckForUpdate(cache, url, valid, out string etag))
+        {
+            cache.Clear();
+
+            bool zip = url.AbsolutePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+            PluginAsset release = new()
+            {
+                Name = Id,
+                Url = url.AbsoluteUri,
+                Sha256 = sha256,
+                Extract = zip,
+                Placement = PluginAssetPlacement.Bin,
+                FileName = zip ? "release.zip" : PluginCache.PluginFile,
+            };
+            AssetResolver resolver = new(cache);
+            resolver.ResolveUrlAsset(release);
+
+            if (!Tools.IsManagedDll(dll))
+                throw new InvalidDataException("Expected a managed plugin.dll.");
+
+            string dllHash = zip || sha256 is null ? Tools.GetFileHash(dll) : sha256;
+            cache.Save(fingerprint + dllHash, ConfigManager.Instance.GameVersion, etag);
+            Status = PluginStatus.Updated;
+        }
+
+        Assets ??= ReadDescriptor(GetDataFile(dll))?.Assets;
+        return dll;
+    }
+
+    private bool CheckForUpdate(PluginCache cache, Uri url, bool valid, out string etag)
+    {
+        etag = null;
+        bool pinned = !string.IsNullOrWhiteSpace(Sha256);
+
+        if (valid && pinned)
+            return false;
+
+        if (valid && cache.IsFresh(ConfigManager.Instance.Sources.MaxSourceAge))
+            return false;
+
+        try
+        {
+            if (!pinned)
+                etag = NetworkClient.GetETagAsync(url).GetAwaiter().GetResult();
+        }
+        catch (Exception e) when (valid)
+        {
+            LogFile.Warn($"Failed to check {Id}, using cached version: {e}");
+            return false;
+        }
+
+        return !valid || !cache.TryReuse(etag);
     }
 
     public override void UpdateProfile(Profile draft, bool enabled)

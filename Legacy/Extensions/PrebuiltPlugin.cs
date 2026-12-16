@@ -1,4 +1,5 @@
-﻿using Pulsar.Shared;
+﻿using System;
+using Pulsar.Shared;
 using Pulsar.Shared.Data;
 using Sandbox.Graphics.GUI;
 
@@ -8,7 +9,10 @@ internal static class PrebuiltPluginExtensions
 {
     public static void Show(this PrebuiltPlugin prebuiltPlugin)
     {
-        Tools.ShowInFileManager(prebuiltPlugin.Dll);
+        if (prebuiltPlugin.IsLocal)
+            Tools.ShowInFileManager(prebuiltPlugin.Dll);
+        else if (prebuiltPlugin.DownloadUrl is Uri url)
+            MyGuiSandbox.OpenUrl(url.AbsoluteUri, UrlOpenMode.SteamOrExternalWithConfirm);
     }
 
     public static void GetDescriptionText(MyGuiControlMultilineText textbox)

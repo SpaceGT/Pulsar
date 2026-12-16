@@ -24,6 +24,7 @@ public partial class SourcesScreen : ScreenView
 
         PluginType.Items.Add("Git Repo (Remote)");
         PluginType.Items.Add("Git Repo (Local)");
+        PluginType.Items.Add("Prebuilt (Remote)");
         PluginType.Items.Add("Prebuilt (Local)");
         PluginType.Items.Add("Folder (Local)");
         PluginType.SelectionChanged += (x, e) =>
@@ -52,9 +53,12 @@ public partial class SourcesScreen : ScreenView
                 vm.OpenAddSourceScreen(SourceType.LocalGit);
                 break;
             case 2:
-                vm.AddCompiledPlugin();
+                vm.OpenAddSourceScreen(SourceType.RemotePrebuilt);
                 break;
             case 3:
+                vm.AddCompiledPlugin();
+                break;
+            case 4:
                 vm.AddDevFolder();
                 break;
         }

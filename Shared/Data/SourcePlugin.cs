@@ -18,10 +18,6 @@ public abstract class SourcePlugin : PluginData
 
     public NuGetPackageList NuGetReferences { get; set; }
 
-    private static string CacheDirectory =>
-        Path.Combine(ConfigManager.Instance.PulsarDir, "Plugins");
-    private string PluginDirectory => Path.Combine(CacheDirectory, Tools.GetStringHash(Id));
-
     private protected Assembly LoadAssembly(string fingerprint, Action<PluginCache> build)
     {
         if (DotNetBuild is string project && !ConfigManager.Instance.Core.AllowDotNetBuilds)

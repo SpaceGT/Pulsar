@@ -13,6 +13,7 @@ public sealed class PluginCache
 {
     internal const string PluginFile = "plugin.dll";
     private const string ManifestFile = "manifest.xml";
+    private const string RefreshFile = "refresh.flag";
     private const string AssetsFolder = "Assets";
     private const string BuildFolder = "Build";
     private const string BinFolder = "Bin";
@@ -35,6 +36,7 @@ public sealed class PluginCache
     private string ManifestPath => Path.Combine(RootDirectory, ManifestFile);
 
     public string Fingerprint { get; set; }
+    public string ETag { get; set; }
 
     public List<CachedReference> SharedReferences { get; set; } = [];
 
@@ -99,6 +101,32 @@ public sealed class PluginCache
         return Assets.All(asset => File.Exists(asset.Path) || Directory.Exists(asset.Path));
     }
 
+    internal static DateTime? GetLastCheck(string directory)
+    {
+        string path = Path.Combine(directory, ManifestFile);
+        return File.Exists(path) ? File.GetLastWriteTimeUtc(path) : null;
+    }
+
+    internal static void RequestRefresh(string directory)
+    {
+        if (File.Exists(Path.Combine(directory, ManifestFile)))
+            File.Create(Path.Combine(directory, RefreshFile)).Dispose();
+    }
+
+    internal bool IsFresh(int maxAge) =>
+        DateTime.UtcNow - GetLastCheck(RootDirectory) <= TimeSpan.FromHours(maxAge)
+        && !File.Exists(Path.Combine(RootDirectory, RefreshFile));
+
+    internal bool TryReuse(string etag)
+    {
+        if (etag is null || etag != ETag)
+            return false;
+
+        File.SetLastWriteTimeUtc(ManifestPath, DateTime.UtcNow);
+        File.Delete(Path.Combine(RootDirectory, RefreshFile));
+        return true;
+    }
+
     public void Clear()
     {
         Invalidate();
@@ -115,11 +143,12 @@ public sealed class PluginCache
             Directory.Delete(BinDirectory, true);
     }
 
-    public void Save(string fingerprint, Version gameVersion)
+    public void Save(string fingerprint, Version gameVersion, string etag = null)
     {
         Version pulsarVersion = Assembly.GetEntryAssembly().GetName().Version;
 
         Fingerprint = fingerprint;
+        ETag = etag;
         GameVersion = gameVersion?.ToString();
         Runtime = RuntimeInformation.FrameworkDescription;
         RuntimeIdentifier = Tools.RuntimeIdentifier;
@@ -149,6 +178,7 @@ public sealed class PluginCache
     {
         Fingerprint = null;
         File.Delete(ManifestPath);
+        File.Delete(Path.Combine(RootDirectory, RefreshFile));
     }
 
     public sealed class CachedReference

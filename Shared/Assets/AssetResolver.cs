@@ -106,7 +106,7 @@ internal sealed class AssetResolver(PluginCache cache)
         return new AssetResolution(result, references);
     }
 
-    private string ResolveUrlAsset(PluginAsset asset)
+    internal string ResolveUrlAsset(PluginAsset asset)
     {
         if (asset.Extract)
             return ExtractTemporaryArchive(asset, file => Download(asset, file));

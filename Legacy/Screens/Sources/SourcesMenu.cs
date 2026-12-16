@@ -53,8 +53,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_BOTTOM,
             onButtonClick: (x) =>
             {
-                list.UpdateRemoteList(force: true);
-                list.UpdateLocalList();
+                list.RefreshSources();
                 SourcesConfig.Save();
                 RefreshSourcesLists();
             }
@@ -168,8 +167,9 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         {
             dropdown.AddItem(0, "Git Repo (Remote)");
             dropdown.AddItem(1, "Git Repo (Local)");
-            dropdown.AddItem(2, "Prebuilt (Local)");
-            dropdown.AddItem(3, "Folder (Local)");
+            dropdown.AddItem(2, "Prebuilt (Remote)");
+            dropdown.AddItem(3, "Prebuilt (Local)");
+            dropdown.AddItem(4, "Folder (Local)");
             add.ButtonClicked += btn =>
             {
                 switch (dropdown.GetSelectedKey())
@@ -181,9 +181,12 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
                         MyGuiSandbox.AddScreen(new AddLocalGitMenu(AddLocalGit));
                         break;
                     case 2:
-                        AddLocalFile(btn);
+                        MyGuiSandbox.AddScreen(new AddRemotePrebuiltMenu(AddRemotePrebuilt));
                         break;
                     case 3:
+                        AddLocalFile(btn);
+                        break;
+                    case 4:
                         AddDevelopmentFolder(btn);
                         break;
                 }
@@ -346,6 +349,13 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
 
             foreach (LocalGitSource source in Sources.OfType<LocalGitSource>())
                 AddSourceRow(list, source, "-");
+
+            foreach (RemotePrebuiltSource source in Sources.OfType<RemotePrebuiltSource>())
+                AddSourceRow(
+                    list,
+                    source,
+                    Tools.DateToString(PrebuiltPlugin.GetLastCheck(source.Url))
+                );
 
             foreach (LocalPrebuiltSource source in Sources.OfType<LocalPrebuiltSource>())
                 AddSourceRow(list, source, "-");
@@ -549,6 +559,24 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
     private void AddLocalGit(LocalGitSource source)
     {
         if (Sources.OfType<LocalGitSource>().Any(x => Tools.PathsEqual(x.Folder, source.Folder)))
+        {
+            MyGuiSandbox.AddScreen(
+                MyGuiSandbox.CreateMessageBox(
+                    messageCaption: new StringBuilder("Source Error"),
+                    messageText: new StringBuilder("This source already exists in the list.")
+                )
+            );
+        }
+        else
+        {
+            Sources.Add(source);
+            RefreshSourcesLists();
+        }
+    }
+
+    private void AddRemotePrebuilt(RemotePrebuiltSource source)
+    {
+        if (Sources.OfType<RemotePrebuiltSource>().Any(x => x.Url == source.Url))
         {
             MyGuiSandbox.AddScreen(
                 MyGuiSandbox.CreateMessageBox(
