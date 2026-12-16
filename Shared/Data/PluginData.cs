@@ -105,7 +105,7 @@ public abstract class PluginData : IEquatable<PluginData>
     {
         try
         {
-            if (ReadDescriptor(file) is not GitPlugin plugin)
+            if (ReadDescriptor(file) is not PluginData plugin)
                 return;
 
             Id = plugin.Id ?? Id;
@@ -118,7 +118,8 @@ public abstract class PluginData : IEquatable<PluginData>
             DependencyIds = plugin.DependencyIds;
             Assets = plugin.Assets;
 
-            load?.Invoke(plugin);
+            if (plugin is GitPlugin git)
+                load?.Invoke(git);
         }
         catch (Exception e)
         {
@@ -126,17 +127,19 @@ public abstract class PluginData : IEquatable<PluginData>
         }
     }
 
-    private protected static GitPlugin ReadDescriptor(string file)
+    private protected PluginData ReadDescriptor(string file)
     {
         if (!File.Exists(file))
             return null;
 
         XmlSerializer xml = new(typeof(PluginData));
         using StreamReader reader = File.OpenText(file);
-        if (xml.Deserialize(reader) is not GitPlugin plugin)
-            throw new InvalidDataException("Xml file is not of type GitHubPlugin!");
+        PluginData plugin = (PluginData)xml.Deserialize(reader);
 
-        return plugin;
+        if (plugin is GitPlugin || this is PrebuiltPlugin && plugin is PrebuiltPlugin)
+            return plugin;
+
+        throw new InvalidDataException($"Invalid plugin descriptor for {this}.");
     }
 
     private protected void LoadAssets(Dictionary<string, string> assets, string binDir)
