@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -414,6 +415,32 @@ public static class Tools
 #endif
 
         yield return "PULSAR";
+    }
+
+    internal static bool CanRun(string file, string arguments, int timeout = 5000)
+    {
+        ProcessStartInfo startInfo = new(file, arguments)
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+
+        try
+        {
+            using Process process = Process.Start(startInfo);
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+            if (process.WaitForExit(timeout))
+                return process.ExitCode == 0;
+
+            process.Kill();
+        }
+        catch (Win32Exception) { }
+        catch (InvalidOperationException) { }
+
+        return false;
     }
 
     public static bool IsSupportedEnvironment(string runtimes, string platforms) =>

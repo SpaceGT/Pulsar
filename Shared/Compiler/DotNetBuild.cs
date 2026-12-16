@@ -12,6 +12,10 @@ namespace Pulsar.Compiler;
 
 internal static class DotNetBuild
 {
+    private static readonly Lazy<bool> sdk = new(() => Tools.CanRun("dotnet", "--version"));
+
+    public static bool IsAvailable => sdk.Value;
+
     public static void Run(string folder, string project, PluginCache cache, bool debug = false)
     {
         string path = Path.GetFullPath(Path.Combine(folder, project.Replace('\\', '/')));

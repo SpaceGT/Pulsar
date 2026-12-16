@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 using FuzzySharp;
+using Pulsar.Compiler;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Assets;
@@ -306,7 +307,13 @@ public abstract class PluginData : IEquatable<PluginData>
 
     public bool IsSupportedEnvironment()
     {
-        return Tools.IsSupportedEnvironment(Runtimes, Platforms);
+        if (!Tools.IsSupportedEnvironment(Runtimes, Platforms))
+            return false;
+
+        if (this is SourcePlugin { DotNetBuild: not null })
+            return ConfigManager.Instance.Core.AllowDotNetBuilds && DotNetBuild.IsAvailable;
+
+        return true;
     }
 
     public override bool Equals(object obj)
