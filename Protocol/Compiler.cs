@@ -1,3 +1,5 @@
+using System.Xml.Serialization;
+
 namespace Pulsar.Protocol.Compiler;
 
 public class InitializeCompilerRequest
@@ -25,6 +27,22 @@ public class CompileRequest
     public SourceFile[] Sources { get; set; } = [];
 
     public string[] References { get; set; } = [];
+
+    public PublicizeRule[] Publicize { get; set; }
+
+    public PublicizeRule[] DoNotPublicize { get; set; }
+}
+
+public class PublicizeRule
+{
+    [XmlAttribute]
+    public string Include { get; set; }
+
+    [XmlAttribute]
+    public bool IncludeVirtualMembers { get; set; } = true;
+
+    [XmlAttribute]
+    public bool IncludeCompilerGeneratedMembers { get; set; } = true;
 }
 
 public class SourceFile

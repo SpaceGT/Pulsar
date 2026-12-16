@@ -1,151 +1,150 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Mono.Cecil;
+using Pulsar.Protocol.Compiler;
 
 namespace Pulsar.Compiler;
 
-internal static class Publicizer
+internal sealed class Publicizer
 {
-    public static MetadataReference PublicizeReference(PortableExecutableReference reference)
-    {
-        var reader = new ReaderParameters { AssemblyResolver = RoslynReferences.Instance.Resolver };
-        using var assembly = AssemblyDefinition.ReadAssembly(reference.FilePath, reader);
+    private readonly PublicizeRule assemblyRule;
+    private readonly HashSet<string> included = [];
+    private readonly HashSet<string> excluded = [];
+    private readonly bool legacy;
 
-        PublicizeAssembly(assembly);
+    public Publicizer(IEnumerable<PublicizeRule> includes, IEnumerable<PublicizeRule> excludes)
+    {
+        foreach (var rule in includes)
+        {
+            int index = rule.Include.IndexOf(':');
+            if (index < 0)
+                assemblyRule = rule;
+            else
+                included.Add(rule.Include.Substring(index + 1));
+        }
+
+        legacy = assemblyRule is null && included.Count == 0;
+        if (legacy)
+            assemblyRule = new()
+            {
+                IncludeCompilerGeneratedMembers = false,
+                IncludeVirtualMembers = false,
+            };
+
+        foreach (var rule in excludes)
+        {
+            int index = rule.Include.IndexOf(':');
+            if (index < 0)
+                assemblyRule = null;
+            else
+                excluded.Add(rule.Include.Substring(index + 1));
+        }
+    }
+
+    public bool TryPublicize(MetadataReference reference, out MetadataReference result)
+    {
+        result = null;
+        if (assemblyRule is null && included.Count == 0)
+            return false;
+
+        string path = ((PortableExecutableReference)reference).FilePath;
+        var reader = new ReaderParameters { AssemblyResolver = RoslynReferences.Instance.Resolver };
+        using var definition = AssemblyDefinition.ReadAssembly(path, reader);
+
+        foreach (var module in definition.Modules)
+        foreach (var type in module.GetTypes())
+            PublicizeMembers(type);
 
         // SE2 uses mixed mode assemblies, so we need to add ModuleAttributes.ILOnly
         // to the module attributes so it can write the file. We don't care about the
         // non .NET parts of the assemblies for publicizing, so this is fine
-        assembly.MainModule.Attributes |= ModuleAttributes.ILOnly;
+        definition.MainModule.Attributes |= ModuleAttributes.ILOnly;
 
-        var stream = new MemoryStream();
-        assembly.Write(stream);
+        using MemoryStream stream = new();
+        definition.Write(stream);
         stream.Position = 0;
 
-        return MetadataReference.CreateFromStream(stream);
+        result = MetadataReference.CreateFromStream(stream);
+        return true;
     }
 
-    private static void PublicizeAssembly(AssemblyDefinition assembly)
+    private void PublicizeMembers(TypeDefinition type)
     {
-        foreach (var module in assembly.Modules)
+        string name = type.FullName.Replace('/', '+');
+        bool includeAll = assemblyRule is not null && !excluded.Contains(name);
+        bool includeType = included.Contains(name) && !excluded.Contains(name);
+
+        bool ShouldPublicize(IMemberDefinition member)
         {
-            foreach (var type in module.GetTypes())
+            if (included.Count == 0 && excluded.Count == 0)
+                return includeAll && IsIncluded(member);
+
+            string path = name + "." + member.Name;
+            if (excluded.Contains(path))
+                return false;
+
+            if (included.Contains(path))
             {
-                TryPublicizeType(type);
-
-                foreach (var field in type.Fields)
-                {
-                    TryPublicizeField(field);
-                }
-
-                foreach (var method in type.Methods)
-                {
-                    TryPublicizeMethod(method);
-                }
-
-                foreach (var property in type.Properties)
-                {
-                    TryPublicizeProperty(property);
-                }
+                includeType = true;
+                return true;
             }
+
+            return includeAll && IsIncluded(member);
         }
+
+        foreach (var field in type.Fields)
+            if (ShouldPublicize(field))
+                field.IsPublic = true;
+
+        foreach (var method in type.Methods)
+            if (!method.IsGetter && !method.IsSetter && ShouldPublicize(method))
+                method.IsPublic = true;
+
+        foreach (var property in type.Properties)
+        {
+            if (!ShouldPublicize(property))
+                continue;
+
+            bool allowVirtual =
+                legacy
+                || assemblyRule?.IncludeVirtualMembers == true
+                || included.Contains(name + "." + property.Name);
+            PublicizeAccessor(property.GetMethod, allowVirtual);
+            PublicizeAccessor(property.SetMethod, allowVirtual);
+        }
+
+        if (includeType)
+            for (var parent = type; parent is not null; parent = parent.DeclaringType)
+                PublicizeType(parent);
+        else if (includeAll && IsIncluded(type))
+            PublicizeType(type);
     }
 
-    private static bool TryPublicizeType(TypeDefinition type)
+    private static void PublicizeType(TypeDefinition type)
     {
-        if (IsCompilerGenerated(type) || type.IsPublic)
-        {
-            return false;
-        }
-
-        bool isNested =
-            type.IsNested
-            || type.IsNestedAssembly
-            || type.IsNestedFamilyOrAssembly
-            || type.IsNestedFamilyAndAssembly;
-
-        if (isNested)
-        {
+        if (type.IsNested)
             type.IsNestedPublic = true;
-        }
         else
-        {
             type.IsPublic = true;
-        }
-
-        return true;
     }
 
-    private static bool TryPublicizeField(FieldDefinition field)
+    private static void PublicizeAccessor(MethodDefinition method, bool allowVirtual)
     {
-        if (IsCompilerGenerated(field))
-        {
-            return false;
-        }
-
-        bool shouldPublicize =
-            field.IsPrivate
-            || field.IsAssembly
-            || field.IsFamily
-            || field.IsFamilyOrAssembly
-            || field.IsFamilyAndAssembly;
-
-        if (shouldPublicize)
-        {
-            field.IsPublic = true;
-        }
-
-        return shouldPublicize;
-    }
-
-    private static bool TryPublicizeMethod(MethodDefinition method, bool force = false)
-    {
-        if (!force && (IsCompilerGenerated(method) || method.IsVirtual))
-        {
-            return false;
-        }
-
-        bool shouldPublicize =
-            method.IsPrivate
-            || method.IsAssembly
-            || method.IsFamily
-            || method.IsFamilyOrAssembly
-            || method.IsFamilyAndAssembly;
-
-        if (shouldPublicize)
-        {
+        if (method is not null && (allowVirtual || !method.IsVirtual))
             method.IsPublic = true;
-        }
-
-        return shouldPublicize;
     }
 
-    private static bool TryPublicizeProperty(PropertyDefinition property)
+    private bool IsIncluded(IMemberDefinition member)
     {
-        if (IsCompilerGenerated(property))
-        {
+        if (!assemblyRule.IncludeVirtualMembers && member is MethodDefinition { IsVirtual: true })
             return false;
-        }
 
-        if (property.GetMethod is MethodDefinition getter)
-        {
-            TryPublicizeMethod(getter, force: true);
-        }
+        if (assemblyRule.IncludeCompilerGeneratedMembers)
+            return true;
 
-        if (property.SetMethod is MethodDefinition setter)
-        {
-            TryPublicizeMethod(setter, force: true);
-        }
-
-        return true;
-    }
-
-    private static bool IsCompilerGenerated(IMemberDefinition member)
-    {
-        string compilerGenerated = "System.Runtime.CompilerServices.CompilerGeneratedAttribute";
-        return member.CustomAttributes.Any(attr =>
-            attr.AttributeType.FullName == compilerGenerated
-        );
+        const string generated = "System.Runtime.CompilerServices.CompilerGeneratedAttribute";
+        return !member.CustomAttributes.Any(attr => attr.AttributeType.FullName == generated);
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Pulsar.Protocol.Compiler;
 
 namespace Pulsar.Compiler;
 
@@ -12,6 +13,11 @@ public interface ICompilerFactory : IDisposable
 public interface ICompiler
 {
     void Load(Stream s, string name, string embedFile = null);
-    byte[] Compile(string assemblyName, out byte[] symbols);
     void TryAddDependency(string dll);
+    byte[] Compile(
+        string assemblyName,
+        PublicizeRule[] publicize,
+        PublicizeRule[] doNotPublicize,
+        out byte[] symbols
+    );
 }

@@ -2,7 +2,10 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Xml.Serialization;
+using Newtonsoft.Json;
 using Pulsar.Compiler;
+using Pulsar.Protocol.Compiler;
 using Pulsar.Shared.Assets;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Network;
@@ -17,6 +20,12 @@ public abstract class SourcePlugin : PluginData
     public string DotNetBuild { get; set; }
 
     public NuGetPackageList NuGetReferences { get; set; }
+
+    [XmlElement("Publicize")]
+    public PublicizeRule[] Publicize { get; set; }
+
+    [XmlElement("DoNotPublicize")]
+    public PublicizeRule[] DoNotPublicize { get; set; }
 
     private protected Assembly LoadAssembly(string fingerprint, Action<PluginCache> build)
     {
@@ -61,6 +70,11 @@ public abstract class SourcePlugin : PluginData
             string host = Assembly.GetEntryAssembly().Location;
             string game = ConfigManager.Instance.GameDir;
             fingerprint = Tools.GetStringHash($"{fingerprint}\n{project}\n{host}\n{game}");
+        }
+        else if (Publicize is not null || DoNotPublicize is not null)
+        {
+            string rules = JsonConvert.SerializeObject(new { Publicize, DoNotPublicize });
+            fingerprint = Tools.GetStringHash(fingerprint + rules);
         }
 
         foreach (var dependency in References.Values.OrderBy(x => x.Id, StringComparer.Ordinal))
@@ -126,7 +140,7 @@ public abstract class SourcePlugin : PluginData
 
         SplashManager.Instance?.SetBarValue(1);
         string assemblyName = Path.GetFileName(cache.RootDirectory);
-        byte[] data = compiler.Compile(assemblyName, out byte[] symbols);
+        byte[] data = compiler.Compile(assemblyName, Publicize, DoNotPublicize, out byte[] symbols);
         string binDir = cache.BinDirectory;
         Directory.CreateDirectory(binDir);
         File.WriteAllBytes(cache.DllFile, data);

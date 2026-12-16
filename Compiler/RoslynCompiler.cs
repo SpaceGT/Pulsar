@@ -14,7 +14,6 @@ namespace Pulsar.Compiler;
 internal class RoslynCompiler(CompileRequest request)
 {
     private readonly List<Source> source = [];
-    private readonly PublicizedAssemblies publicizedAssemblies = new();
     private readonly Dictionary<string, MetadataReference> customReferences = new(
         StringComparer.OrdinalIgnoreCase
     );
@@ -26,13 +25,7 @@ internal class RoslynCompiler(CompileRequest request)
 
         var references = RoslynReferences
             .Instance.AllReferences.Where(kv => !customReferences.ContainsKey(kv.Key))
-            .Select(kv =>
-                publicizedAssemblies.PublicizeReferenceIfRequired(
-                    request.AssemblyName,
-                    kv.Key,
-                    kv.Value
-                )
-            )
+            .Select(kv => kv.Value)
             .Concat(customReferences.Values);
 
         CSharpCompilation compilation = CSharpCompilation.Create(
@@ -47,6 +40,8 @@ internal class RoslynCompiler(CompileRequest request)
                 allowUnsafe: true
             )
         );
+
+        compilation = RoslynPublicizer.Apply(compilation, request);
 
         using MemoryStream pdb = new();
         using MemoryStream ms = new();
@@ -88,11 +83,7 @@ internal class RoslynCompiler(CompileRequest request)
             .WithPreprocessorSymbols(request.Flags ?? []);
 
         foreach (SourceFile file in request.Sources ?? [])
-        {
-            Source item = new(file, options);
-            source.Add(item);
-            publicizedAssemblies.InspectSource(item.SourceText);
-        }
+            source.Add(new(file, options));
     }
 
     private void LoadReferences()
@@ -155,23 +146,22 @@ internal class RoslynCompiler(CompileRequest request)
         public string Name { get; }
         public SyntaxTree Tree { get; }
         public EmbeddedText Text { get; }
-        public SourceText SourceText { get; }
 
         public Source(SourceFile source, CSharpParseOptions options)
         {
             Name = source.Name;
             bool includeText = source.EmbedFile is not null;
             using MemoryStream stream = new(source.Data ?? []);
-            SourceText = SourceText.From(stream, canBeEmbedded: includeText);
+            SourceText text = SourceText.From(stream, canBeEmbedded: includeText);
 
             if (includeText)
             {
-                Text = EmbeddedText.FromSource(source.EmbedFile, SourceText);
-                Tree = CSharpSyntaxTree.ParseText(SourceText, options, source.EmbedFile);
+                Text = EmbeddedText.FromSource(source.EmbedFile, text);
+                Tree = CSharpSyntaxTree.ParseText(text, options, source.EmbedFile);
             }
             else
             {
-                Tree = CSharpSyntaxTree.ParseText(SourceText, options);
+                Tree = CSharpSyntaxTree.ParseText(text, options);
             }
         }
     }

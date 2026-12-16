@@ -250,7 +250,12 @@ file class CompilerClient(CompilerFactory factory, bool debugBuild, string[] fla
         );
     }
 
-    public byte[] Compile(string assemblyName, out byte[] symbols)
+    public byte[] Compile(
+        string assemblyName,
+        PublicizeRule[] publicize,
+        PublicizeRule[] doNotPublicize,
+        out byte[] symbols
+    )
     {
         CompileRequest request = new()
         {
@@ -259,6 +264,8 @@ file class CompilerClient(CompilerFactory factory, bool debugBuild, string[] fla
             Flags = flags,
             Sources = [.. sourceFiles],
             References = [.. privateReferenceFiles],
+            Publicize = publicize,
+            DoNotPublicize = doNotPublicize,
         };
 
         CompileResponse response = factory.Compile(request);

@@ -42,6 +42,8 @@ public class FolderPlugin : SourcePlugin
 
         DotNetBuild = plugin.DotNetBuild;
         NuGetReferences = plugin.NuGetReferences;
+        Publicize = plugin.Publicize;
+        DoNotPublicize = plugin.DoNotPublicize;
     }
 
     public override void LoadData(PluginDataConfig config)
