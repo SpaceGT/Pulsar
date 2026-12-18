@@ -105,7 +105,6 @@ internal class RoslynCompiler(CompileRequest request)
                 MetadataReference reference = MetadataReference.CreateFromFile(dll);
                 if (reference is not null)
                 {
-                    LogFile.WriteLine($"Custom compiler reference: {Path.GetFileName(dll)}");
                     string assemblyName = AssemblyName.GetAssemblyName(dll).Name;
                     customReferences[assemblyName] = reference;
                 }
