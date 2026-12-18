@@ -215,12 +215,4 @@ public class PrebuiltPlugin : PluginData
 
         return !valid || !cache.TryReuse(etag);
     }
-
-    public override void UpdateProfile(Profile draft, bool enabled)
-    {
-        base.UpdateProfile(draft, enabled);
-
-        if (enabled)
-            draft.Local.Add(Id);
-    }
 }

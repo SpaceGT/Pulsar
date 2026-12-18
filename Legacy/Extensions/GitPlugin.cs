@@ -1,7 +1,6 @@
 ﻿using System;
 using Pulsar.Legacy.Screens;
 using Pulsar.Shared;
-using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 using Sandbox.Graphics.GUI;
 
@@ -22,7 +21,7 @@ internal static class GitPluginExtensions
             return;
         }
 
-        var draftConfig = (GitHubPluginConfig)screen.draft.GetData(gitPlugin.Id);
+        var draftConfig = screen.draft.GetPlugin(gitPlugin.Id);
 
         MyGuiControlCombobox versionDropdown = new();
         versionDropdown.AddItem(-1, "Default");

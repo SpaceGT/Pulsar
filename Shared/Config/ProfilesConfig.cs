@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml;
+using System.Xml.Linq;
+using System.Xml.Schema;
 using System.Xml.Serialization;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared.Arguments;
@@ -19,30 +21,75 @@ public class ProfilesConfig(string folderPath)
     public Profile Current { get; set; }
     public IEnumerable<Profile> Profiles => profiles.Values;
 
+    public bool Apply(Profile draft, PluginList list)
+    {
+        var plugins = list.PluginsById;
+        bool changed =
+            Current.WorldModsPosition != draft.WorldModsPosition
+            || !Current.Mods.SequenceEqual(draft.Mods);
+
+        foreach (string id in Current.GetPluginIDs().Union(draft.GetPluginIDs()))
+        {
+            Profile.Plugin config = draft.GetPlugin(id);
+            if (Current.GetPlugin(id) == config)
+                continue;
+
+            changed = true;
+            foreach (PluginData plugin in plugins[id])
+                plugin.LoadData(config);
+        }
+
+        if (!changed)
+            return false;
+
+        foreach (Profile.Mod mod in draft.Mods)
+            list.SubscribeToItem(mod.Id.ToString());
+
+        Current = draft;
+        Save();
+        return true;
+    }
+
     public void Save(string key = null)
     {
-        Profile profile;
-        if (key is null)
-            profile = Current;
-        else
-            profile = profiles[key];
+        Profile profile = key is null ? Current : profiles[key];
 
         try
         {
-            if (!Directory.Exists(folderPath))
-                Directory.CreateDirectory(folderPath);
-
+            Directory.CreateDirectory(folderPath);
             string path = Path.Combine(folderPath, profile.Key + ".xml");
 
-            if (File.Exists(path))
-                File.Delete(path);
+            using StringWriter writer = new();
+            serializer.Serialize(writer, profile);
+            XElement root = XElement.Parse(writer.ToString(), LoadOptions.PreserveWhitespace);
 
-            using FileStream fs = File.OpenWrite(path);
-            serializer.Serialize(fs, profile);
+            AddComments(root);
+            File.WriteAllText(path, root.ToString(SaveOptions.DisableFormatting));
         }
         catch (Exception e)
         {
             LogFile.Error($"An error occurred while saving profile " + profile.Name + ": " + e);
+        }
+    }
+
+    private static void AddComments(XElement root)
+    {
+        if (ConfigManager.Instance?.List?.PluginsById is not { } plugins)
+            return;
+
+        foreach (XElement entry in root.Elements().Elements())
+        {
+            string id = (string)entry.Attribute("Id");
+            string name = plugins[id].FirstOrDefault()?.FriendlyName;
+            if (string.IsNullOrWhiteSpace(name) || name == "Unknown" || name == id)
+                continue;
+
+            name = name.Replace('\r', ' ').Replace('\n', ' ');
+            XComment comment = new($" {name} ");
+            if (entry.IsEmpty)
+                entry.AddAfterSelf(" ", comment);
+            else
+                entry.AddFirst(" ", comment);
         }
     }
 
@@ -200,15 +247,62 @@ public class ProfilesConfig(string folderPath)
         if (!File.Exists(file))
             return null;
 
-        using FileStream fs = File.OpenRead(file);
-
         try
         {
-            return (Profile)serializer.Deserialize(fs);
+            XElement root = XElement.Load(file);
+            if (root.Element("Mods") is null)
+                return null;
+
+            if (root.Element("Plugins") is not null)
+            {
+                using XmlReader reader = root.CreateReader();
+                return (Profile)serializer.Deserialize(reader);
+            }
+
+            return ReadLegacyProfile(root);
         }
         catch (XmlException) { }
         catch (InvalidOperationException) { }
+        catch (FormatException) { }
 
         return null;
+    }
+
+    private static Profile ReadLegacyProfile(XElement root)
+    {
+        XNamespace xsi = XmlSchema.InstanceNamespace;
+        if (root.Name != "Profile" || (bool?)root.Attribute(xsi + "nil") == true)
+            return null;
+
+        Profile profile = new((string)root.Element("Name"));
+        foreach (XElement mod in root.Element("Mods").Elements("unsignedLong"))
+        {
+            if (!ulong.TryParse(mod.Value, out ulong id))
+                throw new FormatException();
+
+            profile.Mods.Add(new() { Id = id });
+        }
+
+        profile.Mods = [.. profile.Mods.Distinct()];
+
+        IEnumerable<XElement> Entries(string name) =>
+            (root.Element(name) ?? throw new FormatException()).Elements();
+
+        foreach (XElement entry in Entries("GitHub"))
+        {
+            Profile.Plugin config = profile.AddPlugin((string)entry.Element("Id"));
+            config.SelectedVersion = (string)entry.Element("SelectedVersion");
+        }
+
+        foreach (XElement entry in Entries("DevFolder"))
+        {
+            Profile.Plugin config = profile.AddPlugin((string)entry.Element("Id"));
+            config.DebugBuild = (bool?)entry.Element("DebugBuild") ?? true;
+        }
+
+        foreach (XElement entry in Entries("Local"))
+            profile.AddPlugin(entry.Value);
+
+        return profile;
     }
 }

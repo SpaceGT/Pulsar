@@ -6,7 +6,6 @@ using System.Reflection;
 using LibGit2Sharp;
 using Pulsar.Compiler;
 using Pulsar.Shared.Assets;
-using Pulsar.Shared.Config;
 using Pulsar.Shared.Splash;
 
 namespace Pulsar.Shared.Data;
@@ -14,7 +13,7 @@ namespace Pulsar.Shared.Data;
 public class FolderPlugin : SourcePlugin
 {
     public override bool IsLocal => true;
-    private LocalFolderConfig settings;
+    private bool debug = true;
 
     public string Folder;
 
@@ -27,8 +26,6 @@ public class FolderPlugin : SourcePlugin
 
         if (file is not null)
             ReadDataFile(Path.Combine(Folder, file), LoadDescriptor);
-
-        settings = new() { Id = Id };
     }
 
     private void LoadDescriptor(SourcePlugin plugin)
@@ -45,12 +42,9 @@ public class FolderPlugin : SourcePlugin
         DoNotPublicize = plugin.DoNotPublicize;
     }
 
-    public override void LoadData(PluginDataConfig config)
+    public override void LoadData(Profile.Plugin config)
     {
-        if (config is not LocalFolderConfig folderConfig)
-            return;
-
-        settings = Tools.DeepCopy(folderConfig);
+        debug = config?.DebugBuild ?? true;
     }
 
     public override Assembly GetAssembly()
@@ -58,7 +52,6 @@ public class FolderPlugin : SourcePlugin
         if (!Directory.Exists(Folder))
             throw new DirectoryNotFoundException("Unable to find directory '" + Folder + "'");
 
-        bool debug = settings.DebugBuild;
         if (DotNetBuild is not null)
             return LoadAssembly(Folder, cache => BuildProject(cache, Folder, debug));
 
@@ -171,14 +164,6 @@ public class FolderPlugin : SourcePlugin
                 return true;
 
         return false;
-    }
-
-    public override void UpdateProfile(Profile draft, bool enabled)
-    {
-        base.UpdateProfile(draft, enabled);
-
-        if (enabled)
-            draft.DevFolder.Add(new() { Id = Id });
     }
 
     private string GetRelativePath(string file) => Tools.GetRelativePath(Folder, file) ?? file;

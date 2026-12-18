@@ -111,22 +111,12 @@ internal class PluginViewModel : AttachedViewModel
         }
     }
 
-    public PluginDataConfig PluginConfig
-    {
-        get => draft.GetData(PluginData.Id);
-    }
+    public Profile.Plugin PluginConfig => draft.GetPlugin(PluginData.Id);
 
     public bool DebugBuild
     {
-        get =>
-            (PluginConfig as LocalFolderConfig is null)
-                ? false
-                : (PluginConfig as LocalFolderConfig).DebugBuild;
-        set
-        {
-            if (PluginConfig as LocalFolderConfig is not null)
-                (PluginConfig as LocalFolderConfig).DebugBuild = value;
-        }
+        get => PluginConfig?.DebugBuild ?? false;
+        set => PluginConfig?.DebugBuild = value;
     }
 
     public bool IsHidden => PluginData.Hidden;

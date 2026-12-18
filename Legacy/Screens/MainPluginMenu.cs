@@ -515,14 +515,8 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
     {
         CloseScreen();
 
-        if (!SyncPluginConfigs())
+        if (!profiles.Apply(draft, pluginList))
             return;
-
-        foreach (string id in draft.GetPluginIDs())
-            pluginList.SubscribeToItem(id);
-
-        profiles.Current = draft;
-        profiles.Save();
 
         MyGuiScreenMessageBox restartDialog = MyGuiSandbox.CreateMessageBox(
             MyMessageBoxStyleEnum.Info,
@@ -539,45 +533,6 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
     {
         if (result == MyGuiScreenMessageBox.ResultEnum.YES)
             LoaderTools.AskToRestart();
-    }
-
-    private bool SyncPluginConfigs()
-    {
-        Profile current = profiles.Current;
-        bool hasDiff = false;
-
-        foreach (string id in current.GetPluginIDs().Concat(draft.GetPluginIDs()))
-        {
-            PluginDataConfig cConfig = current.GetData(id);
-            PluginDataConfig dConfig = draft.GetData(id);
-
-            // Prebuilt and Mod plugins lack a config
-            // FIXME: The diff check would have "just worked" if they did
-            if (cConfig is null && dConfig is null)
-            {
-                hasDiff |= current.Local.Contains(id) != draft.Local.Contains(id);
-
-                if (ulong.TryParse(id, out ulong wId))
-                    hasDiff |= current.Mods.Contains(wId) != draft.Mods.Contains(wId);
-
-                continue;
-            }
-
-            bool diff = cConfig is null || dConfig is null;
-
-            if (cConfig is GitHubPluginConfig cGitHub && dConfig is GitHubPluginConfig dGitHub)
-                diff |= cGitHub.SelectedVersion != dGitHub.SelectedVersion;
-
-            if (cConfig is LocalFolderConfig cFolder && dConfig is LocalFolderConfig dFolder)
-                diff |= cFolder.DebugBuild != dFolder.DebugBuild;
-
-            if (diff && pluginList.TryGetPlugin(id, out PluginData plugin))
-                plugin.LoadData(dConfig);
-
-            hasDiff |= diff;
-        }
-
-        return hasDiff;
     }
 
     #endregion

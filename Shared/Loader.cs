@@ -213,10 +213,8 @@ public class Loader
     // all of which got loaded since a failed core plugin exits Pulsar
     public string[] GetTrackablePluginIds()
     {
-        var plugins = ConfigManager.Instance.List.Where(plugin => !plugin.IsLocal);
-        var ids = profiles
-            .Current.GetPluginIDs(false)
-            .Intersect(plugins.Select(plugin => plugin.Id));
+        var plugins = ConfigManager.Instance.List[profiles.Current];
+        var ids = plugins.Where(plugin => !plugin.IsLocal).Select(plugin => plugin.Id);
         return [.. ids.Union(corePluginIds)];
     }
 

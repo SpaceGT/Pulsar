@@ -1,6 +1,5 @@
 using System;
 using Avalonia.Controls;
-using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.PluginDetailsScreen.Controls;
@@ -16,42 +15,23 @@ public partial class GithubPluginControls : UserControl
     {
         base.OnDataContextChanged(e);
 
-        if ((PluginDetailsScreenViewModel)DataContext == null)
+        if (DataContext is not PluginDetailsScreenViewModel model)
             return;
 
-        if (((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData is not GitPlugin)
+        if (model.Plugin.PluginData is not GitPlugin { AlternateVersions: { } versions })
             return;
 
-        if (
-            (
-                (GitPlugin)((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData
-            ).AlternateVersions
-            is null
-        )
-            return;
-
-        foreach (
-            var item in (
-                (GitPlugin)((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData
-            ).AlternateVersions
-        )
+        foreach (var item in versions)
         {
             VersionSelectorBox.Items.Add(item.Name);
-            if (
-                item.Name
-                == (
-                    (GitHubPluginConfig)
-                        ((PluginDetailsScreenViewModel)DataContext).Plugin.PluginConfig
-                )?.SelectedVersion
-            )
-                VersionSelectorBox.SelectedItem = item;
+            if (item.Name == model.Plugin.PluginConfig?.SelectedVersion)
+                VersionSelectorBox.SelectedItem = item.Name;
         }
     }
 
     private void VersionSelectorBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        (
-            (GitHubPluginConfig)((PluginDetailsScreenViewModel)DataContext).Plugin.PluginConfig
-        )?.SelectedVersion = (string)VersionSelectorBox.SelectedItem;
+        var model = (PluginDetailsScreenViewModel)DataContext;
+        model.Plugin.PluginConfig?.SelectedVersion = (string)VersionSelectorBox.SelectedItem;
     }
 }

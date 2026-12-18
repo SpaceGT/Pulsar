@@ -100,7 +100,7 @@ public abstract class PluginData : IEquatable<PluginData>
     /// <summary>
     /// Loads the user settings into the plugin.
     /// </summary>
-    public virtual void LoadData(PluginDataConfig config) { }
+    public virtual void LoadData(Profile.Plugin config) { }
 
     private protected void ReadDataFile(string file, Action<SourcePlugin> load = null)
     {
@@ -459,6 +459,15 @@ public abstract class PluginData : IEquatable<PluginData>
             foreach (PluginData other in Dependencies)
                 if (!other.Dependencies.Contains(this))
                     other.UpdateProfile(profile, true);
+
+            if (this is ModPlugin mod)
+            {
+                Profile.Mod config = new() { Id = mod.WorkshopId };
+                if (!profile.Mods.Contains(config))
+                    profile.Mods.Add(config);
+            }
+            else
+                profile.AddPlugin(Id);
         }
         else
             profile.Remove(Id);

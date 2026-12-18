@@ -1,6 +1,5 @@
 ﻿using Pulsar.Legacy.Screens;
 using Pulsar.Shared;
-using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 using Sandbox.Graphics.GUI;
 
@@ -15,12 +14,12 @@ internal static class FolderPluginExtensions
         out MyGuiControlBase topControl
     )
     {
-        var draftConfig = (LocalFolderConfig)screen.draft.GetData(folderPlugin.Id);
+        var draftConfig = screen.draft.GetPlugin(folderPlugin.Id);
 
         MyGuiControlCombobox releaseDropdown = new();
         releaseDropdown.AddItem(0, "Release");
         releaseDropdown.AddItem(1, "Debug");
-        releaseDropdown.SelectItemByKey((draftConfig ?? new()).DebugBuild ? 1 : 0);
+        releaseDropdown.SelectItemByKey(draftConfig?.DebugBuild == false ? 0 : 1);
         releaseDropdown.Enabled = draftConfig is not null;
         releaseDropdown.ItemSelected += () =>
         {

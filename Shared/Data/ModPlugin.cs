@@ -68,12 +68,4 @@ public class ModPlugin : PluginData
     }
 
     public bool Exists => Directory.Exists(ModLocation) || (isLegacy && File.Exists(modLocation));
-
-    public override void UpdateProfile(Profile draft, bool enabled)
-    {
-        base.UpdateProfile(draft, enabled);
-
-        if (enabled)
-            draft.Mods.Add(WorkshopId);
-    }
 }

@@ -30,7 +30,7 @@ public class PluginList : IEnumerable<PluginData>
     private readonly Dictionary<string, PluginData> localGitPlugins = new(PathComparer);
     private readonly Dictionary<string, PluginData> folderPlugins = new(PathComparer);
 
-    private Dictionary<string, PluginData> Plugins =>
+    internal ILookup<string, PluginData> PluginsById =>
         Enumerable
             .Empty<PluginData>()
             .Concat(remoteGitPlugins.Values)
@@ -41,8 +41,10 @@ public class PluginList : IEnumerable<PluginData>
             .Concat(localPrebuiltPlugins.Values)
             .Concat(localHubPlugins.Values.SelectMany(hub => hub.Values))
             .Concat(remoteHubPlugins.Values.SelectMany(hub => hub.Values))
-            .GroupBy(plugin => plugin.Id)
-            .ToDictionary(group => group.Key, group => group.First());
+            .ToLookup(plugin => plugin.Id);
+
+    private Dictionary<string, PluginData> Plugins =>
+        PluginsById.ToDictionary(group => group.Key, group => group.First());
 
     public int Count => Plugins.Count;
 
@@ -114,12 +116,10 @@ public class PluginList : IEnumerable<PluginData>
             .Where(mod => mod.Exists && mod.IsSupportedEnvironment());
     }
 
-    private void LoadPluginData(PluginData plugin, PluginDataConfig config = null)
+    private void LoadPluginData(PluginData plugin)
     {
-        Profile current = ProfilesConfig.Current;
-        config ??= current.GetData(plugin.Id);
         plugin.Description = Tools.RemoveIndent(plugin.Description);
-        plugin.LoadData(config);
+        plugin.LoadData(ProfilesConfig.Current.GetPlugin(plugin.Id));
     }
 
     private void FindPluginGroups()

@@ -106,56 +106,5 @@ internal class PluginsScreenViewModel : ScreenViewModel
             RefreshPluginLists();
         });
 
-    public bool ApplyChanges()
-    {
-        if (!SyncPluginConfigs())
-            return false;
-
-        foreach (string id in Draft.GetPluginIDs())
-            pluginlist.SubscribeToItem(id);
-
-        profiles.Current = Draft;
-        profiles.Save();
-
-        return true;
-    }
-
-    public bool SyncPluginConfigs()
-    {
-        Profile current = profiles.Current;
-        bool hasDiff = false;
-
-        foreach (string id in current.GetPluginIDs().Concat(Draft.GetPluginIDs()))
-        {
-            PluginDataConfig cConfig = current.GetData(id);
-            PluginDataConfig dConfig = Draft.GetData(id);
-
-            // Prebuilt and Mod plugins lack a config
-            // FIXME: The diff check would have "just worked" if they did
-            if (cConfig is null && dConfig is null)
-            {
-                hasDiff |= current.Local.Contains(id) != Draft.Local.Contains(id);
-
-                if (ulong.TryParse(id, out ulong wId))
-                    hasDiff |= current.Mods.Contains(wId) != Draft.Mods.Contains(wId);
-
-                continue;
-            }
-
-            bool diff = cConfig is null || dConfig is null;
-
-            if (cConfig is GitHubPluginConfig cGitHub && dConfig is GitHubPluginConfig dGitHub)
-                diff |= cGitHub.SelectedVersion != dGitHub.SelectedVersion;
-
-            if (cConfig is LocalFolderConfig cFolder && dConfig is LocalFolderConfig dFolder)
-                diff |= cFolder.DebugBuild != dFolder.DebugBuild;
-
-            if (diff && pluginlist.TryGetPlugin(id, out PluginData plugin))
-                plugin.LoadData(dConfig);
-
-            hasDiff |= diff;
-        }
-
-        return hasDiff;
-    }
+    public bool ApplyChanges() => profiles.Apply(Draft, pluginlist);
 }

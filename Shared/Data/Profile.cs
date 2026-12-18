@@ -1,6 +1,7 @@
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
-using Pulsar.Shared.Config;
+using System.Xml.Serialization;
 
 namespace Pulsar.Shared.Data;
 
@@ -9,52 +10,33 @@ public class Profile
     public string Key => Tools.CleanFileName(Name);
     public string Name { get; set; }
 
-    public HashSet<GitHubPluginConfig> GitHub { get; set; }
-    public HashSet<LocalFolderConfig> DevFolder { get; set; }
-    public HashSet<string> Local { get; set; }
-    public HashSet<ulong> Mods { get; set; }
+    [XmlArrayItem("Plugin")]
+    public List<Plugin> Plugins { get; set; } = [];
+
+    [XmlArrayItem("Mod")]
+    public List<Mod> Mods { get; set; } = [];
+
+    [DefaultValue(-1)]
+    public int WorldModsPosition { get; set; } = -1;
 
     public Profile() { }
 
     public Profile(string name)
     {
         Name = name;
-
-        GitHub = [];
-        DevFolder = [];
-        Local = [];
-        Mods = [];
     }
 
-    public IEnumerable<string> GetPluginIDs(bool includeLocal = true)
-    {
-        foreach (GitHubPluginConfig config in GitHub)
-            yield return config.Id;
-
-        foreach (ulong id in Mods)
-            yield return id.ToString();
-
-        if (!includeLocal)
-            yield break;
-
-        foreach (LocalFolderConfig config in DevFolder)
-            yield return config.Id;
-
-        foreach (string id in Local)
-            yield return id;
-    }
+    public IEnumerable<string> GetPluginIDs() =>
+        Plugins.Select(plugin => plugin.Id).Concat(Mods.Select(mod => mod.Id.ToString()));
 
     public bool Contains(string id) => GetPluginIDs().Contains(id);
 
     public string GetDescription()
     {
-        int locals = Local.Count + DevFolder.Count;
-        int plugins = GitHub.Count;
+        int plugins = Plugins.Count;
         int mods = Mods.Count;
 
         List<string> infoItems = [];
-        if (locals > 0)
-            infoItems.Add(locals > 1 ? $"{locals} local plugins" : "1 local plugin");
         if (plugins > 0)
             infoItems.Add(plugins > 1 ? $"{plugins} plugins" : "1 plugin");
         if (mods > 0)
@@ -63,19 +45,58 @@ public class Profile
         return string.Join(", ", infoItems);
     }
 
-    public PluginDataConfig GetData(string id) =>
-        (PluginDataConfig)GitHub.FirstOrDefault(x => x.Id == id)
-        ?? DevFolder.FirstOrDefault(x => x.Id == id);
+    public Plugin GetPlugin(string id) => Plugins.Find(plugin => plugin.Id == id);
+
+    internal Plugin AddPlugin(string id)
+    {
+        if (GetPlugin(id) is Plugin existing)
+            return existing;
+
+        Plugin plugin = new() { Id = id };
+        Plugins.Add(plugin);
+        return plugin;
+    }
 
     public void Remove(string id)
     {
-        GitHub.RemoveWhere(x => x.Id == id);
-        DevFolder.RemoveWhere(x => x.Id == id);
-        Local.Remove(id);
+        Plugins.RemoveAll(plugin => plugin.Id == id);
+        if (!ulong.TryParse(id, out ulong workshopId))
+            return;
 
-        if (ulong.TryParse(id, out ulong mId))
-            Mods.Remove(mId);
+        int index = Mods.FindIndex(mod => mod.Id == workshopId);
+        if (index < 0)
+            return;
+
+        Mods.RemoveAt(index);
+        if (index < WorldModsPosition)
+            WorldModsPosition--;
     }
 
-    public bool Validate() => !new object[] { Name, GitHub, DevFolder, Local, Mods }.Contains(null);
+    public bool Validate()
+    {
+        if (WorldModsPosition < -1 || WorldModsPosition > Mods.Count)
+            return false;
+
+        return Name is not null
+            && Mods.All(mod => mod is { Id: > 0 })
+            && Mods.Distinct().Count() == Mods.Count
+            && Plugins.All(plugin => !string.IsNullOrWhiteSpace(plugin?.Id))
+            && Plugins.Select(plugin => plugin.Id).Distinct().Count() == Plugins.Count;
+    }
+
+    public record Plugin
+    {
+        [XmlAttribute]
+        public string Id { get; set; }
+        public string SelectedVersion { get; set; }
+
+        [DefaultValue(true)]
+        public bool DebugBuild { get; set; } = true;
+    }
+
+    public record Mod
+    {
+        [XmlAttribute]
+        public ulong Id { get; set; }
+    }
 }

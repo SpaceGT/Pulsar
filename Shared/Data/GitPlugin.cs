@@ -6,7 +6,6 @@ using System.Xml.Serialization;
 using LibGit2Sharp;
 using Pulsar.Compiler;
 using Pulsar.Shared.Assets;
-using Pulsar.Shared.Config;
 using Pulsar.Shared.Network;
 using Pulsar.Shared.Splash;
 
@@ -17,7 +16,7 @@ public class GitPlugin : SourcePlugin
 {
     public override bool IsLocal => RepositoryUrl?.IsFile == true;
 
-    public Uri RepositoryUrl => GitRepo.GetUrl(GetSelectedVersion()?.Repo ?? RepoId);
+    public Uri RepositoryUrl => GitRepo.GetUrl(selectedVersion?.Repo ?? RepoId);
 
     public string Commit { get; set; }
 
@@ -33,7 +32,7 @@ public class GitPlugin : SourcePlugin
         set => _repoId = value;
     }
 
-    private GitHubPluginConfig settings;
+    private GitHubSource selectedVersion;
 
     public Uri GetRepositoryLink()
     {
@@ -44,29 +43,21 @@ public class GitPlugin : SourcePlugin
         return new UriBuilder(Uri.UriSchemeHttps, url.Host, -1, url.AbsolutePath).Uri;
     }
 
-    public override void LoadData(PluginDataConfig config)
+    public override void LoadData(Profile.Plugin config)
     {
-        settings = null;
-        if (config is GitHubPluginConfig githubConfig && IsValidConfig(githubConfig))
-            settings = Tools.DeepCopy(githubConfig);
-    }
+        selectedVersion = null;
+        if (string.IsNullOrWhiteSpace(config?.SelectedVersion))
+            return;
 
-    private bool IsValidConfig(GitHubPluginConfig githubConfig)
-    {
-        if (string.IsNullOrWhiteSpace(githubConfig.SelectedVersion))
-            return true;
-        if (AlternateVersions is null)
-            return false;
-        return AlternateVersions.Any(x =>
-            x.Name.Equals(githubConfig.SelectedVersion, StringComparison.OrdinalIgnoreCase)
+        selectedVersion = AlternateVersions?.FirstOrDefault(x =>
+            x.Name.Equals(config.SelectedVersion, StringComparison.OrdinalIgnoreCase)
         );
     }
 
     public override Assembly GetAssembly()
     {
-        GitHubSource selected = GetSelectedVersion();
-        string repo = selected?.Repo ?? RepoId;
-        string commit = selected?.Commit ?? Commit;
+        string repo = selectedVersion?.Repo ?? RepoId;
+        string commit = selectedVersion?.Commit ?? Commit;
 
         if (RepositoryUrl is { IsFile: true } url && !ObjectId.TryParse(commit, out _))
         {
@@ -107,15 +98,6 @@ public class GitPlugin : SourcePlugin
         return LoadAssembly(fingerprint, Build);
     }
 
-    private GitHubSource GetSelectedVersion()
-    {
-        if (settings is null || string.IsNullOrWhiteSpace(settings.SelectedVersion))
-            return null;
-        return AlternateVersions?.FirstOrDefault(x =>
-            x.Name.Equals(settings.SelectedVersion, StringComparison.OrdinalIgnoreCase)
-        );
-    }
-
     private bool AllowedSourcePath(string path)
     {
         if (!path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
@@ -143,14 +125,6 @@ public class GitPlugin : SourcePlugin
             NuGetReferences?.GetFingerprint()
         );
         return Tools.GetStringHash(context);
-    }
-
-    public override void UpdateProfile(Profile draft, bool enabled)
-    {
-        base.UpdateProfile(draft, enabled);
-
-        if (enabled)
-            draft.GitHub.Add(new() { Id = Id });
     }
 
     public class GitHubSource
