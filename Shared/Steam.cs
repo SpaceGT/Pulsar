@@ -1,12 +1,15 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.Win32;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared.Arguments;
+using Pulsar.Shared.Data;
 using Steamworks;
 
 namespace Pulsar.Shared;
@@ -32,6 +35,98 @@ public static class Steam
     }
 
     public static ulong GetSteamId() => SteamUser.GetSteamID().m_SteamID;
+
+    internal static void RequestModDetails(IReadOnlyDictionary<ulong, ModPlugin> mods, int maxAge)
+    {
+        if (!IsInitialized || mods.Count == 0)
+            return;
+
+        var ids = mods.Keys.Select(id => new PublishedFileId_t(id)).ToArray();
+        var query = SteamUGC.CreateQueryUGCDetailsRequest(ids, (uint)ids.Length);
+        if (query == UGCQueryHandle_t.Invalid)
+            return;
+
+        void OnCompleted(SteamUGCQueryCompleted_t result, bool failed)
+        {
+            try
+            {
+                if (!failed && result.m_eResult == EResult.k_EResultOK)
+                    ReadModDetails(mods, result);
+            }
+            finally
+            {
+                SteamUGC.ReleaseQueryUGCRequest(query);
+            }
+        }
+
+        SteamUGC.SetAllowCachedResponse(query, (uint)TimeSpan.FromHours(maxAge).TotalSeconds);
+        SteamUGC.SetReturnLongDescription(query, true);
+
+        var call = SteamUGC.SendQueryUGCRequest(query);
+        if (call == SteamAPICall_t.Invalid)
+            SteamUGC.ReleaseQueryUGCRequest(query);
+        else
+            CallResult<SteamUGCQueryCompleted_t>.Create(OnCompleted).Set(call);
+    }
+
+    private static void ReadModDetails(
+        IReadOnlyDictionary<ulong, ModPlugin> mods,
+        SteamUGCQueryCompleted_t result
+    )
+    {
+        Dictionary<CSteamID, List<ModPlugin>> pending = [];
+        for (uint i = 0; i < result.m_unNumResultsReturned; i++)
+        {
+            if (
+                !SteamUGC.GetQueryUGCResult(result.m_handle, i, out var item)
+                || item.m_eResult != EResult.k_EResultOK
+                || !mods.TryGetValue(item.m_nPublishedFileId.m_PublishedFileId, out ModPlugin mod)
+            )
+                continue;
+
+            string description = item.m_rgchDescription;
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                mod.Description = description;
+                string line = description.TrimStart().Split('\n')[0].TrimEnd();
+                mod.Tooltip = line.Length > 120 ? line.Substring(0, 117) + "..." : line;
+            }
+
+            CSteamID owner = new(item.m_ulSteamIDOwner);
+            if (pending.TryGetValue(owner, out List<ModPlugin> plugins))
+                plugins.Add(mod);
+            else if (SteamFriends.RequestUserInformation(owner, true))
+                pending.Add(owner, [mod]);
+            else
+                SetAuthor(mod, owner);
+        }
+
+        Callback<PersonaStateChange_t> personaChanged = null;
+
+        void OnPersonaChanged(PersonaStateChange_t change)
+        {
+            CSteamID owner = new(change.m_ulSteamID);
+            if (!pending.TryGetValue(owner, out List<ModPlugin> plugins))
+                return;
+
+            foreach (ModPlugin mod in plugins)
+                SetAuthor(mod, owner);
+
+            pending.Remove(owner);
+            if (pending.Count == 0)
+                personaChanged.Dispose();
+        }
+
+        if (pending.Count > 0)
+            personaChanged = Callback<PersonaStateChange_t>.Create(OnPersonaChanged);
+    }
+
+    private static void SetAuthor(ModPlugin mod, CSteamID owner)
+    {
+        string name = SteamFriends.GetFriendPersonaName(owner);
+        if (!string.IsNullOrWhiteSpace(name) && name != "[unknown]")
+            mod.Author = name;
+    }
 
     public static void Init(uint steamId)
     {

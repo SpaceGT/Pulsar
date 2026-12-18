@@ -2,5 +2,5 @@
 
 public class WorkshopSource : Source
 {
-    public long ID { get; set; }
+    public ulong ID { get; set; }
 }

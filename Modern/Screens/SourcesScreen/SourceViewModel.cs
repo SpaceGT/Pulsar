@@ -14,7 +14,7 @@ internal class SourceViewModel(Source config) : AttachedViewModel
     public bool IsPlugin => !IsHub && config is not WorkshopSource;
     public bool IsTrusted =>
         config is RemoteHubSource { Trusted: true } or RemoteGitSource { Trusted: true };
-    public long WorkshopId => config is WorkshopSource mod ? mod.ID : 0;
+    public ulong WorkshopId => config is WorkshopSource mod ? mod.ID : 0;
 
     public string LastCheckedText =>
         config switch

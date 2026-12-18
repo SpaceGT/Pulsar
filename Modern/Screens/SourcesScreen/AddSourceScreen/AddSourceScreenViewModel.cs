@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using Keen.VRage.UI.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
@@ -27,21 +26,7 @@ internal class AddSourceScreenViewModel : ScreenViewModel
     public string MetadataFile { get; set; } = "PluginHub.xml";
     public string Url { get; set; } = string.Empty;
     public string Sha256 { get; set; } = string.Empty;
-    public string SteamId
-    {
-        get;
-        set
-        {
-            string text = value;
-            if (text.All(c => char.IsDigit(c)))
-            {
-                field = text;
-                return;
-            }
-
-            field = string.Concat(text.Where(char.IsNumber));
-        }
-    } = string.Empty;
+    public string SteamId { get; set; } = string.Empty;
 
     public bool IsRequiredFieldsEmpty
     {
@@ -58,7 +43,8 @@ internal class AddSourceScreenViewModel : ScreenViewModel
                 SourceType.LocalGit => !Directory.Exists(Repository),
                 SourceType.RemotePrebuilt => string.IsNullOrWhiteSpace(Url),
                 SourceType.Mod => string.IsNullOrWhiteSpace(DisplayName)
-                    || string.IsNullOrWhiteSpace(SteamId),
+                    || !ulong.TryParse(SteamId, out ulong id)
+                    || id == 0,
 
                 _ => false,
             };
@@ -142,7 +128,7 @@ internal class AddSourceScreenViewModel : ScreenViewModel
                 WorkshopSource source = new()
                 {
                     Name = DisplayName,
-                    ID = long.Parse(SteamId),
+                    ID = ulong.Parse(SteamId),
                     Enabled = true,
                 };
                 parentVm.AddMod(source);

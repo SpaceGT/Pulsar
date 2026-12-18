@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using System.Text;
 using Pulsar.Shared.Config;
 using Sandbox.Graphics.GUI;
@@ -78,32 +77,24 @@ internal class AddWorkshopModMenu(Action<WorkshopSource> onAdd)
                 idLabel.PositionY + idLabel.Size.Y + GuiSpacing
             )
         );
-        IdInput.TextChanged += TextSanitizer;
 
         Controls.Add(idLabel);
         Controls.Add(IdInput);
     }
 
-    private void TextSanitizer(MyGuiControlTextbox textBox)
-    {
-        string text = textBox.Text;
-        if (text.All(c => char.IsDigit(c)))
-            return;
-
-        textBox.Text = string.Concat(text.Where(char.IsNumber));
-    }
-
     private void OnAddClick()
     {
-        if (IdInput.Text.Length == 0)
-        {
+        if (
+            string.IsNullOrWhiteSpace(NameInput.Text)
+            || !ulong.TryParse(IdInput.Text, out ulong id)
+            || id == 0
+        )
             return;
-        }
 
         WorkshopSource source = new()
         {
             Name = NameInput.Text,
-            ID = long.Parse(IdInput.Text),
+            ID = id,
             Enabled = true,
         };
 

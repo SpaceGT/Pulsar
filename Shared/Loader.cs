@@ -33,6 +33,7 @@ public class Loader
 
         splash = SplashManager.Instance;
 
+        manager.List.RequestModDetails();
         LogEnabledPlugins();
 
         StatsClient.BaseUrl = statsServer;

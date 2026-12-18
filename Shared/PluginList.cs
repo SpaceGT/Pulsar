@@ -23,7 +23,7 @@ public class PluginList : IEnumerable<PluginData>
     private readonly Dictionary<string, Dictionary<string, PluginData>> localHubPlugins = new(
         PathComparer
     );
-    private readonly Dictionary<string, PluginData> modPlugins = [];
+    private readonly Dictionary<ulong, ModPlugin> modPlugins = [];
     private readonly Dictionary<string, PluginData> remotePrebuiltPlugins = [];
     private readonly Dictionary<string, PluginData> remoteGitPlugins = [];
     private readonly Dictionary<string, PluginData> localPrebuiltPlugins = new(PathComparer);
@@ -206,18 +206,17 @@ public class PluginList : IEnumerable<PluginData>
 
     private void AddMod(WorkshopSource source)
     {
-        // TODO: Support fetching mod metadata from Steam
-
-        ModPlugin modPlugin = new()
+        modPlugins[source.ID] = new ModPlugin
         {
             Id = source.ID.ToString(),
             FriendlyName = source.Name,
             Author = "Unknown",
             Source = "Workshop Mod",
         };
-
-        modPlugins[modPlugin.Id] = modPlugin;
     }
+
+    internal void RequestModDetails() =>
+        Steam.RequestModDetails(modPlugins, SourcesConfig.MaxSourceAge);
 
     private void AddRemotePrebuilt(RemotePrebuiltSource source)
     {
@@ -293,14 +292,12 @@ public class PluginList : IEnumerable<PluginData>
             if (source.Enabled)
                 AddRemotePrebuilt(source);
 
+        modPlugins.Clear();
         foreach (WorkshopSource source in SourcesConfig.WorkshopSources)
             if (source.Enabled)
                 AddMod(source);
-            else
-                modPlugins.Remove(source.ID.ToString());
-        foreach (string source in new List<string>(modPlugins.Keys))
-            if (!SourcesConfig.WorkshopSources.Any(x => x.ID.ToString() == source))
-                modPlugins.Remove(source);
+
+        RequestModDetails();
     }
 
     public void UpdateLocalList()
