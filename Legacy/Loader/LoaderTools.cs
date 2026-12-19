@@ -19,7 +19,7 @@ using VRage.Utils;
 
 namespace Pulsar.Legacy.Loader;
 
-public static class LoaderTools
+internal static class LoaderTools
 {
     private const string ContinueArg = "-continue";
     private const string DebugArg = "-debug";
@@ -131,7 +131,7 @@ public static class LoaderTools
         MyPlugins.Unload();
     }
 
-    public static void Restart(bool autoRejoin = false, bool? debugger = null)
+    private static void Restart(bool autoRejoin = false, bool? debugger = null)
     {
         SaveTextureCache();
         Shared.Launcher.ReleaseInstanceLock();
@@ -161,7 +161,7 @@ public static class LoaderTools
         Process.Start(startInfo);
     }
 
-    internal static void SaveTextureCache()
+    public static void SaveTextureCache()
     {
         try
         {

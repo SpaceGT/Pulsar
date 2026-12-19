@@ -12,18 +12,18 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatchCategory("Early")]
 internal static class Patch_Rewriter
 {
-    internal static readonly ConcurrentDictionary<PluginInstance, MethodInfo> Methods = new();
+    public static readonly ConcurrentDictionary<PluginInstance, MethodInfo> Methods = new();
 
     [ThreadStatic]
     private static MyApiTarget? target;
 
     [HarmonyPatch(typeof(MyScriptCompiler), nameof(MyScriptCompiler.Compile))]
     [HarmonyPrefix]
-    private static void CaptureTarget(MyApiTarget target) => Patch_Rewriter.target = target;
+    public static void CaptureTarget(MyApiTarget target) => Patch_Rewriter.target = target;
 
     [HarmonyPatch(typeof(MyScriptCompiler), "CreateCompilation")]
     [HarmonyPostfix]
-    private static void RewriteScript(ref CSharpCompilation __result)
+    public static void RewriteScript(ref CSharpCompilation __result)
     {
         MyApiTarget current = target ?? MyApiTarget.None;
         target = null;
@@ -32,7 +32,7 @@ internal static class Patch_Rewriter
 
     [HarmonyPatch(typeof(MyVSCompiler), nameof(MyVSCompiler.Compile))]
     [HarmonyPostfix]
-    private static void RewriteVisualScript(bool __result, ref CSharpCompilation ___m_compilation)
+    public static void RewriteVisualScript(bool __result, ref CSharpCompilation ___m_compilation)
     {
         if (__result)
             ___m_compilation = Rewrite(___m_compilation, MyApiTarget.None);

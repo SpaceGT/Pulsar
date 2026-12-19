@@ -18,7 +18,7 @@ public class ProfilesConfig(string folderPath)
     private readonly XmlSerializer serializer = new(typeof(Profile));
     private readonly Dictionary<string, Profile> profiles = [];
 
-    public Profile Current { get; set; }
+    public Profile Current { get; private set; }
     public IEnumerable<Profile> Profiles => profiles.Values;
 
     public bool Apply(Profile draft, PluginList list)
@@ -50,7 +50,35 @@ public class ProfilesConfig(string folderPath)
         return true;
     }
 
-    public void Save(string key = null)
+    public bool Exists(string key) => profiles.ContainsKey(key) || key == currentKey;
+
+    public void Add(Profile profile)
+    {
+        profiles[profile.Key] = profile;
+        Save(profile.Key);
+    }
+
+    public void Remove(string key)
+    {
+        profiles.Remove(key);
+        string path = Path.Combine(folderPath, key + ".xml");
+        File.Delete(path);
+    }
+
+    public void Rename(string key, string newName)
+    {
+        Profile profile = profiles[key];
+        profiles.Remove(key);
+
+        File.Delete(Path.Combine(folderPath, key + ".xml"));
+
+        profile.Name = newName;
+        profiles[profile.Key] = profile;
+
+        Save(profile.Key);
+    }
+
+    private void Save(string key = null)
     {
         Profile profile = key is null ? Current : profiles[key];
 
@@ -93,35 +121,7 @@ public class ProfilesConfig(string folderPath)
         }
     }
 
-    public bool Exists(string key) => profiles.ContainsKey(key) || key == currentKey;
-
-    public void Add(Profile profile)
-    {
-        profiles[profile.Key] = profile;
-        Save(profile.Key);
-    }
-
-    public void Remove(string key)
-    {
-        profiles.Remove(key);
-        string path = Path.Combine(folderPath, key + ".xml");
-        File.Delete(path);
-    }
-
-    public void Rename(string key, string newName)
-    {
-        Profile profile = profiles[key];
-        profiles.Remove(key);
-
-        File.Delete(Path.Combine(folderPath, key + ".xml"));
-
-        profile.Name = newName;
-        profiles[profile.Key] = profile;
-
-        Save(profile.Key);
-    }
-
-    public static ProfilesConfig Load(string mainDirectory)
+    internal static ProfilesConfig Load(string mainDirectory)
     {
         LogFile.WriteLine("Loading profiles");
 

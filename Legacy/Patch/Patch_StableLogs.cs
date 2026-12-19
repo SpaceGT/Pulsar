@@ -10,9 +10,9 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatch(typeof(MyLog), "GetLogName")]
 internal class Patch_StableLogs
 {
-    private static bool Prepare() => Flags.Current.StableLogs;
+    public static bool Prepare() => Flags.Current.StableLogs;
 
-    private static bool Prefix(string appName, ref StringBuilder __result)
+    public static bool Prefix(string appName, ref StringBuilder __result)
     {
         __result = new StringBuilder(appName).Append(".log");
         return false;

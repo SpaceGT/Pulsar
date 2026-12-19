@@ -7,7 +7,7 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Early")]
 [HarmonyPatch(typeof(MyDefinitionErrors), "Add")]
-public static class Patch_MyDefinitionErrors
+internal static class Patch_MyDefinitionErrors
 {
     public static bool Prefix(MyModContext context, string message)
     {

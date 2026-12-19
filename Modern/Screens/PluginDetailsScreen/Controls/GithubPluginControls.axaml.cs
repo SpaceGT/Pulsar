@@ -4,7 +4,7 @@ using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.PluginDetailsScreen.Controls;
 
-public partial class GithubPluginControls : UserControl
+internal partial class GithubPluginControls : UserControl
 {
     public GithubPluginControls()
     {

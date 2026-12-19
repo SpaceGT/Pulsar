@@ -49,7 +49,7 @@ public sealed class PluginAsset
     public PluginAssetPlacement EffectivePlacement =>
         Reference ? PluginAssetPlacement.Bin : Placement;
 
-    public bool IsSupportedEnvironment() => Tools.IsSupportedEnvironment(Runtimes, Platforms);
+    internal bool IsSupportedEnvironment() => Tools.IsSupportedEnvironment(Runtimes, Platforms);
 
     internal string GetOutputFileName()
     {

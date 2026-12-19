@@ -3,13 +3,12 @@ using Newtonsoft.Json.Linq;
 
 namespace Pulsar.Shared.Network;
 
-public static class GitHub
+internal static class GitHub
 {
     // Optional GitHub PAT to lift the anonymous rate limit
-    public static string Token { get; set; } =
-        Environment.GetEnvironmentVariable("PULSAR_GITHUB_TOKEN");
+    public static string Token { get; } = Environment.GetEnvironmentVariable("PULSAR_GITHUB_TOKEN");
 
-    internal static bool IsTokenHost(Uri uri) =>
+    public static bool IsTokenHost(Uri uri) =>
         uri.Scheme == Uri.UriSchemeHttps && uri.Host is "api.github.com" or "codeload.github.com";
 
     private const string ReleaseInfo = "https://api.github.com/repos/{0}/releases";

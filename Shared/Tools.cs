@@ -27,9 +27,10 @@ public interface IExternalTools
 
 public static class Tools
 {
-    public static IExternalTools External { get; private set; }
-    public static ICompilerFactory Compiler { get; private set; }
-    public static InterfaceClient Interface { get; private set; }
+    internal static ICompilerFactory Compiler { get; private set; }
+    internal static InterfaceClient Interface { get; private set; }
+
+    private static IExternalTools External { get; set; }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr GetModuleHandle(string moduleName);
@@ -48,7 +49,7 @@ public static class Tools
         Compiler = compiler;
     }
 
-    public static bool IsManagedDll(string file)
+    internal static bool IsManagedDll(string file)
     {
         bool isDll = Path.GetExtension(file).Equals(".dll", StringComparison.OrdinalIgnoreCase);
         if (!File.Exists(file) || !isDll)
@@ -65,29 +66,6 @@ public static class Tools
         }
     }
 
-    public static string GetFileHash(string file)
-    {
-        using var sha = SHA256.Create();
-        using FileStream fileStream = new(file, FileMode.Open, FileAccess.Read);
-        return GetHash(fileStream, sha);
-    }
-
-    public static string GetStringHash(string text)
-    {
-        using var sha = SHA256.Create();
-        using MemoryStream memory = new(Encoding.UTF8.GetBytes(text));
-        return GetHash(memory, sha);
-    }
-
-    public static string GetHash(Stream input, HashAlgorithm hash)
-    {
-        byte[] data = hash.ComputeHash(input);
-        StringBuilder sb = new(2 * data.Length);
-        foreach (byte b in data)
-            sb.AppendFormat("{0:x2}", b);
-        return sb.ToString();
-    }
-
     public static string GetFolderHash(string folderPath, string glob = "*")
     {
         if (!Directory.Exists(folderPath))
@@ -102,6 +80,29 @@ public static class Tools
             hashBuilder.Append(GetFileHash(path));
 
         return GetStringHash(hashBuilder.ToString());
+    }
+
+    internal static string GetFileHash(string file)
+    {
+        using var sha = SHA256.Create();
+        using FileStream fileStream = new(file, FileMode.Open, FileAccess.Read);
+        return GetHash(fileStream, sha);
+    }
+
+    internal static string GetStringHash(string text)
+    {
+        using var sha = SHA256.Create();
+        using MemoryStream memory = new(Encoding.UTF8.GetBytes(text));
+        return GetHash(memory, sha);
+    }
+
+    private static string GetHash(Stream input, HashAlgorithm hash)
+    {
+        byte[] data = hash.ComputeHash(input);
+        StringBuilder sb = new(2 * data.Length);
+        foreach (byte b in data)
+            sb.AppendFormat("{0:x2}", b);
+        return sb.ToString();
     }
 
     public static string GetRepoName(string repo)
@@ -333,7 +334,7 @@ public static class Tools
         return text;
     }
 
-    public static string RemoveIndent(string value)
+    internal static string RemoveIndent(string value)
     {
         if (string.IsNullOrEmpty(value))
             return value;
@@ -380,12 +381,6 @@ public static class Tools
 #endif
     public static bool IsWindows() => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 
-    public static bool IsMono() => Type.GetType("Mono.Runtime") is not null;
-
-    public static string RuntimeIdentifier =>
-        (IsWindows() ? "win-" : "linux-")
-        + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
-
     public static string Platform =>
         IsProton() ? "Proton"
         : IsWindows() ? "Windows"
@@ -397,6 +392,12 @@ public static class Tools
 #else
             : "CoreCLR";
 #endif
+
+    internal static bool IsMono() => Type.GetType("Mono.Runtime") is not null;
+
+    internal static string RuntimeIdentifier =>
+        (IsWindows() ? "win-" : "linux-")
+        + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
 
     public static IEnumerable<string> GetCompilationSymbols(bool trusted)
     {
@@ -443,7 +444,7 @@ public static class Tools
         return false;
     }
 
-    public static bool IsSupportedEnvironment(string runtimes, string platforms) =>
+    internal static bool IsSupportedEnvironment(string runtimes, string platforms) =>
         IsSupportedValue(runtimes, Runtime) && IsSupportedValue(platforms, Platform);
 
     private static bool IsSupportedValue(string supportedValues, string value) =>

@@ -8,7 +8,7 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(VRageCore), "Exit")]
 internal class Patch_ExitGame
 {
-    private static bool Prefix()
+    public static bool Prefix()
     {
         Launcher.Game.DiscordRpc?.Dispose();
         Process.GetCurrentProcess().Kill();

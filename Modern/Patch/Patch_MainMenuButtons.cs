@@ -13,7 +13,7 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(GameMenu), "UpdateButtons")]
 internal class Patch_MainMenuButtons
 {
-    private static void Postfix(GameMenu __instance)
+    public static void Postfix(GameMenu __instance)
     {
         if (__instance._buttonsPanel == null)
         {

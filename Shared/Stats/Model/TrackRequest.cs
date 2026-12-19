@@ -1,7 +1,7 @@
 namespace Pulsar.Shared.Stats.Model;
 
 // Request data sent to the StatsServer each time the game is started
-public class TrackRequest
+internal class TrackRequest
 {
     // Hash of the player's Steam ID
     // Hexdump of the first 80 bits of SHA1($"{steamId}")

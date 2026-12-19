@@ -16,15 +16,11 @@ public class GitPlugin : SourcePlugin
 {
     public override bool IsLocal => RepositoryUrl?.IsFile == true;
 
-    public Uri RepositoryUrl => GitRepo.GetUrl(selectedVersion?.Repo ?? RepoId);
-
     public string Commit { get; set; }
 
     [XmlArray]
     [XmlArrayItem("Version")]
     public GitHubSource[] AlternateVersions { get; set; }
-
-    private string _repoId;
 
     public string RepoId
     {
@@ -32,6 +28,9 @@ public class GitPlugin : SourcePlugin
         set => _repoId = value;
     }
 
+    private Uri RepositoryUrl => GitRepo.GetUrl(selectedVersion?.Repo ?? RepoId);
+
+    private string _repoId;
     private GitHubSource selectedVersion;
 
     public Uri GetRepositoryLink()
@@ -43,7 +42,7 @@ public class GitPlugin : SourcePlugin
         return new UriBuilder(Uri.UriSchemeHttps, url.Host, -1, url.AbsolutePath).Uri;
     }
 
-    public override void LoadData(Profile.Plugin config)
+    internal override void LoadData(Profile.Plugin config)
     {
         selectedVersion = null;
         if (string.IsNullOrWhiteSpace(config?.SelectedVersion))
@@ -54,7 +53,7 @@ public class GitPlugin : SourcePlugin
         );
     }
 
-    public override Assembly GetAssembly()
+    protected override Assembly GetAssembly()
     {
         string repo = selectedVersion?.Repo ?? RepoId;
         string commit = selectedVersion?.Commit ?? Commit;

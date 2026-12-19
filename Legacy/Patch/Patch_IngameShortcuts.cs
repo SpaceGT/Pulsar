@@ -12,7 +12,7 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Late")]
 [HarmonyPatch(typeof(MyGuiScreenGamePlay), "HandleUnhandledInput")]
-public static class Patch_IngameShortcuts
+internal static class Patch_IngameShortcuts
 {
     public static bool Prefix()
     {

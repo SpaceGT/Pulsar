@@ -34,7 +34,7 @@ internal class PluginsScreenViewModel : ScreenViewModel
 
     private readonly PluginList pluginlist;
 
-    public PluginsScreenViewModel(ConfigManager configManager)
+    private PluginsScreenViewModel(ConfigManager configManager)
     {
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;

@@ -18,23 +18,6 @@ public sealed class PluginCache
     private const string BuildFolder = "Build";
     private const string BinFolder = "Bin";
 
-    [XmlIgnore]
-    public string RootDirectory { get; private set; }
-
-    [XmlIgnore]
-    public string AssetsDirectory => Path.Combine(RootDirectory, AssetsFolder);
-
-    [XmlIgnore]
-    public string BuildDirectory => Path.Combine(RootDirectory, BuildFolder);
-
-    [XmlIgnore]
-    public string BinDirectory => Path.Combine(RootDirectory, BinFolder);
-
-    [XmlIgnore]
-    public string DllFile => Path.Combine(BinDirectory, PluginFile);
-
-    private string ManifestPath => Path.Combine(RootDirectory, ManifestFile);
-
     public string Fingerprint { get; set; }
     public string ETag { get; set; }
 
@@ -51,7 +34,19 @@ public sealed class PluginCache
     [XmlArrayItem("Asset")]
     public CachedAsset[] Assets { get; set; } = [];
 
-    public static PluginCache Load(string rootDirectory)
+    internal string RootDirectory { get; private set; }
+
+    internal string AssetsDirectory => Path.Combine(RootDirectory, AssetsFolder);
+
+    internal string BuildDirectory => Path.Combine(RootDirectory, BuildFolder);
+
+    internal string BinDirectory => Path.Combine(RootDirectory, BinFolder);
+
+    internal string DllFile => Path.Combine(BinDirectory, PluginFile);
+
+    private string ManifestPath => Path.Combine(RootDirectory, ManifestFile);
+
+    internal static PluginCache Load(string rootDirectory)
     {
         rootDirectory = Path.GetFullPath(rootDirectory);
         Directory.CreateDirectory(rootDirectory);
@@ -78,7 +73,7 @@ public sealed class PluginCache
         return cache;
     }
 
-    public bool IsValid(string fingerprint, Version gameVersion)
+    internal bool IsValid(string fingerprint, Version gameVersion)
     {
         Version pulsarVersion = Assembly.GetEntryAssembly().GetName().Version;
 
@@ -127,7 +122,7 @@ public sealed class PluginCache
         return true;
     }
 
-    public void Clear()
+    internal void Clear()
     {
         Invalidate();
         Assets = [];
@@ -143,7 +138,7 @@ public sealed class PluginCache
             Directory.Delete(BinDirectory, true);
     }
 
-    public void Save(string fingerprint, Version gameVersion, string etag = null)
+    internal void Save(string fingerprint, Version gameVersion, string etag = null)
     {
         Version pulsarVersion = Assembly.GetEntryAssembly().GetName().Version;
 
@@ -162,19 +157,19 @@ public sealed class PluginCache
     internal string GetRuntimeFile(string reference) =>
         Path.Combine(BinDirectory, Path.GetFileName(reference));
 
-    public void SetAssets(IReadOnlyDictionary<string, string> assets)
+    internal void SetAssets(IReadOnlyDictionary<string, string> assets)
     {
         Assets = [.. assets.Select(item => new CachedAsset { Name = item.Key, Path = item.Value })];
     }
 
-    public Dictionary<string, string> GetAssets() =>
+    internal Dictionary<string, string> GetAssets() =>
         Assets.ToDictionary(
             asset => asset.Name,
             asset => asset.Path,
             StringComparer.OrdinalIgnoreCase
         );
 
-    public void Invalidate()
+    internal void Invalidate()
     {
         Fingerprint = null;
         File.Delete(ManifestPath);

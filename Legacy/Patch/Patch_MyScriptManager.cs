@@ -10,7 +10,7 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Late")]
 [HarmonyPatch(typeof(MyScriptManager), "LoadData")]
-public static class Patch_MyScriptManager
+internal static class Patch_MyScriptManager
 {
     public static IEnumerable<CodeInstruction> Transpiler(
         IEnumerable<CodeInstruction> instructions,

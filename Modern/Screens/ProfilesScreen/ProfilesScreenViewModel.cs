@@ -45,16 +45,6 @@ internal class ProfilesScreenViewModel : ScreenViewModel
         InitializeInputContext();
     }
 
-    public void RefreshProfileList()
-    {
-        Profiles.Clear();
-
-        foreach (Profile profile in profilesConfig.Profiles)
-        {
-            Profiles.Add(new ProfileViewModel(profile));
-        }
-    }
-
     public void LoadProfile()
     {
         Profile newDraft = Tools.DeepCopy(SelectedProfile.Profile);
@@ -153,6 +143,16 @@ internal class ProfilesScreenViewModel : ScreenViewModel
                     },
                 }
             );
+    }
+
+    private void RefreshProfileList()
+    {
+        Profiles.Clear();
+
+        foreach (Profile profile in profilesConfig.Profiles)
+        {
+            Profiles.Add(new ProfileViewModel(profile));
+        }
     }
 
     private static void ShowDuplicateWarning(string name)

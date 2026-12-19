@@ -9,7 +9,7 @@ using static Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreenViewModel;
 namespace Pulsar.Modern.Screens.AddPluginScreen;
 
 [NeedsWindowStyles]
-public partial class AddPluginScreen : ScreenView
+internal partial class AddPluginScreen : ScreenView
 {
     public AddPluginScreen()
     {

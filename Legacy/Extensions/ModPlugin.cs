@@ -61,7 +61,7 @@ internal static class ModPluginExtensions
         return modItem;
     }
 
-    internal class WorkshopItem : MyWorkshopItem
+    public class WorkshopItem : MyWorkshopItem
     {
         public WorkshopItem(string folder)
         {

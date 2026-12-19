@@ -92,7 +92,7 @@ public class SourcesConfig
         }
     }
 
-    public static SourcesConfig Load(string mainDirectory, RemoteHubSource[] defaultHubs)
+    internal static SourcesConfig Load(string mainDirectory, RemoteHubSource[] defaultHubs)
     {
         SourcesConfig config;
         string path = Path.Combine(mainDirectory, fileName);

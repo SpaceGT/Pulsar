@@ -5,7 +5,7 @@ using Keen.VRage.UI.Screens;
 namespace Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 
 [NeedsWindowStyles]
-public partial class SourceInfoScreen : ScreenView
+internal partial class SourceInfoScreen : ScreenView
 {
     public SourceInfoScreen()
     {

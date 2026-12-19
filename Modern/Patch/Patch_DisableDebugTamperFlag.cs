@@ -9,9 +9,9 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(GameSaveInfoSessionComponent), "UsedDebugMenu", MethodType.Getter)]
 internal class Patch_DisableDebugTamperFlag
 {
-    private static bool Prepare() => Flags.Current.DebugMenu;
+    public static bool Prepare() => Flags.Current.DebugMenu;
 
-    private static bool Prefix(ref bool __result)
+    public static bool Prefix(ref bool __result)
     {
         __result = false;
         return false;

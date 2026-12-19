@@ -28,7 +28,7 @@ internal class AddSourceScreenViewModel : ScreenViewModel
     public string Sha256 { get; set; } = string.Empty;
     public string SteamId { get; set; } = string.Empty;
 
-    public bool IsRequiredFieldsEmpty
+    private bool IsRequiredFieldsEmpty
     {
         get
         {

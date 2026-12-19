@@ -14,8 +14,6 @@ internal class PluginViewModel : AttachedViewModel
 {
     public PluginData PluginData { get; private set; }
 
-    public PluginStat PluginStat { get; set; }
-
     public string SourceString => PluginData.Source;
     public string VersionString => PluginData?.Version?.ToString() ?? "N/A";
     public string StatusString => PluginData?.StatusString ?? "Missing";
@@ -64,7 +62,6 @@ internal class PluginViewModel : AttachedViewModel
     public int Players => PluginStat.Players;
     public int Upvotes => PluginStat.Upvotes;
     public int Downvotes => PluginStat.Downvotes;
-    public int Vote => PluginStat.Vote;
     public string VoteStatusString
     {
         get
@@ -135,6 +132,10 @@ internal class PluginViewModel : AttachedViewModel
 
     public bool IsHidden => PluginData.Hidden;
     public bool IsSupportedEnvironment => PluginData.IsSupportedEnvironment();
+
+    private PluginStat PluginStat { get; set; }
+
+    private int Vote => PluginStat.Vote;
 
     private readonly Profile draft;
     private readonly Profile.Plugin missing;

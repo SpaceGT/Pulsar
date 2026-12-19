@@ -24,21 +24,6 @@ public class ModPlugin : PluginData
         }
     }
 
-    public ModPlugin() { }
-
-    public override Assembly GetAssembly()
-    {
-        return null;
-    }
-
-    public override bool TryLoadAssembly(out Assembly a)
-    {
-        a = null;
-        return false;
-    }
-
-    private string modLocation;
-    private bool isLegacy;
     public string ModLocation
     {
         get
@@ -67,5 +52,21 @@ public class ModPlugin : PluginData
         }
     }
 
-    public bool Exists => Directory.Exists(ModLocation) || (isLegacy && File.Exists(modLocation));
+    internal bool Exists => Directory.Exists(ModLocation) || (isLegacy && File.Exists(modLocation));
+
+    private string modLocation;
+    private bool isLegacy;
+
+    public ModPlugin() { }
+
+    protected override Assembly GetAssembly()
+    {
+        return null;
+    }
+
+    internal override bool TryLoadAssembly(out Assembly a)
+    {
+        a = null;
+        return false;
+    }
 }

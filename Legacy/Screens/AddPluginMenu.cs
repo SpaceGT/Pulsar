@@ -15,7 +15,7 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens;
 
-public class AddPluginMenu : PluginScreen
+internal class AddPluginMenu : PluginScreen
 {
     const int ListItemsHorizontal = 2;
     const int ListItemsVertical = 3;

@@ -11,7 +11,7 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatchCategory("Early")]
 internal class Patch_MySessionLoader
 {
-    private static bool Prepare() => Flags.Current.TrustedMods;
+    public static bool Prepare() => Flags.Current.TrustedMods;
 
     [HarmonyPatch(typeof(MySessionLoader), "LoadMultiplayerScenarioWorld")]
     [HarmonyPrefix]

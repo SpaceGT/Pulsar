@@ -12,7 +12,7 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Late")]
 [HarmonyPatch(typeof(MyScriptManager), "LoadScripts")]
-public static class Patch_LoadScripts
+internal static class Patch_LoadScripts
 {
     private static readonly HashSet<string> conditionalSymbols =
         (HashSet<string>)
@@ -43,7 +43,7 @@ public static class Patch_LoadScripts
     }
 
     [HarmonyPostfix]
-    private static void RegisterEntityComponents(MyModContext mod)
+    public static void RegisterEntityComponents(MyModContext mod)
     {
         if (mod == MyModContext.BaseGame)
             PluginLoader.Instance?.RegisterEntityComponents();

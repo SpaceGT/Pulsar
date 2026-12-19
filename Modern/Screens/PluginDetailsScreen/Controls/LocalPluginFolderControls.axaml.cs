@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Pulsar.Modern.Screens.PluginDetailsScreen.Controls;
 
-public partial class LocalPluginFolderControls : UserControl
+internal partial class LocalPluginFolderControls : UserControl
 {
     public LocalPluginFolderControls()
     {

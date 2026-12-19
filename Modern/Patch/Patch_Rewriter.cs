@@ -13,9 +13,9 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(ScriptCompiler), "PostProcessScripts")]
 internal static class Patch_Rewriter
 {
-    internal static readonly ConcurrentDictionary<PluginInstance, MethodInfo> Methods = new();
+    public static readonly ConcurrentDictionary<PluginInstance, MethodInfo> Methods = new();
 
-    private static void Prefix(ICompilationDescriptor descriptor, ref CSharpCompilation compilation)
+    public static void Prefix(ICompilationDescriptor descriptor, ref CSharpCompilation compilation)
     {
         if (descriptor is CompilationDescriptorBase compilationDescriptor)
             compilation = Rewrite(compilation, compilationDescriptor.Target);

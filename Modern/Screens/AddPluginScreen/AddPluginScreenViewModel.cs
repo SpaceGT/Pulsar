@@ -83,7 +83,7 @@ internal class AddPluginScreenViewModel : ScreenViewModel
         Plugins.AddRange(plugins.Where(x => !x.IsHidden));
     }
 
-    public void SortPluginsBySearch()
+    private void SortPluginsBySearch()
     {
         if (string.IsNullOrWhiteSpace(Filter))
             return;

@@ -71,14 +71,10 @@ public abstract class PluginData : IEquatable<PluginData>
     public PluginAsset[] Assets { get; set; }
 
     [XmlIgnore]
-    public List<PluginData> Dependencies { get; } = [];
-
-    [XmlIgnore]
-    public List<PluginData> Group { get; } = [];
-
-    [XmlIgnore]
     public bool Enabled => ConfigManager.Instance.Profiles.Current.Contains(Id);
 
+    internal List<PluginData> Dependencies { get; } = [];
+    internal List<PluginData> Group { get; } = [];
     internal Assembly LoadedAssembly { get; private set; }
     internal Dictionary<string, PluginData> References { get; } =
         new(StringComparer.OrdinalIgnoreCase);
@@ -100,7 +96,7 @@ public abstract class PluginData : IEquatable<PluginData>
     /// <summary>
     /// Loads the user settings into the plugin.
     /// </summary>
-    public virtual void LoadData(Profile.Plugin config) { }
+    internal virtual void LoadData(Profile.Plugin config) { }
 
     private protected void ReadDataFile(string file, Action<SourcePlugin> load = null)
     {
@@ -232,9 +228,9 @@ public abstract class PluginData : IEquatable<PluginData>
         }
     }
 
-    public abstract Assembly GetAssembly();
+    protected abstract Assembly GetAssembly();
 
-    public virtual bool TryLoadAssembly(out Assembly a)
+    internal virtual bool TryLoadAssembly(out Assembly a)
     {
         if (!IsSupportedEnvironment())
         {

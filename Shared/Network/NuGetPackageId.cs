@@ -37,7 +37,7 @@ public class NuGetPackageId
         set => Version = value;
     }
 
-    public bool TryGetIdentity(out PackageIdentity id)
+    internal bool TryGetIdentity(out PackageIdentity id)
     {
         id = null;
         if (

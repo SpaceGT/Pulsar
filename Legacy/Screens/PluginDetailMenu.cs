@@ -13,14 +13,14 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens;
 
-public class PluginDetailMenu : PluginScreen
+internal class PluginDetailMenu : PluginScreen
 {
+    public readonly Profile draft;
+
     private readonly PluginData plugin;
     private readonly PluginInstance pluginInstance;
     private PluginStat stats;
     private MyGuiControlParent votingPanel;
-
-    internal readonly Profile draft;
 
     public PluginDetailMenu(PluginData plugin, Profile draft)
         : base(size: new Vector2(0.5f, 0.8f))

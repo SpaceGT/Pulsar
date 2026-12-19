@@ -13,11 +13,11 @@ namespace Pulsar.Shared.Data;
 public class FolderPlugin : SourcePlugin
 {
     public override bool IsLocal => true;
-    private bool debug = true;
-
     public string Folder;
 
-    public FolderPlugin(string folder, string file)
+    private bool debug = true;
+
+    internal FolderPlugin(string folder, string file)
     {
         Id = new DirectoryInfo(folder).Name;
         Folder = folder;
@@ -42,12 +42,12 @@ public class FolderPlugin : SourcePlugin
         DoNotPublicize = plugin.DoNotPublicize;
     }
 
-    public override void LoadData(Profile.Plugin config)
+    internal override void LoadData(Profile.Plugin config)
     {
         debug = config?.DebugBuild ?? true;
     }
 
-    public override Assembly GetAssembly()
+    protected override Assembly GetAssembly()
     {
         if (!Directory.Exists(Folder))
             throw new DirectoryNotFoundException("Unable to find directory '" + Folder + "'");

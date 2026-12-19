@@ -12,7 +12,7 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(CrashHandler), "HandlePrimaryException")]
 internal class Patch_HandleCrash
 {
-    private static bool Prefix(Exception ex)
+    public static bool Prefix(Exception ex)
     {
         Log.Default.Flush();
         Log.Default.WriteLine(ex);

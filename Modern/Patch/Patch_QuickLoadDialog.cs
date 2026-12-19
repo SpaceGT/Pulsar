@@ -9,7 +9,7 @@ internal class Patch_QuickLoadDialog
 {
     // This is meant to prevent the reload world dialog from
     // conflicting with Pulsar's reload game dialog.
-    private static bool Prefix()
+    public static bool Prefix()
     {
         if (Patch_PulsarShortcuts.ReloadKeyPressed)
         {

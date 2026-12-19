@@ -17,7 +17,7 @@ namespace Pulsar.Modern.Patch;
 // This is the eariest point where we can safely interact with the game's subsystems.
 internal static class Patch_AfterEngineInit
 {
-    private static bool Prepare() => Flags.Current.DebugMenu;
+    public static bool Prepare() => Flags.Current.DebugMenu;
 
     public static void Prefix()
     {

@@ -3,7 +3,7 @@ using Keen.VRage.UI.Screens;
 
 namespace Pulsar.Modern.Screens.PluginConfigurationScreen;
 
-public partial class PluginConfigurationScreen : ScreenView
+internal partial class PluginConfigurationScreen : ScreenView
 {
     public PluginConfigurationScreen()
     {

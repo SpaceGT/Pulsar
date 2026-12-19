@@ -4,7 +4,7 @@ using NLog.Layouts;
 
 namespace Pulsar.Compiler;
 
-public static class LogFile
+internal static class LogFile
 {
     private static Logger logger;
     private static LogFactory logFactory;

@@ -7,7 +7,7 @@ namespace Pulsar.Shared.Config;
 
 public class ConfigManager
 {
-    public const string HarmonyVersion = "2.4.2.0";
+    internal const string HarmonyVersion = "2.4.2.0";
 
     public static ConfigManager Instance { get; private set; }
 
@@ -16,14 +16,15 @@ public class ConfigManager
     public SourcesConfig Sources { get; private set; }
     public ProfilesConfig Profiles { get; private set; }
     public PluginStats Stats { get; private set; }
-    public Version GameVersion { get; private set; }
 
     public string PulsarDir { get; private set; }
     public string GameDir { get; private set; }
-    public string ModDir { get; private set; }
 
-    public bool SafeMode { get; set; }
-    public bool HasLocal { get; set; }
+    public bool SafeMode { get; internal set; }
+
+    internal Version GameVersion { get; private set; }
+    internal string ModDir { get; private set; }
+    internal bool HasLocal { get; set; }
 
     public static void EarlyInit(string pulsarDir)
     {

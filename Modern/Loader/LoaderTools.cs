@@ -74,7 +74,7 @@ internal static class LoaderTools
         LogFile.Dispose();
     }
 
-    public static void Restart(bool autoRejoin = false, bool? debugger = null)
+    private static void Restart(bool autoRejoin = false, bool? debugger = null)
     {
         Shared.Launcher.ReleaseInstanceLock();
         Launcher.Game.DiscordRpc?.Dispose();

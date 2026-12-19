@@ -13,7 +13,7 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(GameApp), "CreateEngine")]
 internal class Patch_UpdateMods
 {
-    private static void Postfix()
+    public static void Postfix()
     {
         PluginList list = ConfigManager.Instance.List;
         Profile current = ConfigManager.Instance.Profiles.Current;

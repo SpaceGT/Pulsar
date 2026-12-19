@@ -11,7 +11,7 @@ public enum SplashType
     Pulsar,
 }
 
-public enum UpdateType
+internal enum UpdateType
 {
     None,
     Standard,
@@ -48,7 +48,7 @@ public sealed class Flags
         : SeSplash ? SplashType.Native
         : SplashType.Pulsar;
 
-    public UpdateType UpdateType =>
+    internal UpdateType UpdateType =>
         NoUpdate ? UpdateType.None
         : PreRelease ? UpdateType.Tester
         : UpdateType.Standard;

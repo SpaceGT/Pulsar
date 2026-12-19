@@ -6,11 +6,11 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens;
 
-public abstract class PluginScreen : MyGuiScreenBase
+internal abstract class PluginScreen : MyGuiScreenBase
 {
-    public const float GuiSpacing = 0.0175f;
+    protected const float GuiSpacing = 0.0175f;
 
-    public PluginScreen(Vector2? position = null, Vector2? size = null)
+    protected PluginScreen(Vector2? position = null, Vector2? size = null)
         : base(
             position ?? new Vector2(0.5f),
             MyGuiConstants.SCREEN_BACKGROUND_COLOR,
@@ -143,7 +143,7 @@ public abstract class PluginScreen : MyGuiScreenBase
     /// <summary>
     /// Positions <paramref name="newControl"/> to the right of <paramref name="currentControl"/> with a spacing of <paramref name="spacing"/>.
     /// </summary>
-    public void PositionToRight(
+    protected void PositionToRight(
         MyGuiControlBase currentControl,
         MyGuiControlBase newControl,
         MyAlignV align = MyAlignV.Center,
@@ -174,7 +174,7 @@ public abstract class PluginScreen : MyGuiScreenBase
     /// <summary>
     /// Positions <paramref name="newControl"/> to the left of <paramref name="currentControl"/> with a spacing of <paramref name="spacing"/>.
     /// </summary>
-    public void PositionToLeft(
+    protected void PositionToLeft(
         MyGuiControlBase currentControl,
         MyGuiControlBase newControl,
         MyAlignV align = MyAlignV.Center,
@@ -236,7 +236,7 @@ public abstract class PluginScreen : MyGuiScreenBase
     /// <summary>
     /// Positions <paramref name="newControl"/> below <paramref name="currentControl"/> with a spacing of <paramref name="spacing"/>.
     /// </summary>
-    public void PositionBelow(
+    protected void PositionBelow(
         MyGuiControlBase currentControl,
         MyGuiControlBase newControl,
         MyAlignH align = MyAlignH.Center,

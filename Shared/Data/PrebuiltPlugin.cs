@@ -27,7 +27,7 @@ public class PrebuiltPlugin : PluginData
 
     public PrebuiltPlugin() { }
 
-    public PrebuiltPlugin(string dll, string localRoot)
+    internal PrebuiltPlugin(string dll, string localRoot)
     {
         Dll = dll;
 
@@ -99,7 +99,7 @@ public class PrebuiltPlugin : PluginData
         return (runtimes, platforms);
     }
 
-    public override Assembly GetAssembly()
+    protected override Assembly GetAssembly()
     {
         string dll = Dll ?? Download();
         string directory = Path.GetDirectoryName(Path.GetFullPath(dll));

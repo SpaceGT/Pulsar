@@ -6,7 +6,7 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens;
 
-public class TextInputDialog(
+internal class TextInputDialog(
     string title,
     string defaultText = null,
     Action<string> onComplete = null

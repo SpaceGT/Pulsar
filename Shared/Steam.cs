@@ -25,16 +25,16 @@ public static class Steam
     [DllImport("libc", EntryPoint = "setenv")]
     private static extern int SetEnvLinux(string name, string value, int overwrite);
 
-    public static void SubscribeToItem(ulong id) =>
-        SteamUGC.SubscribeItem(new PublishedFileId_t(id));
-
     public static bool IsSubscribed(ulong id)
     {
         uint state = SteamUGC.GetItemState(new PublishedFileId_t(id));
         return (state & (uint)EItemState.k_EItemStateSubscribed) != 0;
     }
 
-    public static ulong GetSteamId() => SteamUser.GetSteamID().m_SteamID;
+    internal static void SubscribeToItem(ulong id) =>
+        SteamUGC.SubscribeItem(new PublishedFileId_t(id));
+
+    internal static ulong GetSteamId() => SteamUser.GetSteamID().m_SteamID;
 
     internal static void RequestModDetails(IReadOnlyDictionary<ulong, ModPlugin> mods, int maxAge)
     {

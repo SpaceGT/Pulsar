@@ -64,10 +64,10 @@ public class PluginList : IEnumerable<PluginData>
 
     public bool Contains(string id) => Plugins.ContainsKey(id);
 
-    public bool TryGetPlugin(string id, out PluginData pluginData) =>
+    internal bool TryGetPlugin(string id, out PluginData pluginData) =>
         Plugins.TryGetValue(id, out pluginData);
 
-    public PluginList(string mainDirectory, SourcesConfig sources, ProfilesConfig profiles)
+    internal PluginList(string mainDirectory, SourcesConfig sources, ProfilesConfig profiles)
     {
         LocalScanDir = Path.Combine(mainDirectory, "Local");
         SourcesConfig = sources;
@@ -98,7 +98,7 @@ public class PluginList : IEnumerable<PluginData>
     /// <summary>
     /// Ensures the user is subscribed to the steam plugin.
     /// </summary>
-    public void SubscribeToItem(string id)
+    internal void SubscribeToItem(string id)
     {
         if (
             Steam.IsInitialized

@@ -10,7 +10,7 @@ using Pulsar.Shared;
 namespace Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen;
 
 [NeedsWindowStyles]
-public partial class AddSourceScreen : ScreenView
+internal partial class AddSourceScreen : ScreenView
 {
     public AddSourceScreen()
     {

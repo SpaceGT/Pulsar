@@ -13,9 +13,9 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatch(typeof(MyScriptWhitelist), MethodType.Constructor, [typeof(MyScriptCompiler)])]
 internal static class Patch_AllowDebugger
 {
-    private static bool Prepare() => Flags.Current.DebugMods;
+    public static bool Prepare() => Flags.Current.DebugMods;
 
-    private static void Postfix(MyScriptWhitelist __instance)
+    public static void Postfix(MyScriptWhitelist __instance)
     {
         using IMyWhitelistBatch batch = __instance.OpenBatch();
         batch.AllowTypes(MyWhitelistTarget.ModApi, typeof(Debugger));
@@ -26,9 +26,9 @@ internal static class Patch_AllowDebugger
 [HarmonyPatch]
 internal static class Patch_LoadPdbs
 {
-    private static bool Prepare() => Flags.Current.DebugMods;
+    public static bool Prepare() => Flags.Current.DebugMods;
 
-    private static MethodBase TargetMethod()
+    public static MethodBase TargetMethod()
     {
         string methodName = nameof(MyScriptCompiler.Compile);
         MethodInfo compileMethod = typeof(MyScriptCompiler).GetMethod(methodName);

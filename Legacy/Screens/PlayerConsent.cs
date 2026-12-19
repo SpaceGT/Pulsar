@@ -10,7 +10,7 @@ using SharedLoader = Pulsar.Shared.Loader;
 
 namespace Pulsar.Legacy.Screens;
 
-public static class PlayerConsent
+internal static class PlayerConsent
 {
     public static event Action OnConsentChanged;
 

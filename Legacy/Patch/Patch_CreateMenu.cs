@@ -13,7 +13,7 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Late")]
 [HarmonyPatch(typeof(MyGuiScreenMainMenu), "CreateMainMenu")]
-public static class Patch_CreateMainMenu
+internal static class Patch_CreateMainMenu
 {
     private static bool usedAutoRejoin = false;
 
@@ -85,7 +85,7 @@ public static class Patch_CreateMainMenu
 
 [HarmonyPatchCategory("Late")]
 [HarmonyPatch(typeof(MyGuiScreenMainMenu), "CreateInGameMenu")]
-public static class Patch_CreateInGameMenu
+internal static class Patch_CreateInGameMenu
 {
     public static void Postfix(
         MyGuiScreenMainMenu __instance,

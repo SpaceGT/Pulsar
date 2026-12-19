@@ -22,7 +22,7 @@ internal class Patch_PulsarShortcuts
 {
     public static bool ReloadKeyPressed = false;
 
-    private static void Prefix()
+    public static void Prefix()
     {
         Singleton<VRageCore>
             .Instance.Engine.Get<InputEngineComponent>()

@@ -11,7 +11,7 @@ internal class Patch_LoadPlugin
 {
     public static List<Type> PluginsToLoad = [];
 
-    private static void Postfix(PluginHost __instance)
+    public static void Postfix(PluginHost __instance)
     {
         foreach (var plugin in PluginsToLoad)
         {

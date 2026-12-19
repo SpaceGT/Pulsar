@@ -6,7 +6,7 @@ using static Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen.AddSourceScreen
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
 [NeedsWindowStyles]
-public partial class SourcesScreen : ScreenView
+internal partial class SourcesScreen : ScreenView
 {
     private Control selectedHubControl;
     private Control selectedPluginControl;

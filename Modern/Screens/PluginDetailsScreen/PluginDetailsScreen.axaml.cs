@@ -7,7 +7,7 @@ using Pulsar.Shared.Data;
 namespace Pulsar.Modern.Screens.PluginDetailsScreen;
 
 [NeedsWindowStyles]
-public partial class PluginDetailsScreen : ScreenView
+internal partial class PluginDetailsScreen : ScreenView
 {
     public PluginDetailsScreen()
     {

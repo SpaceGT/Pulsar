@@ -20,7 +20,7 @@ using SharedLoader = Pulsar.Shared.Loader;
 
 namespace Pulsar.Legacy.Loader;
 
-public class PluginLoader : IHandleInputPlugin
+internal class PluginLoader : IHandleInputPlugin
 {
     public static PluginLoader Instance;
 

@@ -33,7 +33,7 @@ public class Preloader
         }
     }
 
-    public void AddPreloader(Type type)
+    private void AddPreloader(Type type)
     {
         if (!preloaders.Contains(type))
             preloaders.Add(type);

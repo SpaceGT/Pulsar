@@ -1,7 +1,7 @@
 namespace Pulsar.Shared.Stats.Model;
 
 // Request data sent to the StatsServer each time the user changes his/her vote on a plugin
-public class VoteRequest
+internal class VoteRequest
 {
     // Id of the plugin
     public string PluginId { get; set; }

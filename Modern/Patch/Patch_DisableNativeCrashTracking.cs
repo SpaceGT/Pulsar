@@ -7,5 +7,5 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(CrashMonitorHelper), nameof(CrashMonitorHelper.StartNativeCrashTracking))]
 internal class Patch_DisableNativeCrashTracking
 {
-    private static bool Prefix() => false;
+    public static bool Prefix() => false;
 }

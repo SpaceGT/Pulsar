@@ -14,9 +14,9 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Early")]
 [HarmonyPatch(typeof(MyScriptCompiler), "AnalyzeDiagnostics")]
-public static class Patch_Compile
+internal static class Patch_Compile
 {
-    internal static HashSet<string> Diagnostics;
+    public static HashSet<string> Diagnostics;
 
     public static void Postfix(
         ImmutableArray<Diagnostic> diagnostics,

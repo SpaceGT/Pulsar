@@ -10,7 +10,7 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Early")]
 [HarmonyPatch(typeof(MyDefinitionManager), "LoadData")]
-public static class Patch_MyDefinitionManager
+internal static class Patch_MyDefinitionManager
 {
     public static void Prefix(ref List<MyObjectBuilder_Checkpoint.ModItem> mods)
     {

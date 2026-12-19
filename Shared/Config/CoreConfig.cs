@@ -48,7 +48,7 @@ public class CoreConfig
         }
     }
 
-    public static CoreConfig Load(string mainDirectory)
+    internal static CoreConfig Load(string mainDirectory)
     {
         string path = Path.Combine(mainDirectory, fileName);
         if (File.Exists(path))

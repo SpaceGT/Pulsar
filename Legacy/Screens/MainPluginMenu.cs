@@ -14,7 +14,8 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens;
 
-public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: new Vector2(1, 0.9f))
+internal class MainPluginMenu(ConfigManager configManager)
+    : PluginScreen(size: new Vector2(1, 0.9f))
 {
     private Profile draft = Tools.DeepCopy(configManager.Profiles.Current);
 

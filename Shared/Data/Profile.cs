@@ -21,15 +21,15 @@ public class Profile
 
     public Profile() { }
 
-    public Profile(string name)
+    internal Profile(string name)
     {
         Name = name;
     }
 
-    public IEnumerable<string> GetPluginIDs() =>
-        Plugins.Select(plugin => plugin.Id).Concat(Mods.Select(mod => mod.Id.ToString()));
-
     public bool Contains(string id) => GetPluginIDs().Contains(id);
+
+    internal IEnumerable<string> GetPluginIDs() =>
+        Plugins.Select(plugin => plugin.Id).Concat(Mods.Select(mod => mod.Id.ToString()));
 
     public string GetDescription()
     {
@@ -72,7 +72,7 @@ public class Profile
             WorldModsPosition--;
     }
 
-    public bool Validate()
+    internal bool Validate()
     {
         if (WorldModsPosition < -1 || WorldModsPosition > Mods.Count)
             return false;

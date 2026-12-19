@@ -13,7 +13,7 @@ using VRage.Utils;
 
 namespace Pulsar.Legacy.Loader;
 
-public static class SteamMods
+internal static class SteamMods
 {
     private static MethodInfo DownloadModsBlocking;
 
@@ -66,7 +66,7 @@ public static class SteamMods
         || !Steam.IsInitialized
         || !Steam.IsSubscribed(mod.PublishedFileId);
 
-    public static MyWorkshop.ResultData UpdateInternal(
+    private static MyWorkshop.ResultData UpdateInternal(
         List<MyObjectBuilder_Checkpoint.ModItem> mods
     )
     {

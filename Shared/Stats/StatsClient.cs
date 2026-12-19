@@ -23,7 +23,7 @@ public static class StatsClient
     public static bool CanSend => Mode == StatsMode.Full;
 
     // API address
-    public static string BaseUrl { get; set; }
+    internal static string BaseUrl { get; set; }
 
     // API endpoints
     private static string ConsentUri => $"{BaseUrl}/Consent";
@@ -57,7 +57,7 @@ public static class StatsClient
     }
 
     // This function may be called from another thread.
-    public static PluginStats DownloadStats()
+    internal static PluginStats DownloadStats()
     {
         if (!Enabled)
             return null;

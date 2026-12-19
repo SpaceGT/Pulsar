@@ -9,7 +9,7 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens;
 
-public class ProfilesMenu(Profile draft) : PluginScreen(size: new Vector2(0.85f, 0.52f))
+internal class ProfilesMenu(Profile draft) : PluginScreen(size: new Vector2(0.85f, 0.52f))
 {
     private MyGuiControlTable profilesTable;
     private MyGuiControlButton btnUpdate,

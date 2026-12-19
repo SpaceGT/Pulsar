@@ -14,9 +14,9 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(ScriptCompiler), nameof(ScriptCompiler.CompileAsync))]
 internal static class Patch_DebugMods
 {
-    private static bool Prepare() => Flags.Current.DebugMods;
+    public static bool Prepare() => Flags.Current.DebugMods;
 
-    private static void Prefix(ICompilationDescriptor descriptor)
+    public static void Prefix(ICompilationDescriptor descriptor)
     {
         if (
             descriptor is not CompilationDescriptorBase compilation

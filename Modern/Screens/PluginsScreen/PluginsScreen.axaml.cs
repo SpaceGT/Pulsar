@@ -16,7 +16,7 @@ using Pulsar.Shared.Stats;
 namespace Pulsar.Modern.Screens.PluginsScreen;
 
 [NeedsWindowStyles]
-public partial class PluginsScreen : ScreenView
+internal partial class PluginsScreen : ScreenView
 {
     private Control selectedPluginControl;
 

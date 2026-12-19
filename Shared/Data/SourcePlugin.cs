@@ -184,7 +184,7 @@ public abstract class SourcePlugin : PluginData
         }
     }
 
-    public static void ClearCache()
+    internal static void ClearCache()
     {
         string pluginCache = CacheDirectory;
         if (!Directory.Exists(pluginCache))

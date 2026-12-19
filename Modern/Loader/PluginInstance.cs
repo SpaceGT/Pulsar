@@ -188,7 +188,7 @@ internal class PluginInstance
         }
     }
 
-    internal void ThrowError(string error)
+    public void ThrowError(string error)
     {
         LogFile.Error(error);
         data.Error();

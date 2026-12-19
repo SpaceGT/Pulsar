@@ -20,18 +20,18 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
     private IpcStream ipc;
     private Task<string> errorOutput;
 
-    public void ShowSplash() => Send(InterfaceOperation.SplashShow);
+    internal void ShowSplash() => Send(InterfaceOperation.SplashShow);
 
-    public void SetSplashTitle(string title) => Send(InterfaceOperation.SplashTitle, text: title);
+    internal void SetSplashTitle(string title) => Send(InterfaceOperation.SplashTitle, text: title);
 
-    public void SetSplashText(string text) => Send(InterfaceOperation.SplashText, text: text);
+    internal void SetSplashText(string text) => Send(InterfaceOperation.SplashText, text: text);
 
-    public void SetSplashProgress(float? progress) =>
+    internal void SetSplashProgress(float? progress) =>
         Send(InterfaceOperation.SplashProgress, progress: progress);
 
-    public void CloseSplash() => Send(InterfaceOperation.SplashClose);
+    internal void CloseSplash() => Send(InterfaceOperation.SplashClose);
 
-    public PromptResult ShowPrompt(
+    internal PromptResult ShowPrompt(
         string message,
         PromptButtons buttons = PromptButtons.Ok,
         PromptIcon icon = PromptIcon.None,
@@ -52,7 +52,7 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         return Send(InterfaceOperation.PromptShow, prompt: request).PromptResult;
     }
 
-    public string OpenFile(string title, string directory, FilePickerFilter[] filters)
+    internal string OpenFile(string title, string directory, FilePickerFilter[] filters)
     {
         FilePickerRequest request = new()
         {
@@ -63,15 +63,15 @@ public sealed class InterfaceClient(string interfacePath) : IDisposable
         return Send(InterfaceOperation.FileOpen, filePicker: request).Text;
     }
 
-    public string OpenFolder(string title)
+    internal string OpenFolder(string title)
     {
         FolderPickerRequest request = new() { Title = title };
         return Send(InterfaceOperation.FolderOpen, folderPicker: request).Text;
     }
 
-    public string GetClipboard() => Send(InterfaceOperation.ClipboardGet).Text ?? string.Empty;
+    internal string GetClipboard() => Send(InterfaceOperation.ClipboardGet).Text ?? string.Empty;
 
-    public bool TakeEscapePressed() => Send(InterfaceOperation.EscapePressed).Value;
+    internal bool TakeEscapePressed() => Send(InterfaceOperation.EscapePressed).Value;
 
     public void Dispose()
     {

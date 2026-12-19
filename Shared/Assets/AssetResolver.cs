@@ -58,8 +58,16 @@ internal sealed class AssetResolver(PluginCache cache)
         return result;
     }
 
-    internal static IEnumerable<PluginAsset> SupportedAssets(IEnumerable<PluginAsset> assets) =>
+    public static IEnumerable<PluginAsset> SupportedAssets(IEnumerable<PluginAsset> assets) =>
         (assets ?? []).Where(asset => asset.IsSupportedEnvironment());
+
+    public static IEnumerable<string> GetReferences(string destination)
+    {
+        IEnumerable<string> files = Directory.Exists(destination)
+            ? Directory.EnumerateFiles(destination, "*", SearchOption.TopDirectoryOnly)
+            : [destination];
+        return files.Where(Tools.IsManagedDll);
+    }
 
     private static string ResolvePath(PluginAsset asset, string anchor) =>
         Path.GetFullPath(Path.Combine(anchor, asset.Path));
@@ -106,7 +114,7 @@ internal sealed class AssetResolver(PluginCache cache)
         return new AssetResolution(result, references);
     }
 
-    internal string ResolveUrlAsset(PluginAsset asset)
+    public string ResolveUrlAsset(PluginAsset asset)
     {
         if (asset.Extract)
             return ExtractTemporaryArchive(asset, file => Download(asset, file));
@@ -139,14 +147,6 @@ internal sealed class AssetResolver(PluginCache cache)
         string file = GetDestination(asset, isDirectory: false);
         CopyFile(source, file);
         return file;
-    }
-
-    internal static IEnumerable<string> GetReferences(string destination)
-    {
-        IEnumerable<string> files = Directory.Exists(destination)
-            ? Directory.EnumerateFiles(destination, "*", SearchOption.TopDirectoryOnly)
-            : [destination];
-        return files.Where(Tools.IsManagedDll);
     }
 
     private string GetDestination(PluginAsset asset, bool isDirectory)

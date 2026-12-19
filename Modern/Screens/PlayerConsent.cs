@@ -8,7 +8,7 @@ using SharedLoader = Pulsar.Shared.Loader;
 
 namespace Pulsar.Modern.Screens;
 
-public static class PlayerConsent
+internal static class PlayerConsent
 {
     public static void ShowDialog(Action continuation = null)
     {

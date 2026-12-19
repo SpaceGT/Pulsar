@@ -5,7 +5,7 @@ using Keen.VRage.UI.Screens;
 namespace Pulsar.Modern.Screens.ProfilesScreen;
 
 [NeedsWindowStyles]
-public partial class ProfilesScreen : ScreenView
+internal partial class ProfilesScreen : ScreenView
 {
     private Control selectedProfileControl;
     private bool itemSelected = false;

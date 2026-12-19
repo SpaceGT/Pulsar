@@ -17,7 +17,7 @@ using VRage.Plugins;
 
 namespace Pulsar.Legacy.Loader;
 
-public class PluginInstance
+internal class PluginInstance
 {
     private readonly Type mainType;
     private readonly PluginData data;
@@ -297,7 +297,7 @@ public class PluginInstance
         }
     }
 
-    internal void ThrowError(string error)
+    public void ThrowError(string error)
     {
         LogFile.Error(error);
         data.Error();

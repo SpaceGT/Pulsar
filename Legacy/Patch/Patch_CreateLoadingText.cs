@@ -7,7 +7,7 @@ namespace Pulsar.Legacy.Patch;
 
 [HarmonyPatchCategory("Early")]
 [HarmonyPatch(typeof(MyGuiScreenDownloadMods), "CreateLoadingText")]
-static class Patch_CreateLoadingText
+internal static class Patch_CreateLoadingText
 {
     const sbyte MaxNameLen = 50;
 

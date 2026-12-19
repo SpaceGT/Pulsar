@@ -4,7 +4,7 @@ using Keen.VRage.UI.Screens;
 namespace Pulsar.Modern.Screens.SourcesScreen.SourceWarningScreen;
 
 [NeedsWindowStyles]
-public partial class SourceWarningScreen : ScreenView
+internal partial class SourceWarningScreen : ScreenView
 {
     public SourceWarningScreen()
     {

@@ -6,10 +6,10 @@ using Mono.Cecil;
 
 namespace Pulsar.Compiler;
 
-public class RoslynReferences : DefaultAssemblyResolver
+internal class RoslynReferences : DefaultAssemblyResolver
 {
     public static RoslynReferences Instance = new();
-    internal readonly Dictionary<string, PortableExecutableReference> AllReferences = new(
+    public readonly Dictionary<string, PortableExecutableReference> AllReferences = new(
         StringComparer.OrdinalIgnoreCase
     );
 

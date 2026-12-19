@@ -9,7 +9,7 @@ namespace Pulsar.Modern.Patch;
 internal static class Patch_ShowGame
 {
     [HarmonyPriority(Priority.Last)]
-    private static void Prefix()
+    public static void Prefix()
     {
         if (SplashManager.Instance is null)
             return;

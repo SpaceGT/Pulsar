@@ -10,7 +10,7 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatchCategory("Early")]
 [HarmonyPatch(typeof(MySession), "RegisterComponentsFromAssembly")]
 [HarmonyPatch([typeof(Assembly), typeof(bool), typeof(MyModContext)])]
-public static class Patch_ComponentRegistered
+internal static class Patch_ComponentRegistered
 {
     public static void Prefix(Assembly assembly)
     {

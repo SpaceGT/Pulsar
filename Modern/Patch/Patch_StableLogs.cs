@@ -11,9 +11,9 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(LogManager), nameof(LogManager.GetLogFile))]
 internal class Patch_StableLogs
 {
-    private static bool Prepare() => Flags.Current.StableLogs;
+    public static bool Prepare() => Flags.Current.StableLogs;
 
-    private static bool Prefix(
+    public static bool Prefix(
         string filenameSuffix,
         string ____filenamePrefix,
         ref FileHandleWritable __result

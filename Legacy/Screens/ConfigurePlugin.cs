@@ -8,7 +8,7 @@ using VRageMath;
 
 namespace Pulsar.Legacy.Screens;
 
-public class ConfigurePlugin : PluginScreen
+internal class ConfigurePlugin : PluginScreen
 {
     private readonly List<PluginInstance> pluginInstances;
 
