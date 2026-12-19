@@ -43,8 +43,9 @@ static class Program
         string baseDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         string libraryDir = Path.Combine(baseDir, "Libraries", "Interim");
         string runtimeDir = RuntimeEnvironment.GetRuntimeDirectory();
+        string facadeDir = Path.Combine(libraryDir, "Facades");
 
-        SetupAssemblyResolver([libraryDir, runtimeDir]);
+        SetupAssemblyResolver([libraryDir, runtimeDir, facadeDir]);
 
         PulsarMain(args);
     }
@@ -234,7 +235,8 @@ static class Program
         string wpfDir = Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "WPF");
         string[] probeDirs = [.. runtimeDirs, wpfDir, bin64Dir, dependencyDir];
 #else
-        string[] probeDirs = [.. runtimeDirs, bin64Dir, dependencyDir];
+        string facadeDir = Path.Combine(dependencyDir, "Facades");
+        string[] probeDirs = [.. runtimeDirs, facadeDir, bin64Dir, dependencyDir];
 #endif
 
         string[] references = [.. References.GetReferences(bin64Dir)];

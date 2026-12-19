@@ -106,12 +106,14 @@
       <DeployRootFile Include="$(TargetDir)$(AssemblyName).dll" />
       <DeployRootFile Include="$(TargetDir)$(AssemblyName).runtimeconfig.json" />
       <DeployRootFile Include="$(TargetDir)$(AssemblyName).deps.json" />
+      <DeployFacadeFile Include="$(TargetDir)Microsoft.Bcl.AsyncInterfaces.dll" />
     </ItemGroup>
     <Error Condition="!Exists('$(LicensePath)')" Text="License file not found!" />
     <Error Condition="!Exists('$(ReadmePath)')" Text="Readme file not found!" />
     <RemoveDir Directories="$(DeployDirectory)" />
     <Copy SourceFiles="@(DeployRootFile)" DestinationFolder="$(Pulsar)" />
     <Copy SourceFiles="@(DeployLibraryFile)" DestinationFolder="$(DeployDirectory)" />
+    <Copy SourceFiles="@(DeployFacadeFile)" DestinationFolder="$(DeployDirectory)/Facades" />
     <Copy SourceFiles="$(SourceExecutable)" DestinationFiles="$(DestinationExecutable)" />
     <Copy SourceFiles="$(LicensePath)" DestinationFolder="$(Pulsar)" />
     <Copy SourceFiles="$(ReadmePath)" DestinationFolder="$(Pulsar)" />
@@ -148,6 +150,9 @@
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Collections.Immutable" HintPath="$(Bin64)/System.Collections.Immutable.dll" Private="False" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Lib.Harmony" Version="2.4.2" />
