@@ -84,6 +84,10 @@ internal class PluginsScreenViewModel : ScreenViewModel
 
         EnabledModPlugins.AddRange([.. ModPlugins.Where(x => x.DraftEnabled)]);
         EnabledPlugins.AddRange([.. Plugins.Where(x => x.DraftEnabled)]);
+
+        var ids = Plugins.Select(plugin => plugin.PluginData.Id);
+        foreach (var missing in Draft.Plugins.ExceptBy(ids, plugin => plugin.Id))
+            EnabledPlugins.Add(new PluginViewModel(missing, Draft));
     }
 
     private int ComparePluginsByName(PluginViewModel x, PluginViewModel y)

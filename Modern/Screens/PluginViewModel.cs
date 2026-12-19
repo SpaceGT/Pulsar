@@ -17,10 +17,10 @@ internal class PluginViewModel : AttachedViewModel
     public PluginStat PluginStat { get; set; }
 
     public string SourceString => PluginData.Source;
-    public string VersionString => PluginData.Version?.ToString() ?? "N/A";
-    public string StatusString => PluginData.StatusString;
-    public string FriendlyName => PluginData.FriendlyName;
-    public string Author => PluginData.Author;
+    public string VersionString => PluginData?.Version?.ToString() ?? "N/A";
+    public string StatusString => PluginData?.StatusString ?? "Missing";
+    public string FriendlyName => missing?.Id ?? PluginData.FriendlyName;
+    public string Author => PluginData?.Author;
     public string DetailDescription
     {
         get
@@ -53,9 +53,9 @@ internal class PluginViewModel : AttachedViewModel
     {
         get
         {
-            var tip = PluginData.FriendlyName;
+            var tip = FriendlyName;
 
-            if (!string.IsNullOrWhiteSpace(PluginData.Tooltip))
+            if (!string.IsNullOrWhiteSpace(PluginData?.Tooltip))
                 tip += "\n" + PluginData.Tooltip;
 
             return tip;
@@ -84,9 +84,23 @@ internal class PluginViewModel : AttachedViewModel
     // Setter is used from Avalonia axaml, so those references don't show up.
     public bool DraftEnabled
     {
-        get { return draft.Contains(PluginData.Id); }
+        get => draft.Contains(missing?.Id ?? PluginData.Id);
         set
         {
+            if (missing is not null)
+            {
+                if (value == DraftEnabled)
+                    return;
+
+                if (value)
+                    draft.Plugins.Add(missing);
+                else
+                    draft.Remove(missing.Id);
+
+                OnPropertyChanged(nameof(DraftEnabled));
+                return;
+            }
+
             PluginData.UpdateProfile(draft, value);
 
             OnPropertyChanged(nameof(DraftEnabled));
@@ -123,7 +137,14 @@ internal class PluginViewModel : AttachedViewModel
     public bool IsSupportedEnvironment => PluginData.IsSupportedEnvironment();
 
     private readonly Profile draft;
+    private readonly Profile.Plugin missing;
     private readonly PluginInstance pluginInstance;
+
+    public PluginViewModel(Profile.Plugin missing, Profile draft)
+    {
+        this.missing = missing;
+        this.draft = draft;
+    }
 
     public PluginViewModel(PluginData pluginData, Profile draft)
     {

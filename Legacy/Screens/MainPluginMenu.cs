@@ -511,9 +511,21 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
 
     private void AddPluginRows(MyGuiControlTable list)
     {
-        foreach (PluginData plugin in pluginList[draft].OrderBy(x => x.FriendlyName))
-            if (plugin is not ModPlugin)
-                AddRow(list, plugin);
+        var selected = pluginList[draft].Where(x => x is not ModPlugin).ToDictionary(x => x.Id);
+        foreach (PluginData plugin in selected.Values.OrderBy(x => x.FriendlyName))
+            AddRow(list, plugin);
+
+        foreach (Profile.Plugin plugin in draft.Plugins)
+        {
+            if (selected.ContainsKey(plugin.Id))
+                continue;
+
+            var row = new MyGuiControlTable.Row(plugin.Id);
+            row.AddCell(new MyGuiControlTable.Cell(plugin.Id, toolTip: plugin.Id));
+            row.AddCell(new MyGuiControlTable.Cell("Missing"));
+            row.AddCell(new MyGuiControlTable.Cell("N/A"));
+            AddEnabledRow(list, row);
+        }
     }
 
     private void AddModRows(MyGuiControlTable list)
@@ -534,9 +546,8 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             else
             {
                 var row = new MyGuiControlTable.Row(id);
-                row.AddCell(new MyGuiControlTable.Cell(id.ToString()));
-                row.AddCell(new MyGuiControlTable.Cell("Missing"));
-                list.Add(row);
+                row.AddCell(new MyGuiControlTable.Cell($"{id} (Missing)"));
+                AddEnabledRow(list, row);
             }
         }
     }
@@ -559,10 +570,15 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             row.AddCell(new MyGuiControlTable.Cell(version, toolTip: tip));
         }
 
+        AddEnabledRow(list, row);
+    }
+
+    private void AddEnabledRow(MyGuiControlTable list, MyGuiControlTable.Row row)
+    {
         var enabledCell = new MyGuiControlTable.Cell();
         var enabledCheckbox = new MyGuiControlCheckbox(isChecked: true)
         {
-            UserData = plugin,
+            UserData = row.UserData,
             Visible = true,
         };
         enabledCheckbox.IsCheckedChanged += OnPluginCheckboxChanged;
@@ -598,7 +614,11 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
     private void OnPluginCheckboxChanged(MyGuiControlCheckbox checkbox)
     {
         if (checkbox.UserData is PluginData plugin)
-            SetEnabled(plugin, checkbox.IsChecked);
+            plugin.UpdateProfile(draft, checkbox.IsChecked);
+        else
+            draft.Remove(checkbox.UserData.ToString());
+
+        RefreshPluginLists();
     }
 
     #region Restart
@@ -607,12 +627,6 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
     {
         profile.Name = draft.Name;
         draft = profile;
-    }
-
-    private void SetEnabled(PluginData plugin, bool enabled)
-    {
-        plugin.UpdateProfile(draft, enabled);
-        RefreshPluginLists();
     }
 
     private void OnCancelClick(MyGuiControlButton btn)

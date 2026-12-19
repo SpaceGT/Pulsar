@@ -149,24 +149,14 @@ public partial class PluginsScreen : ScreenView
 
         ScreenTools.PlayClickSound((Control)sender);
 
-        ((PluginsScreenViewModel)DataContext).SelectedPlugin = (PluginViewModel)
-            ((Control)sender).DataContext;
+        var plugin = (PluginViewModel)selectedPluginControl.DataContext;
+        ((PluginsScreenViewModel)DataContext).SelectedPlugin = plugin;
 
-        PluginSettingsButton.IsEnabled = ((PluginsScreenViewModel)DataContext)
-            .SelectedPlugin
-            .HasSettingsMenu;
-        PluginDetailsButton.IsEnabled = true;
+        PluginSettingsButton.IsEnabled = plugin.HasSettingsMenu;
+        PluginDetailsButton.IsEnabled = plugin.PluginData is not null;
 
-        if (e.ClickCount > 1)
-            ScreenTools
-                .GetSharedUIComponent()
-                .CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
-                    new PluginDetailsScreenViewModel(
-                        ((PluginsScreenViewModel)DataContext).SelectedPlugin,
-                        UpdateConsentCheckbox
-                    ),
-                    true
-                );
+        if (PluginDetailsButton.IsEnabled && e.ClickCount > 1)
+            PluginDetailsButton_Click(sender, e);
     }
 
     private void ModPluginItem_PointerPressed(
