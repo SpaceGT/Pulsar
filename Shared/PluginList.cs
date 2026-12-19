@@ -229,6 +229,7 @@ public class PluginList : IEnumerable<PluginData>
             FriendlyName = source.Name,
             Url = source.Url,
             Sha256 = source.Sha256,
+            Trusted = source.Trusted,
             Source = "Prebuilt (Remote)",
         };
 
@@ -243,7 +244,7 @@ public class PluginList : IEnumerable<PluginData>
 
         foreach (RemoteGitSource source in SourcesConfig.RemoteGitSources)
             if (source.Enabled)
-                LoadRemoteGit(source, false);
+                LoadRemoteGit(source, source.Trusted);
 
         foreach (RemotePrebuiltSource source in SourcesConfig.RemotePrebuiltSources)
             if (source.Enabled)

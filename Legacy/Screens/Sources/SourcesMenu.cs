@@ -351,11 +351,10 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
                 AddSourceRow(list, source, "-");
 
             foreach (RemotePrebuiltSource source in Sources.OfType<RemotePrebuiltSource>())
-                AddSourceRow(
-                    list,
-                    source,
-                    Tools.DateToString(PrebuiltPlugin.GetLastCheck(source.Url))
-                );
+            {
+                string lastCheck = Tools.DateToString(PrebuiltPlugin.GetLastCheck(source.Url));
+                AddSourceRow(list, source, lastCheck, source.Trusted);
+            }
 
             foreach (LocalPrebuiltSource source in Sources.OfType<LocalPrebuiltSource>())
                 AddSourceRow(list, source, "-");

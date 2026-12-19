@@ -13,7 +13,13 @@ internal class SourceViewModel(Source config) : AttachedViewModel
     public bool IsHub => config is RemoteHubSource or LocalHubSource;
     public bool IsPlugin => !IsHub && config is not WorkshopSource;
     public bool IsTrusted =>
-        config is RemoteHubSource { Trusted: true } or RemoteGitSource { Trusted: true };
+        config switch
+        {
+            RemoteHubSource hub => hub.Trusted,
+            RemoteGitSource git => git.Trusted,
+            RemotePrebuiltSource plugin => plugin.Trusted,
+            _ => false,
+        };
     public ulong WorkshopId => config is WorkshopSource mod ? mod.ID : 0;
 
     public string LastCheckedText =>

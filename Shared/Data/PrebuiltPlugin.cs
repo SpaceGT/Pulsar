@@ -17,6 +17,7 @@ public class PrebuiltPlugin : PluginData
 
     public string Url { get; set; }
     public string Sha256 { get; set; }
+    internal bool Trusted { get; set; }
 
     [XmlIgnore]
     public Uri DownloadUrl => GetUrl(Url);
@@ -199,7 +200,7 @@ public class PrebuiltPlugin : PluginData
         if (valid && pinned)
             return false;
 
-        if (valid && cache.IsFresh(ConfigManager.Instance.Sources.MaxSourceAge))
+        if (valid && !Trusted && cache.IsFresh(ConfigManager.Instance.Sources.MaxSourceAge))
             return false;
 
         try

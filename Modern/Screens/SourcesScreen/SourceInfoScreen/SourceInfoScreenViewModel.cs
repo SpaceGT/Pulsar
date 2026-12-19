@@ -120,8 +120,8 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
 
         pluginInfoText += $"Enabled: {pluginVm.IsEnabled}\n";
 
-        if (pluginVm.Config is RemoteGitSource remotePlugin)
-            pluginInfoText += $"Trusted: {remotePlugin.Trusted}\n";
+        if (pluginVm.Config is RemoteGitSource or RemotePrebuiltSource)
+            pluginInfoText += $"Trusted: {pluginVm.IsTrusted}\n";
 
         return pluginInfoText;
     }
