@@ -55,4 +55,7 @@ internal static class References
         foreach (string name in wpf)
             yield return name;
     }
+
+    public static IEnumerable<string> GetExcludedReferences(string game2) =>
+        Tools.GetFiles(game2, excludeGlobs, []);
 }

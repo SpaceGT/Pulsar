@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -19,17 +20,17 @@ public class RoslynReferences
         Resolver = new ProbeAssemblyResolver(directories);
     }
 
-    public void GenerateAssemblyList(IReadOnlyCollection<string> assemblies)
+    public void GenerateAssemblyList(
+        IReadOnlyCollection<string> assemblies,
+        IReadOnlyCollection<string> excludedAssemblies
+    )
     {
         AllReferences.Clear();
         LogFile.WriteLine($"Assembly References:\n{string.Join(", ", assemblies)}");
-        LoadAssemblies(assemblies);
-    }
 
-    private void LoadAssemblies(IEnumerable<string> names, bool recuse = true)
-    {
+        HashSet<string> excluded = new(excludedAssemblies, StringComparer.OrdinalIgnoreCase);
         HashSet<string> missing = [];
-        Stack<string> toProcess = new(names);
+        Stack<string> toProcess = new(assemblies);
 
         while (toProcess.Any())
         {
@@ -46,8 +47,8 @@ public class RoslynReferences
 
             AllReferences[assembly] = reference;
 
-            if (recuse)
-                foreach (string name in dependencies)
+            foreach (string name in dependencies)
+                if (!excluded.Contains(name))
                     toProcess.Push(name);
         }
 
