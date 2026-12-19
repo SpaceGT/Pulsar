@@ -44,7 +44,17 @@ public class Preloader
     public void Patch(string gameDir, string cacheDir)
     {
         foreach (Type type in preloaders)
-            AddPatches(type);
+        {
+            try
+            {
+                AddPatches(type);
+            }
+            catch (Exception e)
+            {
+                string name = type.Assembly.GetName().Name;
+                Fail($"Failed to read preloader plugin '{name}'", e);
+            }
+        }
 
         var resolver = new DefaultAssemblyResolver();
         resolver.AddSearchDirectory(gameDir);
@@ -61,8 +71,11 @@ public class Preloader
             string newDll = Path.Combine(cacheDir, dll);
             List<MethodInfo> patchMethods = kvp.Value;
 
-            if (EnsureNotLoaded(Path.GetFileNameWithoutExtension(dll)))
-                continue;
+            if (IsLoaded(Path.GetFileNameWithoutExtension(dll)))
+                Fail($"Target '{dll}' for {GetPluginNames(patchMethods)} is already loaded");
+
+            if (!File.Exists(seDll))
+                Fail($"Target '{dll}' for {GetPluginNames(patchMethods)} could not be found");
 
             // Can skip non-deterministic Preloaders: use with caution!
             if (Flags.Current.LazyPreload && File.Exists(newDll))
@@ -71,11 +84,13 @@ public class Preloader
                 continue;
             }
 
-            if (TryReadAssembly(seDll, readerParams, patchMethods, out var asmDef))
-                continue;
-
+            var asmDef = AssemblyDefinition.ReadAssembly(seDll, readerParams);
             foreach (MethodInfo patchMethod in patchMethods)
-                ApplyPatch(patchMethod, ref asmDef);
+            {
+                object[] args = [asmDef];
+                Invoke(patchMethod, args);
+                asmDef = (AssemblyDefinition)args[0];
+            }
 
             // Mono.Cecil does not support writing mixed mode assemblies (used by SE2)
             // Forcing ILOnly is safe because R2R preserves the original IL as a fallback.
@@ -97,10 +112,10 @@ public class Preloader
     {
         foreach (Type type in preloaders)
             if (GetMethod(type, name, []) is MethodInfo hook)
-                SafeInvoke(hook);
+                Invoke(hook);
     }
 
-    private static bool EnsureNotLoaded(string simpleName)
+    private static bool IsLoaded(string simpleName)
     {
         bool IsEqual(Assembly asm)
         {
@@ -108,43 +123,7 @@ public class Preloader
             return string.Equals(name, simpleName, StringComparison.OrdinalIgnoreCase);
         }
 
-        if (!AppDomain.CurrentDomain.GetAssemblies().Any(IsEqual))
-            return false;
-
-        string message = $"Failed to patch '{simpleName}' as it is loaded into memory!";
-        LogFile.Error(message);
-        Tools.ShowMessageBox(message, PromptButtons.Ok, PromptIcon.Error);
-
-        return true;
-    }
-
-    private static bool TryReadAssembly(
-        string path,
-        ReaderParameters reader,
-        IEnumerable<MethodInfo> users,
-        out AssemblyDefinition assemblyDefinition
-    )
-    {
-        try
-        {
-            assemblyDefinition = AssemblyDefinition.ReadAssembly(path, reader);
-        }
-        catch (FileNotFoundException)
-        {
-            string dll = Path.GetFileName(path);
-            string message =
-                $"Target '{dll}' for preloader plugin(s) "
-                + string.Join(", ", users.Select(GetAssemblyName))
-                + " could not be found";
-
-            LogFile.Error(message);
-            Tools.ShowMessageBox(message, PromptButtons.Ok, PromptIcon.Error);
-
-            assemblyDefinition = null;
-            return true;
-        }
-
-        return false;
+        return AppDomain.CurrentDomain.GetAssemblies().Any(IsEqual);
     }
 
     private void AddPatches(Type type)
@@ -158,13 +137,7 @@ public class Preloader
             ?? GetMethod(type, PatchName, [typeof(AssemblyDefinition).MakeByRefType()]);
 
         if (patchMethod is null)
-        {
-            string name = type.Assembly.GetName().Name;
-            string message = $"Preloader plugin '{name}' does not define a Patch method";
-            LogFile.Error(message);
-            Tools.ShowMessageBox(message, PromptButtons.Ok, PromptIcon.Error);
-            return;
-        }
+            throw new InvalidOperationException("No Patch method defined.");
 
         foreach (string dll in targets)
         {
@@ -193,35 +166,30 @@ public class Preloader
     private static string GetAssemblyName(MethodInfo method) =>
         $"'{method.DeclaringType.Assembly.GetName().Name}'";
 
-    private static bool ApplyPatch(MethodInfo patchMethod, ref AssemblyDefinition definition)
-    {
-        bool reference = patchMethod.GetParameters()[0].ParameterType.IsByRef;
-        object[] args = [definition];
+    private static string GetPluginNames(IEnumerable<MethodInfo> methods) =>
+        "preloader plugin(s) " + string.Join(", ", methods.Select(GetAssemblyName));
 
-        if (!SafeInvoke(patchMethod, args))
-            return false;
-
-        if (reference)
-            definition = (AssemblyDefinition)args[0];
-
-        return true;
-    }
-
-    private static bool SafeInvoke(MethodInfo method, object[] args = null)
+    private static void Invoke(MethodInfo method, params object[] args)
     {
         try
         {
-            method.Invoke(null, args ?? []);
+            method.Invoke(null, args);
         }
-        catch (TargetInvocationException tie) when (tie.InnerException is not null)
+        catch (Exception e)
         {
             string name = GetAssemblyName(method);
-            var message = $"Preloader plugin {name} had an exception:\n" + tie.InnerException;
-            LogFile.Error(message);
-            Tools.ShowMessageBox(message, PromptButtons.Ok, PromptIcon.Error);
-            return false;
+            Fail($"Preloader plugin {name} failed in {method.Name}", e);
         }
+    }
 
-        return true;
+    private static void Fail(string message, Exception e = null)
+    {
+        LogFile.Error(e is null ? message : $"{message}\n{e}");
+
+        if (e is not null)
+            message += "\n" + e.GetBaseException().Message;
+
+        Tools.ShowMessageBox(message, PromptButtons.Ok, PromptIcon.Error);
+        Environment.Exit(1);
     }
 }
