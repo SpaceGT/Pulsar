@@ -35,6 +35,7 @@ static class Program
         }
         finally
         {
+            RoslynReferences.Instance.Dispose();
             LogFile.Dispose();
         }
     }
@@ -47,11 +48,7 @@ static class Program
         {
             LogFile.Init(request.LogFile);
 
-            RoslynReferences.Instance.SetSearchDirectories(request.ProbeDirectories ?? []);
-            RoslynReferences.Instance.GenerateAssemblyList(
-                request.References ?? [],
-                request.ExcludedReferences ?? []
-            );
+            RoslynReferences.Instance.GenerateAssemblyList(request.ReferenceFiles);
         }
         catch (Exception e)
         {

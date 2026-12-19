@@ -13,11 +13,12 @@ namespace Pulsar.Compiler;
 
 public class CompilerFactory(
     string compilerPath,
-    string[] globalReferenceNames,
-    string[] probeDirectories,
+    IEnumerable<string> references,
+    string referenceDir,
+    string libraryDir,
     string logFile,
     string[] globalFlags = null,
-    string[] excludedReferenceNames = null
+    IEnumerable<string> excludedReferences = null
 ) : ICompilerFactory
 {
     private const int ExitTimeout = 2000;
@@ -70,11 +71,10 @@ public class CompilerFactory(
                     process.StandardInput.BaseStream
                 );
 
+                ReferenceMap map = new(GetReferenceFiles(), excludedReferences);
                 InitializeCompilerRequest request = new()
                 {
-                    References = globalReferenceNames,
-                    ExcludedReferences = excludedReferenceNames,
-                    ProbeDirectories = probeDirectories,
+                    ReferenceFiles = map.GetReferences(references),
                     LogFile = logFile,
                 };
 
@@ -110,20 +110,43 @@ public class CompilerFactory(
         return new CompilerClient(this, debugBuild, [.. compilerFlags]);
     }
 
-    public static string[] GetRuntimeDirectories()
+    private IEnumerable<string> GetReferenceFiles()
     {
-        string assemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-        if (string.IsNullOrWhiteSpace(assemblies))
-            return [RuntimeEnvironment.GetRuntimeDirectory()];
+#if NETFRAMEWORK
+        string runtimeDir = RuntimeEnvironment.GetRuntimeDirectory();
+        string wpfDir = Path.Combine(runtimeDir, "WPF");
 
-        return
-        [
-            .. assemblies
-                .Split(Path.PathSeparator)
-                .Select(Path.GetDirectoryName)
-                .Where(x => !string.IsNullOrWhiteSpace(x))
-                .Distinct(),
-        ];
+        if (Tools.IsMono())
+        {
+            // Mono's mscorlib duplicates package types and omits Vector<T>
+            string mscorlib = Path.Combine(runtimeDir, "..", "4.8-api", "mscorlib.dll");
+            if (File.Exists(mscorlib))
+            {
+                yield return mscorlib;
+                yield return Path.Combine(libraryDir, "System.Numerics.Vectors.dll");
+            }
+        }
+
+        string[] directories = [runtimeDir, wpfDir, libraryDir, referenceDir];
+#else
+        string assemblies = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES");
+        foreach (string file in assemblies.Split(Path.PathSeparator))
+            yield return file;
+
+        string[] directories = [libraryDir, referenceDir];
+#endif
+
+        foreach (string directory in directories)
+        {
+            if (!Directory.Exists(directory))
+                continue;
+
+            foreach (string file in Directory.EnumerateFiles(directory, "*.dll"))
+                yield return file;
+
+            foreach (string file in Directory.EnumerateFiles(directory, "*.exe"))
+                yield return file;
+        }
     }
 
     internal CompileResponse Compile(CompileRequest request)

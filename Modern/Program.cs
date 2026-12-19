@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Text;
 using HarmonyLib;
@@ -40,9 +39,8 @@ static class Program
     {
         string baseDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         string libraryDir = Path.Combine(baseDir, "Libraries", "Modern");
-        string runtimeDir = RuntimeEnvironment.GetRuntimeDirectory();
 
-        SetupAssemblyResolver([libraryDir, runtimeDir]);
+        SetupAssemblyResolver(libraryDir);
 
         PulsarMain(args);
     }
@@ -206,7 +204,7 @@ static class Program
         SplashManager.Instance?.SetText("Getting Plugins...");
 
         var asmName = Assembly.GetExecutingAssembly().GetName();
-        string dependencyDir = Path.Combine(baseDir, "Libraries", asmName.Name);
+        string libraryDir = Path.Combine(baseDir, "Libraries", asmName.Name);
         string compilerPath = Path.Combine(
             baseDir,
             "Libraries",
@@ -217,16 +215,15 @@ static class Program
         string pulsarDir = ConfigManager.Instance.PulsarDir;
         string game2Dir = ConfigManager.Instance.GameDir;
 
-        string[] runtimeDirs = CompilerFactory.GetRuntimeDirectories();
-
         using (
             CompilerFactory compiler = new(
                 compilerPath,
-                [.. References.GetReferences(game2Dir)],
-                [.. runtimeDirs, game2Dir, dependencyDir],
+                References.GetReferences(game2Dir),
+                game2Dir,
+                libraryDir,
                 LogFile.FilePath,
                 [.. Tools.GetCompilationSymbols(trusted: true)],
-                [.. References.GetExcludedReferences(game2Dir)]
+                References.GetExcludedReferences(game2Dir)
             )
         )
         {
@@ -260,20 +257,17 @@ static class Program
         return Tools.IsWindows() ? [] : ["linux-compat"];
     }
 
-    private static void SetupAssemblyResolver(string[] probeDirs)
+    private static void SetupAssemblyResolver(string libraryDir)
     {
         AssemblyLoadContext.Default.Resolving += (_, name) =>
         {
-            foreach (string probeDir in probeDirs)
-            {
-                string targetPath = Path.Combine(probeDir, name.Name);
+            string targetPath = Path.Combine(libraryDir, name.Name);
 
-                if (File.Exists(targetPath + ".dll"))
-                    return Assembly.LoadFrom(targetPath + ".dll");
+            if (File.Exists(targetPath + ".dll"))
+                return Assembly.LoadFrom(targetPath + ".dll");
 
-                if (File.Exists(targetPath + ".exe"))
-                    return Assembly.LoadFrom(targetPath + ".exe");
-            }
+            if (File.Exists(targetPath + ".exe"))
+                return Assembly.LoadFrom(targetPath + ".exe");
 
             return null;
         };

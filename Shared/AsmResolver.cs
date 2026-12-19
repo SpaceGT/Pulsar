@@ -60,22 +60,39 @@ public static class AsmResolver
         AppDomain.CurrentDomain.AssemblyResolve += ResolveGame;
     }
 
-    private static bool Matches(AssemblyName name, string path)
+    internal static string ResolveFile(AssemblyName name, IEnumerable<string> files)
+    {
+        foreach (string file in files)
+        {
+            if (GetAssemblyName(file) is not AssemblyName candidate)
+                continue;
+
+            if (name.Version is null)
+                name = candidate;
+
+            if (Matches(name, candidate))
+                return file;
+        }
+
+        return null;
+    }
+
+    private static bool Matches(AssemblyName name, string path) =>
+        GetAssemblyName(path) is AssemblyName candidate && Matches(name, candidate);
+
+    private static AssemblyName GetAssemblyName(string path)
     {
         if (!File.Exists(path))
-            return false;
+            return null;
 
-        AssemblyName candidate;
         try
         {
-            candidate = AssemblyName.GetAssemblyName(path);
+            return AssemblyName.GetAssemblyName(path);
         }
         catch (BadImageFormatException)
         {
-            return false;
+            return null;
         }
-
-        return Matches(name, candidate);
     }
 
     private static bool Matches(AssemblyName name, AssemblyName candidate)

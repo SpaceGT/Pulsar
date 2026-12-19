@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text;
 using HarmonyLib;
 using Pulsar.Compiler;
@@ -42,10 +41,8 @@ static class Program
 
         string baseDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         string libraryDir = Path.Combine(baseDir, "Libraries", "Interim");
-        string runtimeDir = RuntimeEnvironment.GetRuntimeDirectory();
-        string facadeDir = Path.Combine(libraryDir, "Facades");
 
-        SetupAssemblyResolver([libraryDir, runtimeDir, facadeDir]);
+        SetupAssemblyResolver(libraryDir);
 
         PulsarMain(args);
     }
@@ -218,7 +215,7 @@ static class Program
         SplashManager.Instance?.SetText("Getting Plugins...");
 
         var asmName = Assembly.GetExecutingAssembly().GetName();
-        string dependencyDir = Path.Combine(baseDir, "Libraries", asmName.Name);
+        string libraryDir = Path.Combine(baseDir, "Libraries", asmName.Name);
         string compilerPath = Path.Combine(
             baseDir,
             "Libraries",
@@ -229,23 +226,12 @@ static class Program
         string pulsarDir = ConfigManager.Instance.PulsarDir;
         string bin64Dir = ConfigManager.Instance.GameDir;
 
-        string[] runtimeDirs = CompilerFactory.GetRuntimeDirectories();
-
-#if NETFRAMEWORK
-        string wpfDir = Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "WPF");
-        string[] probeDirs = [.. runtimeDirs, wpfDir, bin64Dir, dependencyDir];
-#else
-        string facadeDir = Path.Combine(dependencyDir, "Facades");
-        string[] probeDirs = [.. runtimeDirs, facadeDir, bin64Dir, dependencyDir];
-#endif
-
-        string[] references = [.. References.GetReferences(bin64Dir)];
-
         using (
             CompilerFactory compiler = new(
                 compilerPath,
-                references,
-                probeDirs,
+                References.GetReferences(bin64Dir),
+                bin64Dir,
+                libraryDir,
                 LogFile.FilePath,
                 [.. Tools.GetCompilationSymbols(trusted: true)]
             )
@@ -285,20 +271,17 @@ static class Program
     }
 
 #if NETCOREAPP
-    private static void SetupAssemblyResolver(string[] probeDirs)
+    private static void SetupAssemblyResolver(string libraryDir)
     {
         AssemblyLoadContext.Default.Resolving += (_, name) =>
         {
-            foreach (string probeDir in probeDirs)
-            {
-                string targetPath = Path.Combine(probeDir, name.Name);
+            string targetPath = Path.Combine(libraryDir, name.Name);
 
-                if (File.Exists(targetPath + ".dll"))
-                    return Assembly.LoadFrom(targetPath + ".dll");
+            if (File.Exists(targetPath + ".dll"))
+                return Assembly.LoadFrom(targetPath + ".dll");
 
-                if (File.Exists(targetPath + ".exe"))
-                    return Assembly.LoadFrom(targetPath + ".exe");
-            }
+            if (File.Exists(targetPath + ".exe"))
+                return Assembly.LoadFrom(targetPath + ".exe");
 
             return null;
         };

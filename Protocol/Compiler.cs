@@ -4,11 +4,7 @@ namespace Pulsar.Protocol.Compiler;
 
 public class InitializeCompilerRequest
 {
-    public string[] References { get; set; } = [];
-
-    public string[] ExcludedReferences { get; set; } = [];
-
-    public string[] ProbeDirectories { get; set; } = [];
+    public string[] ReferenceFiles { get; set; } = [];
 
     public string LogFile { get; set; }
 }

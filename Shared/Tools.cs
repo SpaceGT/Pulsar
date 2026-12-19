@@ -56,8 +56,8 @@ public static class Tools
 
         try
         {
-            using var _ = AssemblyDefinition.ReadAssembly(file);
-            return true;
+            using var module = ModuleDefinition.ReadModule(file);
+            return module.Assembly is not null;
         }
         catch (BadImageFormatException)
         {

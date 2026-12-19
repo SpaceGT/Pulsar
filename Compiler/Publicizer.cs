@@ -50,7 +50,7 @@ internal sealed class Publicizer
             return false;
 
         string path = ((PortableExecutableReference)reference).FilePath;
-        var reader = new ReaderParameters { AssemblyResolver = RoslynReferences.Instance.Resolver };
+        var reader = new ReaderParameters { AssemblyResolver = RoslynReferences.Instance };
         using var definition = AssemblyDefinition.ReadAssembly(path, reader);
 
         foreach (var module in definition.Modules)

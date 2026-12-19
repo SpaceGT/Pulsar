@@ -74,6 +74,7 @@
       <DeployLibraryFile Include="$(TargetDir)SharpCompress.dll" />
       <DeployLibraryFile Include="$(TargetDir)McMaster.Extensions.CommandLineUtils.dll" />
       <DeployLibraryFile Include="$(TargetDir)FuzzySharp.dll" />
+      <DeployLibraryFile Include="$(TargetDir)Microsoft.Bcl.AsyncInterfaces.dll" />
       <DeployLibraryFile Include="$(TargetDir)Microsoft.Extensions.FileProviders.Abstractions.dll" />
       <DeployLibraryFile Include="$(TargetDir)Microsoft.Extensions.FileSystemGlobbing.dll" />
       <DeployLibraryFile Include="$(TargetDir)Microsoft.Extensions.Primitives.dll" />
@@ -95,7 +96,6 @@
     <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
       <DeployRootFile Include="$(TargetDir)$(AssemblyName).exe.config" />
       <DeployLibraryFile Include="$(TargetDir)Microsoft.Win32.Registry.dll" />
-      <DeployLibraryFile Include="$(TargetDir)Microsoft.Bcl.AsyncInterfaces.dll" />
       <DeployLibraryFile Include="$(TargetDir)System.Buffers.dll" />
       <DeployLibraryFile Include="$(TargetDir)System.Memory.dll" />
       <DeployLibraryFile Include="$(TargetDir)System.Numerics.Vectors.dll" />
@@ -106,14 +106,12 @@
       <DeployRootFile Include="$(TargetDir)$(AssemblyName).dll" />
       <DeployRootFile Include="$(TargetDir)$(AssemblyName).runtimeconfig.json" />
       <DeployRootFile Include="$(TargetDir)$(AssemblyName).deps.json" />
-      <DeployFacadeFile Include="$(TargetDir)Microsoft.Bcl.AsyncInterfaces.dll" />
     </ItemGroup>
     <Error Condition="!Exists('$(LicensePath)')" Text="License file not found!" />
     <Error Condition="!Exists('$(ReadmePath)')" Text="Readme file not found!" />
     <RemoveDir Directories="$(DeployDirectory)" />
     <Copy SourceFiles="@(DeployRootFile)" DestinationFolder="$(Pulsar)" />
     <Copy SourceFiles="@(DeployLibraryFile)" DestinationFolder="$(DeployDirectory)" />
-    <Copy SourceFiles="@(DeployFacadeFile)" DestinationFolder="$(DeployDirectory)/Facades" />
     <Copy SourceFiles="$(SourceExecutable)" DestinationFiles="$(DestinationExecutable)" />
     <Copy SourceFiles="$(LicensePath)" DestinationFolder="$(Pulsar)" />
     <Copy SourceFiles="$(ReadmePath)" DestinationFolder="$(Pulsar)" />
