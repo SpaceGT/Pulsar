@@ -184,8 +184,32 @@ public static class AsmResolver
     private sealed class PluginLoadContext(PluginData plugin, string directory)
         : AssemblyLoadContext(plugin.Id)
     {
+        private static readonly Dictionary<string, string> framework = new(
+            StringComparer.OrdinalIgnoreCase
+        );
+
+        static PluginLoadContext()
+        {
+            const string core = "Microsoft.NETCore.App.deps.json";
+            const string desktop = "Microsoft.WindowsDesktop.App.deps.json";
+            string deps = (string)AppContext.GetData("APP_CONTEXT_DEPS_FILES");
+            string assemblies = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES");
+            HashSet<string> directories = [];
+
+            foreach (string file in deps.Split(';'))
+                if (Path.GetFileName(file) is core or desktop)
+                    directories.Add(Path.GetDirectoryName(file));
+
+            foreach (string file in assemblies.Split(Path.PathSeparator))
+                if (directories.Contains(Path.GetDirectoryName(file)))
+                    framework[Path.GetFileNameWithoutExtension(file)] = file;
+        }
+
         protected override Assembly Load(AssemblyName name)
         {
+            if (framework.TryGetValue(name.Name, out string file) && Matches(name, file))
+                return null;
+
             if (ResolveDependency(plugin, name) is Assembly dependency)
                 return dependency;
 
