@@ -110,7 +110,7 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
         Vector2 topLeft = parent.Size * -0.5f;
 
         MyGuiControlButton btnAdd = new(
-            visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.Increase,
+            visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
             toolTip: mods ? "Add mod" : "Add plugin",
             originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_RIGHT_AND_VERTICAL_TOP,
             onButtonClick: (x) => OpenAddPluginMenu(mods)
@@ -120,6 +120,7 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
         parent.Controls.Add(list);
 
         btnAdd.Position = new Vector2(-topLeft.X, topLeft.Y + list.Size.Y);
+        AddImageToButton(btnAdd, @"Textures\GUI\Icons\HUD 2017\HealthIcon.png", 0.9f);
         parent.Controls.Add(btnAdd);
 
         MyGuiControlButton btnOpen = new(
@@ -133,7 +134,7 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             Enabled = false,
         };
         PositionToLeft(btnAdd, btnOpen, spacing: GuiSpacing / 5);
-        AddImageToButton(btnOpen, @"Textures\GUI\link.dds", 0.8f);
+        AddImageToButton(btnOpen, @"Textures\GUI\Controls\button_unhide.dds", 0.8f);
         parent.Controls.Add(btnOpen);
         list.ItemSelected += (list, args) =>
         {
@@ -165,11 +166,8 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             Enabled = false,
         };
         PositionToLeft(btnOpen, btnSettings, spacing: GuiSpacing / 5);
-        AddImageToButton(
-            btnSettings,
-            @"Textures\GUI\Controls\button_filter_system_highlight.dds",
-            1
-        );
+        const string cog = @"Textures\GUI\Icons\HUD 2017\SetupVoxelHand.png";
+        AddImageToButton(btnSettings, cog, 1.25f, color: new Vector4(0.99f, 0.83f, 0.78f, 1));
         parent.Controls.Add(btnSettings);
         list.ItemSelected += (list, args) =>
         {
@@ -200,10 +198,10 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             )
             {
                 Enabled = false,
-                Icon = icon,
-                IconRotation = up ? -MathHelper.PiOver2 : MathHelper.PiOver2,
             };
 
+            float rotation = up ? -MathHelper.PiOver2 : MathHelper.PiOver2;
+            AddImageToButton(button, icon.Normal, 1.12f, rotation);
             parent.Controls.Add(button);
             return button;
         }

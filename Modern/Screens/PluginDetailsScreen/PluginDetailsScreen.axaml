@@ -10,6 +10,12 @@
 			Width="720" 
 			Height="864">
         <Grid Margin="30">
+			<Grid.Styles>
+				<Style Selector="Button:disabled Image">
+					<Setter Property="Opacity"
+							Value="0.5"/>
+				</Style>
+			</Grid.Styles>
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto"/>
 				<RowDefinition Height="Auto"/>

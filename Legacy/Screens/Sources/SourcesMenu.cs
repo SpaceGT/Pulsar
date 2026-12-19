@@ -135,7 +135,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
         parent.Controls.Add(list);
 
         add.Position = new Vector2(-topLeft.X, topLeft.Y + list.Size.Y + ButtonSpacing);
-        AddImageToButton(add, @"Textures\GUI\Controls\button_increase.dds");
+        AddImageToButton(add, @"Textures\GUI\Icons\HUD 2017\HealthIcon.png", 0.9f);
         parent.Controls.Add(add);
 
         if (type == PluginType.Mod)

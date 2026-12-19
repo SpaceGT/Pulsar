@@ -13,6 +13,12 @@
 		<Grid 
 			RowDefinitions="Auto,Auto,Auto,Auto,Auto"
 			Margin="30">
+			<Grid.Styles>
+				<Style Selector="Button:disabled Image">
+					<Setter Property="Opacity"
+							Value="0.5"/>
+				</Style>
+			</Grid.Styles>
 			<Grid Grid.Row="0">
 				<TextBlock Name="TitleText" 
 						HorizontalAlignment="Center"
@@ -151,7 +157,7 @@
 								  IsEnabled="False" 
 								  ToolTip.Tip="Show details"
 								  Click="PluginDetailsButton_Click">
-							<Image Source="{DynamicResource IconsConfiguration_UploadIcon}"/>
+							<Image Source="{DynamicResource IconsConfiguration_EyeIcon}"/>
 						</Button>
 						<Button Name="PluginAddButton" 
 								  Width="30" 
@@ -250,7 +256,7 @@
 								  IsEnabled="False" 
 								  ToolTip.Tip="Show details"
 								  Click="ModDetailsButton_Click">
-							<Image Source="{DynamicResource IconsConfiguration_UploadIcon}"/>
+							<Image Source="{DynamicResource IconsConfiguration_EyeIcon}"/>
 						</Button>
 						<Button Name="ModAddButton"
 								  Width="30" 

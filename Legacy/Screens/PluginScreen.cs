@@ -267,15 +267,29 @@ public abstract class PluginScreen : MyGuiScreenBase
     protected void AddImageToButton(
         MyGuiControlButton button,
         string iconTexture,
-        float iconSize = 1
+        float iconSize = 1,
+        float rotation = 0,
+        Vector4? color = null
     )
     {
-        MyGuiControlImage icon = new(size: button.Size * iconSize, textures: [iconTexture])
+        Vector4 tint = color ?? Color.Silver.ToVector4();
+        MyGuiControlImageRotatable icon = new()
         {
+            Size = button.Size * iconSize,
+            Rotation = rotation,
+            ColorMask = tint,
             Enabled = button.Enabled,
             HasHighlight = button.HasHighlight,
         };
+        icon.SetTexture(iconTexture);
         button.Elements.Add(icon);
+
+        button.FocusChanged += (_, focus) => UpdateColor(focus);
+        button.HighlightChanged += _ => UpdateColor(button.HasFocus);
+
+        void UpdateColor(bool focus) =>
+            icon.ColorMask =
+                focus && !button.HasHighlight ? MyGuiConstants.HIGHLIGHT_TEXT_COLOR : tint;
     }
 
     protected void SetTableHeight(MyGuiControlTable table, float height)
