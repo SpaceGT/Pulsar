@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using Pulsar.Legacy.Extensions;
-using Pulsar.Shared;
-using Pulsar.Shared.Config;
-using Pulsar.Shared.Data;
 using Sandbox.Game.World;
-using VRage.Game;
-using VRage.Scripting;
+using ModItem = VRage.Game.MyObjectBuilder_Checkpoint.ModItem;
 
 namespace Pulsar.Legacy.Patch;
 
@@ -17,68 +12,25 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatch(typeof(MyScriptManager), "LoadData")]
 public static class Patch_MyScriptManager
 {
-    private static readonly Action<MyScriptManager, string, MyModContext> loadScripts;
-    private static readonly FieldInfo conditionalSymbols;
-    private static HashSet<string> ConditionalSymbols =>
-        (HashSet<string>)conditionalSymbols.GetValue(MyScriptCompiler.Static);
-
-    static Patch_MyScriptManager()
+    public static IEnumerable<CodeInstruction> Transpiler(
+        IEnumerable<CodeInstruction> instructions,
+        ILGenerator generator
+    )
     {
-        loadScripts =
-            (Action<MyScriptManager, string, MyModContext>)
-                Delegate.CreateDelegate(
-                    typeof(Action<MyScriptManager, string, MyModContext>),
-                    typeof(MyScriptManager).GetMethod(
-                        "LoadScripts",
-                        BindingFlags.Instance | BindingFlags.NonPublic
-                    )
-                );
-        conditionalSymbols = typeof(MyScriptCompiler).GetField(
-            "m_conditionalCompilationSymbols",
-            BindingFlags.Instance | BindingFlags.NonPublic
-        );
-    }
+        MethodInfo getter = AccessTools.PropertyGetter(typeof(MySession), nameof(MySession.Mods));
+        LocalBuilder mods = generator.DeclareLocal(typeof(List<ModItem>));
 
-    public static void Postfix(MyScriptManager __instance)
-    {
-        try
+        foreach (CodeInstruction ci in instructions)
         {
-            HashSet<ulong> currentMods;
-            if (MySession.Static.Mods is not null)
-                currentMods = [.. MySession.Static.Mods.Select(x => x.PublishedFileId)];
-            else
-                currentMods = [];
-
-            PluginList list = ConfigManager.Instance.List;
-            Profile current = ConfigManager.Instance.Profiles.Current;
-
-            HashSet<string> conditionalSymbols = ConditionalSymbols;
-            string[] addedSymbols =
-            [
-                .. Tools.GetCompilationSymbols(trusted: true).Where(conditionalSymbols.Add),
-            ];
-
-            try
+            yield return ci;
+            if (ci.Calls(getter))
             {
-                Patch_MyDefinitionErrors.RedirectModLogging(true);
-
-                foreach (ModPlugin mod in list.GetModPlugins(current, currentMods))
-                {
-                    LogFile.WriteLine($"Loading client mod scripts for {mod}");
-                    loadScripts(__instance, mod.ModLocation, mod.GetModContext());
-                }
-            }
-            finally
-            {
-                Patch_MyDefinitionErrors.RedirectModLogging(false);
-                foreach (string symbol in addedSymbols)
-                    conditionalSymbols.Remove(symbol);
+                yield return new CodeInstruction(OpCodes.Ldloca, mods);
+                yield return CodeInstruction.Call(typeof(Patch_MyScriptManager), nameof(GetMods));
             }
         }
-        catch (Exception e)
-        {
-            LogFile.Error("An error occured while loading client mods: " + e);
-            throw;
-        }
     }
+
+    private static List<ModItem> GetMods(List<ModItem> world, ref List<ModItem> mods) =>
+        mods ??= ModPluginExtensions.GetMods(world);
 }

@@ -9,11 +9,9 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatch(typeof(MyDefinitionErrors), "Add")]
 public static class Patch_MyDefinitionErrors
 {
-    public static bool PulsarLog = false;
-
     public static bool Prefix(MyModContext context, string message)
     {
-        if (!PulsarLog || !message.Contains("Compilation"))
+        if (Patch_Compile.Diagnostics is null || !message.Contains("Compilation"))
             return true;
 
         string[] trim = [$"Compilation of {MyFileSystem.ModsPath}\\{context.ModId}_", " failed:"];
@@ -24,11 +22,5 @@ public static class Patch_MyDefinitionErrors
             LogFile.Error(diagnostic);
 
         return false;
-    }
-
-    public static void RedirectModLogging(bool enabled)
-    {
-        PulsarLog = enabled;
-        Patch_Compile.PulsarLog = enabled;
     }
 }

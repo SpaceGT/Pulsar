@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Pulsar.Legacy.Extensions;
 using Pulsar.Legacy.Loader;
 using Pulsar.Legacy.Screens.Sources;
 using Pulsar.Shared;
@@ -140,35 +140,118 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             btnOpen.Enabled = TryGetListPlugin(list, args.RowIndex, out _);
         };
 
-        if (!mods)
-        {
-            MyGuiControlButton btnSettings = new(
-                size: btnAdd.Size,
-                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
-                toolTip: "Open plugin settings, in-game hotkey: Ctrl+Alt+/",
-                onButtonClick: OnPluginSettingsClick
-            )
-            {
-                UserData = list,
-                Enabled = false,
-            };
-            PositionToLeft(btnOpen, btnSettings, spacing: GuiSpacing / 5);
-            AddImageToButton(
-                btnSettings,
-                @"Textures\GUI\Controls\button_filter_system_highlight.dds",
-                1
-            );
-            parent.Controls.Add(btnSettings);
-            list.ItemSelected += (list, args) =>
-            {
-                btnSettings.Enabled =
-                    TryGetListPlugin(list, args.RowIndex, out PluginData plugin)
-                    && TryGetPluginInstance(plugin, out PluginInstance instance)
-                    && instance.HasConfigDialog;
-            };
-        }
+        if (mods)
+            AddMoveButtons(parent, list, btnOpen);
+        else
+            AddSettingsButton(parent, list, btnOpen);
 
         list.ItemDoubleClicked += OnListItemDoubleClicked;
+    }
+
+    private void AddSettingsButton(
+        MyGuiControlParent parent,
+        MyGuiControlTable list,
+        MyGuiControlButton btnOpen
+    )
+    {
+        MyGuiControlButton btnSettings = new(
+            size: btnOpen.Size,
+            visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
+            toolTip: "Open plugin settings, in-game hotkey: Ctrl+Alt+/",
+            onButtonClick: OnPluginSettingsClick
+        )
+        {
+            UserData = list,
+            Enabled = false,
+        };
+        PositionToLeft(btnOpen, btnSettings, spacing: GuiSpacing / 5);
+        AddImageToButton(
+            btnSettings,
+            @"Textures\GUI\Controls\button_filter_system_highlight.dds",
+            1
+        );
+        parent.Controls.Add(btnSettings);
+        list.ItemSelected += (list, args) =>
+        {
+            btnSettings.Enabled =
+                TryGetListPlugin(list, args.RowIndex, out PluginData plugin)
+                && TryGetPluginInstance(plugin, out PluginInstance instance)
+                && instance.HasConfigDialog;
+        };
+    }
+
+    private void AddMoveButtons(
+        MyGuiControlParent parent,
+        MyGuiControlTable list,
+        MyGuiControlButton btnOpen
+    )
+    {
+        const float spacing = GuiSpacing / 5;
+
+        MyGuiControlButton AddButton(string tip, bool up, bool end)
+        {
+            var icon = end
+                ? MyGuiConstants.TEXTURE_BUTTON_ARROW_DOUBLE
+                : MyGuiConstants.TEXTURE_BUTTON_ARROW_SINGLE;
+            MyGuiControlButton button = new(
+                size: btnOpen.Size,
+                visualStyle: VRage.Game.MyGuiControlButtonStyleEnum.SquareSmall,
+                toolTip: tip
+            )
+            {
+                Enabled = false,
+                Icon = icon,
+                IconRotation = up ? -MathHelper.PiOver2 : MathHelper.PiOver2,
+            };
+
+            parent.Controls.Add(button);
+            return button;
+        }
+
+        var btnBottom = AddButton("Move to bottom", up: false, end: true);
+        var btnDown = AddButton("Move down", up: false, end: false);
+        var btnUp = AddButton("Move up", up: true, end: false);
+        var btnTop = AddButton("Move to top", up: true, end: true);
+
+        PositionToLeft(btnOpen, btnBottom, spacing: spacing * 2);
+        PositionToLeft(btnBottom, btnDown, spacing: spacing);
+        PositionToLeft(btnDown, btnUp, spacing: spacing);
+        PositionToLeft(btnUp, btnTop, spacing: spacing);
+
+        void UpdateButtons()
+        {
+            int? index = list.SelectedRow is null ? null : list.SelectedRowIndex;
+            btnTop.Enabled = btnUp.Enabled = index > 0;
+            btnBottom.Enabled = btnDown.Enabled = index < list.RowsCount - 1;
+        }
+
+        void Move(Action move)
+        {
+            move();
+            list.ScrollToSelection();
+            UpdateButtons();
+            SaveModOrder(list);
+        }
+
+        btnBottom.ButtonClicked += _ => Move(list.MoveSelectedRowBottom);
+        btnDown.ButtonClicked += _ => Move(list.MoveSelectedRowDown);
+        btnUp.ButtonClicked += _ => Move(list.MoveSelectedRowUp);
+        btnTop.ButtonClicked += _ => Move(list.MoveSelectedRowTop);
+        list.ItemSelected += (_, _) => UpdateButtons();
+    }
+
+    private void SaveModOrder(MyGuiControlTable list)
+    {
+        draft.Mods.Clear();
+        foreach (var row in Enumerable.Reverse(list.Rows))
+        {
+            if (row.UserData is ModPlugin mod)
+                draft.Mods.Add(new() { Id = mod.WorkshopId });
+            else if (row.UserData is ulong id)
+                draft.Mods.Add(new() { Id = id });
+            else
+                draft.WorldModsPosition = draft.Mods.Count;
+        }
     }
 
     private void OpenAddPluginMenu(bool mods)
@@ -269,7 +352,6 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             list.SetCustomColumnWidths([0.7f, 0.3f]);
             list.SetColumnName(0, new StringBuilder("Name"));
             list.SetColumnName(1, new StringBuilder("Enabled"));
-            list.SetColumnComparison(0, CellTextComparison);
         }
         else
         {
@@ -280,9 +362,9 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
             list.SetColumnName(1, new StringBuilder("Status"));
             list.SetColumnName(2, new StringBuilder("Version"));
             list.SetColumnName(3, new StringBuilder("Enabled"));
+            list.SortByColumn(0, MyGuiControlTable.SortStateEnum.Ascending, true);
         }
 
-        list.SortByColumn(0, MyGuiControlTable.SortStateEnum.Ascending, true);
         PopulateList(list, mods);
         return list;
     }
@@ -410,70 +492,109 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
     {
         list.Clear();
         list.Controls.Clear();
-        foreach (PluginData plugin in pluginList.OrderBy(x => x.FriendlyName))
-        {
-            if (!IsEnabled(plugin))
-                continue;
 
-            if (plugin is ModPlugin)
-            {
-                if (!mods)
-                    continue;
-            }
-            else
-            {
-                if (mods)
-                    continue;
-            }
+        if (mods)
+            AddModRows(list);
+        else
+            AddPluginRows(list);
 
-            var tip = plugin.FriendlyName;
-            if (!string.IsNullOrWhiteSpace(plugin.Tooltip))
-                tip += "\n" + plugin.Tooltip;
-
-            var row = new MyGuiControlTable.Row(plugin);
-
-            row.AddCell(new MyGuiControlTable.Cell(plugin.FriendlyName, toolTip: tip));
-
-            if (!mods)
-            {
-                string statusString = ConfigManager.Instance.SafeMode
-                    ? "Disabled"
-                    : plugin.StatusString;
-
-                row.AddCell(new MyGuiControlTable.Cell(statusString, toolTip: tip));
-                row.AddCell(
-                    new MyGuiControlTable.Cell(plugin.Version?.ToString() ?? "N/A", toolTip: tip)
-                );
-            }
-
-            var enabledCell = new MyGuiControlTable.Cell();
-            var enabledCheckbox = new MyGuiControlCheckbox(isChecked: IsEnabled(plugin))
-            {
-                UserData = plugin,
-                Visible = true,
-            };
-            enabledCheckbox.IsCheckedChanged += OnPluginCheckboxChanged;
-            enabledCell.Control = enabledCheckbox;
-            list.Controls.Add(enabledCheckbox);
-            row.AddCell(enabledCell);
-
-            list.Add(row);
-        }
-
-        if (list.RowsCount == 0)
+        bool empty = list.RowsCount == 0;
+        if (empty)
         {
             var row = new MyGuiControlTable.Row();
             string helpText = "Click + below to install " + (mods ? "mods" : "plugins");
             row.AddCell(new MyGuiControlTable.Cell(text: helpText, toolTip: helpText));
             list.Add(row);
-            for (int i = 1; i < list.ColumnsCount; i++)
-                list.SetColumnVisibility(i, false);
         }
-        else
+
+        for (int i = 1; i < list.ColumnsCount; i++)
+            list.SetColumnVisibility(i, !empty);
+    }
+
+    private void AddPluginRows(MyGuiControlTable list)
+    {
+        foreach (PluginData plugin in pluginList[draft].OrderBy(x => x.FriendlyName))
+            if (plugin is not ModPlugin)
+                AddRow(list, plugin);
+    }
+
+    private void AddModRows(MyGuiControlTable list)
+    {
+        var selected = pluginList[draft].OfType<ModPlugin>().ToDictionary(mod => mod.WorkshopId);
+        var order = draft.GetModOrder(selected.Keys);
+
+        if (order.Count == 1)
+            return;
+
+        order.Reverse();
+        foreach (ulong? id in order)
         {
-            for (int i = 1; i < list.ColumnsCount; i++)
-                list.SetColumnVisibility(i, true);
+            if (id is null)
+                AddWorldModsRow(list);
+            else if (selected.TryGetValue(id.Value, out ModPlugin mod))
+                AddRow(list, mod);
+            else
+            {
+                var row = new MyGuiControlTable.Row(id);
+                row.AddCell(new MyGuiControlTable.Cell(id.ToString()));
+                row.AddCell(new MyGuiControlTable.Cell("Missing"));
+                list.Add(row);
+            }
         }
+    }
+
+    private void AddRow(MyGuiControlTable list, PluginData plugin)
+    {
+        var tip = plugin.FriendlyName;
+        if (!string.IsNullOrWhiteSpace(plugin.Tooltip))
+            tip += "\n" + plugin.Tooltip;
+
+        var row = new MyGuiControlTable.Row(plugin);
+        row.AddCell(new MyGuiControlTable.Cell(plugin.FriendlyName, toolTip: tip));
+
+        if (plugin is not ModPlugin)
+        {
+            string status = ConfigManager.Instance.SafeMode ? "Disabled" : plugin.StatusString;
+            string version = plugin.Version?.ToString() ?? "N/A";
+
+            row.AddCell(new MyGuiControlTable.Cell(status, toolTip: tip));
+            row.AddCell(new MyGuiControlTable.Cell(version, toolTip: tip));
+        }
+
+        var enabledCell = new MyGuiControlTable.Cell();
+        var enabledCheckbox = new MyGuiControlCheckbox(isChecked: true)
+        {
+            UserData = plugin,
+            Visible = true,
+        };
+        enabledCheckbox.IsCheckedChanged += OnPluginCheckboxChanged;
+        enabledCell.Control = enabledCheckbox;
+        list.Controls.Add(enabledCheckbox);
+        row.AddCell(enabledCell);
+        list.Add(row);
+    }
+
+    private static void AddWorldModsRow(MyGuiControlTable list)
+    {
+        string tip = "Mods supplied by the world or server. Move to change their priority.";
+
+        var row = new MyGuiControlTable.Row();
+        row.AddCell(new MyGuiControlTable.Cell("World Mods", toolTip: tip));
+        var enabledCell = new MyGuiControlTable.Cell(toolTip: tip);
+        if (Flags.Current.TrustedMods)
+        {
+            // Keen's checkbox texture has extra padding on the right.
+            MyGuiControlLabel label = new(
+                position: new Vector2(-GuiSpacing / 4, 0),
+                text: "Trusted",
+                originAlign: VRage.Utils.MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_CENTER
+            );
+            enabledCell.Control = new MyGuiControlParent();
+            enabledCell.Control.Elements.Add(label);
+        }
+
+        row.AddCell(enabledCell);
+        list.Add(row);
     }
 
     private void OnPluginCheckboxChanged(MyGuiControlCheckbox checkbox)
@@ -483,11 +604,6 @@ public class MainPluginMenu(ConfigManager configManager) : PluginScreen(size: ne
     }
 
     #region Restart
-
-    private bool IsEnabled(PluginData plugin)
-    {
-        return draft.Contains(plugin.Id);
-    }
 
     private void ReplaceDraft(Profile profile)
     {

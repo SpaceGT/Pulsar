@@ -16,8 +16,7 @@ namespace Pulsar.Legacy.Patch;
 [HarmonyPatch(typeof(MyScriptCompiler), "AnalyzeDiagnostics")]
 public static class Patch_Compile
 {
-    public static bool PulsarLog = false;
-    public static HashSet<string> Diagnostics = [];
+    internal static HashSet<string> Diagnostics;
 
     public static void Postfix(
         ImmutableArray<Diagnostic> diagnostics,
@@ -25,7 +24,7 @@ public static class Patch_Compile
         ref bool success
     )
     {
-        if (success || !PulsarLog)
+        if (success || Diagnostics is null)
             return;
 
         // Prevent messages being sent to Patch_MyDefinitionErrors

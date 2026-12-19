@@ -1,11 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using HarmonyLib;
 using Pulsar.Legacy.Extensions;
 using Pulsar.Shared;
-using Pulsar.Shared.Config;
-using Pulsar.Shared.Data;
 using Sandbox.Definitions;
 using VRage.Game;
 
@@ -19,19 +16,7 @@ public static class Patch_MyDefinitionManager
     {
         try
         {
-            HashSet<ulong> currentMods = [.. mods.Select(x => x.PublishedFileId)];
-            List<MyObjectBuilder_Checkpoint.ModItem> newMods = [.. mods];
-
-            PluginList list = ConfigManager.Instance.List;
-            Profile current = ConfigManager.Instance.Profiles.Current;
-
-            foreach (ModPlugin mod in list.GetModPlugins(current, currentMods))
-            {
-                LogFile.WriteLine($"Loading client mod definitions for {mod}");
-                newMods.Add(mod.GetModItem());
-            }
-
-            mods = newMods;
+            mods = ModPluginExtensions.GetMods(mods);
         }
         catch (Exception e)
         {
