@@ -42,6 +42,7 @@
     </ItemGroup>
     <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
       <DeployFile Include="$(TargetDir)$(AssemblyName).exe.config" />
+      <DeployFile Include="$(TargetDir)System.Buffers.dll" />
       <DeployFile Include="$(TargetDir)System.Collections.Immutable.dll" />
       <DeployFile Include="$(TargetDir)System.Memory.dll" />
       <DeployFile Include="$(TargetDir)System.Runtime.CompilerServices.Unsafe.dll" />

@@ -100,6 +100,7 @@
       <DeployLibraryFile Include="$(TargetDir)System.Memory.dll" />
       <DeployLibraryFile Include="$(TargetDir)System.Numerics.Vectors.dll" />
       <DeployLibraryFile Include="$(TargetDir)System.Runtime.CompilerServices.Unsafe.dll" />
+      <DeployLibraryFile Include="$(TargetDir)System.Text.Encoding.CodePages.dll" />
       <DeployLibraryFile Include="$(TargetDir)System.Threading.Tasks.Extensions.dll" />
     </ItemGroup>
     <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
