@@ -34,7 +34,7 @@ internal class Patch_MainMenuButtons
         var buttons = __instance._buttonsPanel.Children;
         buttons.Insert(buttons.Count - 2, pluginsButton);
 
-        string host = Tools.IsWindows() && !Tools.IsProton() ? "Windows" : "Linux";
+        string host = Tools.IsWindows() && !Tools.IsWine() ? "Windows" : "Linux";
         if (buttons.FirstOrDefault(x => x.Name == "MenuQuit") is Button button)
             button.Content = $"Exit to {host}";
 

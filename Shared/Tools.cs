@@ -382,7 +382,7 @@ public static class Tools
     public static bool IsWindows() => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 
     public static string Platform =>
-        IsProton() ? "Proton"
+        IsWine() ? "Proton"
         : IsWindows() ? "Windows"
         : "Linux";
 
@@ -453,7 +453,7 @@ public static class Tools
             .Split([';', ','], StringSplitOptions.RemoveEmptyEntries)
             .Any(x => x.Trim().Equals(value, StringComparison.OrdinalIgnoreCase));
 
-    public static bool IsProton() =>
+    public static bool IsWine() =>
         IsWindows()
         && GetProcAddress(GetModuleHandle("ntdll.dll"), "wine_get_version") != IntPtr.Zero;
 

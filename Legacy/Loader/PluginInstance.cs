@@ -93,7 +93,7 @@ internal class PluginInstance
         try
         {
             FieldInfo nativeFunc = AccessTools.DeclaredField(mainType, "IsNative");
-            nativeFunc?.SetValue(null, !Tools.IsProton());
+            nativeFunc?.SetValue(null, !Tools.IsWine());
         }
         catch (Exception e)
         {

@@ -47,7 +47,7 @@ internal class Folder
         // Windows can handle forward slashes in paths so all we need to
         // do is point it to where the system root is mounted under.
 
-        if (Tools.IsProton() && path.StartsWith('/'))
+        if (Tools.IsWine() && path.StartsWith('/'))
             return "Z:" + path;
         return path;
     }
@@ -118,7 +118,7 @@ internal class Folder
     private static string FromSteamFiles()
     {
         // VDF files within Proton prefixes are unreliable.
-        if (Tools.IsProton())
+        if (Tools.IsWine())
             return null;
 
         string steamPath = Steam.GetSteamPath();

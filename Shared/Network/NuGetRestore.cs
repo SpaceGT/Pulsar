@@ -160,7 +160,7 @@ internal static class NuGetRestore
         LockFileBuilderCache builderCache = new();
 
         // Proton cannot validate NuGet timestamp certificates.
-        if (Tools.IsProton())
+        if (Tools.IsWine())
             policy = null;
 
         RestoreRequest request = new(
