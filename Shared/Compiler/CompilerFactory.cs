@@ -286,6 +286,7 @@ file class CompilerClient(CompilerFactory factory, bool debugBuild, string[] fla
         {
             AssemblyName = assemblyName,
             DebugBuild = debugBuild,
+            ConcurrentBuild = !Tools.IsWine(), // CLR on Wine had thread corruption
             Flags = flags,
             Sources = [.. sourceFiles],
             References = [.. privateReferenceFiles],

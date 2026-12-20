@@ -37,6 +37,7 @@ internal class RoslynCompiler(CompileRequest request)
                 optimizationLevel: request.DebugBuild
                     ? OptimizationLevel.Debug
                     : OptimizationLevel.Release,
+                concurrentBuild: request.ConcurrentBuild,
                 allowUnsafe: true
             )
         );

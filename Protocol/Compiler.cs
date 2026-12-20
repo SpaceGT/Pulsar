@@ -20,6 +20,8 @@ public class CompileRequest
 
     public bool DebugBuild { get; set; }
 
+    public bool ConcurrentBuild { get; set; } = true;
+
     public string[] Flags { get; set; } = [];
 
     public SourceFile[] Sources { get; set; } = [];
