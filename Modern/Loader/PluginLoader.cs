@@ -30,7 +30,8 @@ internal class PluginLoader : IPlugin, IDisposable
         LogFile.GameLog.Write("NOTE: Running with Pulsar plugin loader.");
 
         Assembly currentAssembly = Assembly.GetExecutingAssembly();
-        new Harmony(currentAssembly.GetName().Name + ".Late").PatchCategory("Late");
+        string assemblyName = currentAssembly.GetName().Name;
+        new Harmony(assemblyName + ".Late").PatchCategory(currentAssembly, "Late");
 
         InstantiatePlugins(host);
 

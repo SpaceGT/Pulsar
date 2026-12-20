@@ -7,8 +7,6 @@ namespace Pulsar.Shared.Config;
 
 public class ConfigManager
 {
-    internal const string HarmonyVersion = "2.4.2.0";
-
     public static ConfigManager Instance { get; private set; }
 
     public PluginList List { get; private set; }

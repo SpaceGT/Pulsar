@@ -4,7 +4,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using HarmonyLib;
 using Pulsar.Protocol.Interface;
 using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Config;
@@ -43,14 +42,6 @@ public class Loader
             (_, true) => StatsMode.Full,
             _ => StatsMode.Anonymous,
         };
-
-        // Check harmony version
-        Version expectedHarmony = new(ConfigManager.HarmonyVersion);
-        Version actualHarmony = typeof(Harmony).Assembly.GetName().Version;
-        if (expectedHarmony != actualHarmony)
-            LogFile.Warn(
-                $"Unexpected Harmony version, plugins may be unstable. Expected {expectedHarmony} but found {actualHarmony}"
-            );
 
         splash?.SetText("Instantiating plugins...");
         LogFile.WriteLine("Instantiating plugins");

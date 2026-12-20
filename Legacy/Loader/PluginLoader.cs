@@ -69,7 +69,8 @@ internal class PluginLoader : IHandleInputPlugin
     {
         StringBuilder debugCompileResults = new();
         Assembly currentAssembly = Assembly.GetExecutingAssembly();
-        new Harmony(currentAssembly.GetName().Name + ".Late").PatchCategory("Late");
+        string assemblyName = currentAssembly.GetName().Name;
+        new Harmony(assemblyName + ".Late").PatchCategory(currentAssembly, "Late");
 
         InstantiatePlugins();
         LogFile.WriteLine($"Initializing {plugins.Count} plugins");

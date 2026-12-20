@@ -72,9 +72,6 @@ internal static class NuGetRestore
             if (!package.TryGetIdentity(out PackageIdentity identity))
                 continue;
 
-            if (identity.Id.Equals("Lib.Harmony", StringComparison.OrdinalIgnoreCase))
-                continue;
-
             if (
                 packages.TryGetValue(identity.Id, out PackageIdentity existing)
                 && existing.Version != identity.Version
@@ -93,16 +90,10 @@ internal static class NuGetRestore
     private static PackageSpec CreateProject(IEnumerable<PackageIdentity> packages)
     {
         string projectPath = Path.Combine(ConfigManager.Instance.PulsarDir, "Pulsar.Plugin.csproj");
-        LibraryDependency[] deps =
-        [
-            .. packages.Select(CreateDependency),
-            CreateHarmonyDependency(),
-        ];
-
         TargetFrameworkInformation target = new()
         {
             FrameworkName = framework,
-            Dependencies = deps,
+            Dependencies = [.. packages.Select(CreateDependency)],
         };
 
         // Dummy metadata is used to keep NuGet happy
@@ -368,17 +359,6 @@ internal static class NuGetRestore
         VersionRange versionRange = new(package.Version, true, package.Version, true);
         LibraryRange libraryRange = new(package.Id, versionRange, LibraryDependencyTarget.Package);
         return new LibraryDependency { LibraryRange = libraryRange };
-    }
-
-    private static LibraryDependency CreateHarmonyDependency()
-    {
-        Version version = Version.Parse(ConfigManager.HarmonyVersion);
-        NuGetVersion packageVersion = new(version.Major, version.Minor, version.Build);
-        PackageIdentity package = new("Lib.Harmony", packageVersion);
-        LibraryDependency dependency = CreateDependency(package);
-
-        dependency.IncludeType = LibraryIncludeFlags.None;
-        return dependency;
     }
 
     private static RuntimeGraph CreateRuntimeGraph()

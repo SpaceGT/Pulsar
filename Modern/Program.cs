@@ -283,8 +283,9 @@ static class Program
         Game.SetMainAssembly(originalLoaderPath, ref args);
         Game.InitDiscord();
 
-        string assemblyName = Assembly.GetExecutingAssembly().GetName().Name;
-        new Harmony(assemblyName + ".Early").PatchCategory("Early");
+        Assembly currentAssembly = Assembly.GetExecutingAssembly();
+        string assemblyName = currentAssembly.GetName().Name;
+        new Harmony(assemblyName + ".Early").PatchCategory(currentAssembly, "Early");
         Progress.Start(assemblyName + ".Progress");
 
         Game.RegisterPlugin(typeof(PluginLoader));
