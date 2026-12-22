@@ -13,7 +13,8 @@
 						   FontSize="30"
 						   FontWeight="Normal"
 						   Foreground="White"
-						   Name="TitleText"/>
+						   Name="TitleText"
+						   Text="{Binding Title}"/>
 					<Button Name="CornerCancelButton"  
 							Width="40" 
 							Height="40" 

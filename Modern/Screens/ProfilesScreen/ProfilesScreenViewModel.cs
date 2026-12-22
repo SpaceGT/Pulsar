@@ -4,7 +4,10 @@ using System.Linq;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TextInputDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
+using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Keen.Game2.Client.UI.Library;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
@@ -18,6 +21,8 @@ internal class ProfilesScreenViewModel : ScreenViewModel
     public ProfileViewModel SelectedProfile { get; set; }
 
     private readonly Profile draft;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
     private readonly ProfilesConfig profilesConfig = ConfigManager.Instance?.Profiles;
 
     private event Action<Profile> onDraftChange;
@@ -31,7 +36,12 @@ internal class ProfilesScreenViewModel : ScreenViewModel
         Content = ScreenTools.GetKeyFromString("Please enter a name for the profile."),
     };
 
-    public ProfilesScreenViewModel(Profile draft, Action<Profile> onDraftChange)
+    public ProfilesScreenViewModel(
+        Profile draft,
+        Action<Profile> onDraftChange,
+        IViewModelFactory factory
+    )
+        : base(factory)
     {
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
@@ -53,9 +63,7 @@ internal class ProfilesScreenViewModel : ScreenViewModel
 
     public void CreateProfile()
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .ShowDialog(
+        _sharedUI.ShowDialog(
                 new TextInputDialogViewModel(renameProfileDialogDef, string.Empty)
                 {
                     ConfirmAction = delegate(string text)
@@ -97,9 +105,7 @@ internal class ProfilesScreenViewModel : ScreenViewModel
 
     public void RenameProfile()
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .ShowDialog(
+        _sharedUI.ShowDialog(
                 new TextInputDialogViewModel(renameProfileDialogDef, string.Empty)
                 {
                     ConfirmAction = delegate(string text)
@@ -128,9 +134,7 @@ internal class ProfilesScreenViewModel : ScreenViewModel
             $"Are you sure you want to delete \"{SelectedProfile.Name}\"?"
         );
 
-        ScreenTools
-            .GetSharedUIComponent()
-            .ShowDialog(
+        _sharedUI.ShowDialog(
                 new TwoOptionsDialogViewModel(definition)
                 {
                     ConfirmAction = () =>
@@ -155,7 +159,7 @@ internal class ProfilesScreenViewModel : ScreenViewModel
         }
     }
 
-    private static void ShowDuplicateWarning(string name)
+    private void ShowDuplicateWarning(string name)
     {
         var definition = ScreenTools.GetDefaultOkDialog();
         definition.Title = ScreenTools.GetKeyFromString("Duplicate Profile");
@@ -164,6 +168,6 @@ internal class ProfilesScreenViewModel : ScreenViewModel
         );
         definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
 
-        ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+        _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
     }
 }

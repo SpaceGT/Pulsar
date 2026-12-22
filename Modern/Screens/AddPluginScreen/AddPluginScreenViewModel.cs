@@ -1,21 +1,51 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using DynamicData;
+using Keen.VRage.Library.Reflection.DependencyInjections;
+using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Keen.Game2.Client.UI.Library;
+using Pulsar.Modern.Screens.PluginDetailsScreen;
 using Pulsar.Shared;
+using Pulsar.Shared.Stats;
 
 namespace Pulsar.Modern.Screens.AddPluginScreen;
 
-internal class AddPluginScreenViewModel : ScreenViewModel
+internal partial class AddPluginScreenViewModel : ScreenViewModel
 {
     public ObservableCollection<PluginViewModel> Plugins { get; private set; }
     public readonly bool Mods;
-    public string Filter = string.Empty;
-    public SortingMethod SortMethod = SortingMethod.Random;
+    public string Title => Mods ? "Mod List" : "Plugin List";
+
+    public IReadOnlyList<SortingMethod> SortMethods { get; } =
+    [
+        .. Enum.GetValues<SortingMethod>()
+            .Where(sortMethod =>
+                StatsClient.Enabled
+                || sortMethod is not (SortingMethod.Usage or SortingMethod.Rating)
+            ),
+    ];
+
+    [Notify]
+    [NotifyAlso(nameof(HasSearchText))]
+    private string _searchText = string.Empty;
+
+    public bool HasSearchText => !string.IsNullOrEmpty(SearchText);
+
+    // Null until the user picks a sort or types a search, so the ComboBox shows its placeholder.
+    [Notify]
+    private SortingMethod? _selectedSortMethod;
+
+    private string filter = string.Empty;
+    private bool updatingSelection;
 
     private readonly List<PluginViewModel> plugins;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
     private event Action OnScreenClose;
 
     public enum SortingMethod : int
@@ -30,8 +60,10 @@ internal class AddPluginScreenViewModel : ScreenViewModel
     public AddPluginScreenViewModel(
         List<PluginViewModel> plugins,
         bool mods,
+        IViewModelFactory factory,
         Action onScreenClose = null
     )
+        : base(factory)
     {
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
@@ -44,6 +76,8 @@ internal class AddPluginScreenViewModel : ScreenViewModel
         Plugins = new([.. this.plugins.Where(x => !x.IsHidden)]);
         OnScreenClose = onScreenClose;
 
+        PropertyChanged += OnViewModelPropertyChanged;
+
         SortPlugins(SortingMethod.Random);
     }
 
@@ -52,6 +86,46 @@ internal class AddPluginScreenViewModel : ScreenViewModel
         base.OnDispose();
         OnScreenClose?.Invoke();
     }
+
+    private void OnViewModelPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (updatingSelection)
+            return;
+
+        if (e.PropertyName == nameof(SearchText))
+        {
+            filter = SearchText ?? string.Empty;
+
+            if (!string.IsNullOrEmpty(SearchText))
+            {
+                updatingSelection = true;
+                SelectedSortMethod = SortingMethod.Search;
+                updatingSelection = false;
+            }
+
+            SortPlugins(SortingMethod.Search);
+        }
+        else if (e.PropertyName == nameof(SelectedSortMethod))
+        {
+            if (SelectedSortMethod is not SortingMethod sortMethod)
+                return;
+
+            if (sortMethod != SortingMethod.Search)
+            {
+                updatingSelection = true;
+                SearchText = string.Empty;
+                updatingSelection = false;
+                filter = string.Empty;
+            }
+
+            SortPlugins(sortMethod);
+        }
+    }
+
+    public void ClearSearch() => SearchText = string.Empty;
+
+    public void OpenPluginDetails(PluginViewModel pluginVM) =>
+        _sharedUI.CreateScreen(new PluginDetailsScreenViewModel(pluginVM), true);
 
     public void SortPlugins(SortingMethod sort)
     {
@@ -79,16 +153,16 @@ internal class AddPluginScreenViewModel : ScreenViewModel
 
         Plugins.Clear();
 
-        Plugins.AddRange(plugins.Where(x => x.IsHidden && x.PluginData.MatchName(Filter)));
+        Plugins.AddRange(plugins.Where(x => x.IsHidden && x.PluginData.MatchName(filter)));
         Plugins.AddRange(plugins.Where(x => !x.IsHidden));
     }
 
     private void SortPluginsBySearch()
     {
-        if (string.IsNullOrWhiteSpace(Filter))
+        if (string.IsNullOrWhiteSpace(filter))
             return;
 
-        var scoreCache = plugins.ToDictionary(p => p, p => p.Rank(Filter));
+        var scoreCache = plugins.ToDictionary(p => p, p => p.Rank(filter));
         plugins.Sort(Comparator);
 
         int Comparator(PluginViewModel x, PluginViewModel y)

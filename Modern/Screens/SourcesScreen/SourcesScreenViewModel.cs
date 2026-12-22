@@ -6,7 +6,10 @@ using System.IO;
 using System.Linq;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
+using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Keen.Game2.Client.UI.Library;
 using Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen;
 using Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen;
 using Pulsar.Protocol.Interface;
@@ -25,11 +28,30 @@ internal class SourcesScreenViewModel : ScreenViewModel
     public ObservableCollection<SourceViewModel> ModSources { get; private set; } = [];
     public bool ModSourcesEmpty => ModSources.Count == 0;
 
+    public IReadOnlyList<string> HubTypes { get; } = ["Hub (Remote)", "Hub (Local)"];
+    public IReadOnlyList<string> PluginTypes { get; } =
+    [
+        "Git Repo (Remote)",
+        "Git Repo (Local)",
+        "Prebuilt (Remote)",
+        "Prebuilt (Local)",
+        "Folder (Local)",
+    ];
+
     private SourcesConfig sourcesConfig;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
+    private readonly IViewModelFactory _viewModelFactory;
     private readonly Action onScreenClose;
 
-    public SourcesScreenViewModel(SourcesConfig config, Action onScreenClose = null)
+    public SourcesScreenViewModel(
+        SourcesConfig config,
+        IViewModelFactory factory,
+        Action onScreenClose = null
+    )
+        : base(factory)
     {
+        _viewModelFactory = factory;
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
@@ -117,20 +139,16 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void OpenDetailsScreen(SourceViewModel vm)
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen<SourceInfoScreen.SourceInfoScreen>(
-                new SourceInfoScreenViewModel(this, vm),
+        _sharedUI.CreateScreen<SourceInfoScreen>(
+                new SourceInfoScreenViewModel(this, vm, _viewModelFactory),
                 true
             );
     }
 
     public void OpenAddSourceScreen(AddSourceScreenViewModel.SourceType sourceType)
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .CreateScreen<AddSourceScreen.AddSourceScreen>(
-                new AddSourceScreenViewModel(this, sourceType),
+        _sharedUI.CreateScreen<AddSourceScreen>(
+                new AddSourceScreenViewModel(this, sourceType, _viewModelFactory),
                 true
             );
     }
@@ -153,9 +171,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
                         $"That local hub already exists!"
                     );
 
-                    ScreenTools
-                        .GetSharedUIComponent()
-                        .ShowDialog(new OneOptionDialogViewModel(definition));
+                    _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
                     return;
                 }
 
@@ -192,7 +208,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
                 $"That development folder already exists!"
             );
 
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
             return;
         }
 
@@ -200,9 +216,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
         filePrompt.Title = ScreenTools.GetKeyFromString("Pulsar");
         filePrompt.Content = ScreenTools.GetKeyFromString("Select a plugin data file?");
 
-        ScreenTools
-            .GetSharedUIComponent()
-            .ShowDialog(
+        _sharedUI.ShowDialog(
                 new TwoOptionsDialogViewModel(filePrompt)
                 {
                     ConfirmAction = () => OpenDevFolderFile(folder),
@@ -261,7 +275,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
             definition.Content = ScreenTools.GetKeyFromString(error);
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
 
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
             return;
         }
 
@@ -286,7 +300,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
             );
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
 
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
         }
         else
         {
@@ -305,7 +319,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
             );
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
 
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
         }
         else
         {
@@ -328,7 +342,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
             );
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
 
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
         }
         else
         {
@@ -351,7 +365,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
             );
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
 
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
         }
         else
         {
@@ -370,7 +384,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
             );
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
 
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
         }
         else
         {

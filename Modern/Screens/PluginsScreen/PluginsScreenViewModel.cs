@@ -4,7 +4,10 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using DynamicData;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Pulsar.Modern.Components;
 using Pulsar.Shared;
+using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 using Pulsar.Shared.Stats;
@@ -27,15 +30,23 @@ internal class PluginsScreenViewModel : ScreenViewModel
 
     public SourcesConfig Sources => configManager.Sources;
 
+    public bool ShowSourcesButton => Flags.Current.CustomSources;
+    public bool ShowConsentBox => StatsClient.CanSend;
+
     public bool ConsentGiven => configManager.Core.DataHandlingConsent;
 
     private readonly ConfigManager configManager;
     private readonly ProfilesConfig profiles;
 
     private readonly PluginList pluginlist;
+    private readonly IViewModelFactory _viewModelFactory;
 
-    private PluginsScreenViewModel(ConfigManager configManager)
+    internal IViewModelFactory ViewModelFactory => _viewModelFactory;
+
+    private PluginsScreenViewModel(ConfigManager configManager, IViewModelFactory factory)
+        : base(factory)
     {
+        _viewModelFactory = factory;
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
         AllowsInputFromLowerScreens = false;
@@ -59,8 +70,9 @@ internal class PluginsScreenViewModel : ScreenViewModel
         }
 
         var configManager = ConfigManager.Instance;
-        PluginsScreenViewModel menu = new(configManager);
-        ScreenTools.GetSharedUIComponent().CreateScreen<PluginsScreen>(menu, true);
+        var ui = PulsarUIComponent.Instance;
+        PluginsScreenViewModel menu = new(configManager, ui.ViewModelFactory);
+        ui.SharedUI.CreateScreen<PluginsScreen>(menu, true);
     }
 
     public void RefreshPluginLists()
@@ -74,9 +86,9 @@ internal class PluginsScreenViewModel : ScreenViewModel
         foreach (PluginData plugin in pluginlist)
         {
             if (plugin is ModPlugin modPlugin)
-                ModPlugins.Add(new PluginViewModel(modPlugin, Draft));
+                ModPlugins.Add(new PluginViewModel(modPlugin, Draft, _viewModelFactory));
             else
-                Plugins.Add(new PluginViewModel(plugin, Draft));
+                Plugins.Add(new PluginViewModel(plugin, Draft, _viewModelFactory));
         }
 
         ModPlugins.Sort(ComparePluginsByName);
@@ -87,7 +99,7 @@ internal class PluginsScreenViewModel : ScreenViewModel
 
         var ids = Plugins.Select(plugin => plugin.PluginData.Id);
         foreach (var missing in Draft.Plugins.ExceptBy(ids, plugin => plugin.Id))
-            EnabledPlugins.Add(new PluginViewModel(missing, Draft));
+            EnabledPlugins.Add(new PluginViewModel(missing, Draft, _viewModelFactory));
     }
 
     private int ComparePluginsByName(PluginViewModel x, PluginViewModel y)

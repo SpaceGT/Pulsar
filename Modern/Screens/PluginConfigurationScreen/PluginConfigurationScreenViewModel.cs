@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
 using Pulsar.Modern.Loader;
 using Pulsar.Shared;
 using Pulsar.Shared.Data;
@@ -13,7 +14,8 @@ internal class PluginConfigurationScreenViewModel : ScreenViewModel
 
     public bool NoPlugins => Plugins.Count < 1;
 
-    public PluginConfigurationScreenViewModel(PluginList list)
+    public PluginConfigurationScreenViewModel(PluginList list, IViewModelFactory factory)
+        : base(factory)
     {
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
@@ -34,7 +36,7 @@ internal class PluginConfigurationScreenViewModel : ScreenViewModel
                     continue;
 
                 if (instance.HasConfigDialog)
-                    Plugins.Add(new PluginViewModel(plugin, null));
+                    Plugins.Add(new PluginViewModel(plugin, null, factory));
             }
         }
 

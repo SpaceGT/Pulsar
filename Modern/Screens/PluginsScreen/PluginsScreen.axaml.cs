@@ -25,9 +25,6 @@ internal partial class PluginsScreen : ScreenView
     public PluginsScreen()
     {
         InitializeComponent();
-
-        SourcesButton.IsVisible = Flags.Current.CustomSources;
-        ConsentBox.IsVisible = StatsClient.CanSend;
     }
 
     private void RefreshPluginLists()
@@ -84,7 +81,8 @@ internal partial class PluginsScreen : ScreenView
     {
         var viewModel = new ProfilesScreenViewModel(
             ((PluginsScreenViewModel)DataContext).Draft,
-            ((PluginsScreenViewModel)DataContext).ReplaceDraft
+            ((PluginsScreenViewModel)DataContext).ReplaceDraft,
+            ((PluginsScreenViewModel)DataContext).ViewModelFactory
         );
 
         ScreenTools
@@ -97,6 +95,7 @@ internal partial class PluginsScreen : ScreenView
         var viewModel = new AddPluginScreenViewModel(
             [.. ((PluginsScreenViewModel)DataContext).Plugins],
             false,
+            ((PluginsScreenViewModel)DataContext).ViewModelFactory,
             delegate()
             {
                 RefreshPluginLists();
@@ -113,6 +112,7 @@ internal partial class PluginsScreen : ScreenView
         var viewModel = new AddPluginScreenViewModel(
             [.. ((PluginsScreenViewModel)DataContext).ModPlugins],
             true,
+            ((PluginsScreenViewModel)DataContext).ViewModelFactory,
             delegate()
             {
                 RefreshPluginLists();
@@ -235,6 +235,7 @@ internal partial class PluginsScreen : ScreenView
                                 .CreateScreen<SourcesScreen.SourcesScreen>(
                                     new SourcesScreenViewModel(
                                         ((PluginsScreenViewModel)DataContext).Sources,
+                                        ((PluginsScreenViewModel)DataContext).ViewModelFactory,
                                         delegate
                                         {
                                             (
@@ -254,6 +255,7 @@ internal partial class PluginsScreen : ScreenView
                 .CreateScreen<SourcesScreen.SourcesScreen>(
                     new SourcesScreenViewModel(
                         ((PluginsScreenViewModel)DataContext).Sources,
+                        ((PluginsScreenViewModel)DataContext).ViewModelFactory,
                         delegate
                         {
                             ((PluginsScreenViewModel)DataContext).RefreshPluginLists();

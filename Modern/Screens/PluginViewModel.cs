@@ -1,5 +1,10 @@
-﻿using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
+﻿using System.ComponentModel;
+using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
+using Keen.VRage.Library.Reflection.DependencyInjections;
+using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Keen.Game2.Client.UI.Library;
 using Pulsar.Modern.Loader;
 using Pulsar.Modern.Screens.PluginDetailsScreen;
 using Pulsar.Shared;
@@ -10,7 +15,7 @@ using Pulsar.Shared.Stats.Model;
 
 namespace Pulsar.Modern.Screens;
 
-internal class PluginViewModel : AttachedViewModel
+internal partial class PluginViewModel : AttachedViewModel
 {
     public PluginData PluginData { get; private set; }
 
@@ -79,37 +84,16 @@ internal class PluginViewModel : AttachedViewModel
     public bool ShowStatElements => StatsClient.Enabled && !PluginData.IsLocal;
 
     // Setter is used from Avalonia axaml, so those references don't show up.
-    public bool DraftEnabled
-    {
-        get => draft.Contains(missing?.Id ?? PluginData.Id);
-        set
-        {
-            if (missing is not null)
-            {
-                if (value == DraftEnabled)
-                    return;
-
-                if (value)
-                    draft.Plugins.Add(missing);
-                else
-                    draft.Remove(missing.Id);
-
-                OnPropertyChanged(nameof(DraftEnabled));
-                return;
-            }
-
-            PluginData.UpdateProfile(draft, value);
-
-            OnPropertyChanged(nameof(DraftEnabled));
-            OnPropertyChanged(nameof(FriendlyName));
-            OnPropertyChanged(nameof(ToolTip));
-            OnPropertyChanged(nameof(Author));
-            OnPropertyChanged(nameof(DetailDescription));
-            OnPropertyChanged(nameof(ShortDescription));
-            OnPropertyChanged(nameof(PluginConfig));
-            OnPropertyChanged(nameof(DebugBuild));
-        }
-    }
+    // The generated setter only stores the value; ApplyDraftEnabled writes it into the draft profile.
+    [Notify]
+    [NotifyAlso(nameof(FriendlyName))]
+    [NotifyAlso(nameof(ToolTip))]
+    [NotifyAlso(nameof(Author))]
+    [NotifyAlso(nameof(DetailDescription))]
+    [NotifyAlso(nameof(ShortDescription))]
+    [NotifyAlso(nameof(PluginConfig))]
+    [NotifyAlso(nameof(DebugBuild))]
+    private bool _draftEnabled;
 
     public bool HasSettingsMenu
     {
@@ -133,30 +117,69 @@ internal class PluginViewModel : AttachedViewModel
     public bool IsHidden => PluginData.Hidden;
     public bool IsSupportedEnvironment => PluginData.IsSupportedEnvironment();
 
-    private PluginStat PluginStat { get; set; }
+    [Notify]
+    [NotifyAlso(nameof(Players))]
+    [NotifyAlso(nameof(Upvotes))]
+    [NotifyAlso(nameof(Downvotes))]
+    [NotifyAlso(nameof(VoteStatusString))]
+    [NotifyAlso(nameof(CanVote))]
+    private PluginStat _pluginStat;
 
     private int Vote => PluginStat.Vote;
 
     private readonly Profile draft;
     private readonly Profile.Plugin missing;
     private readonly PluginInstance pluginInstance;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
 
-    public PluginViewModel(Profile.Plugin missing, Profile draft)
+    public PluginViewModel(Profile.Plugin missing, Profile draft, IViewModelFactory factory)
+        : base(factory)
     {
         this.missing = missing;
         this.draft = draft;
+
+        _draftEnabled = ReadDraftEnabled();
+        PropertyChanged += OnPluginPropertyChanged;
     }
 
-    public PluginViewModel(PluginData pluginData, Profile draft)
+    public PluginViewModel(PluginData pluginData, Profile draft, IViewModelFactory factory)
+        : base(factory)
     {
         PluginData = pluginData;
         this.draft = draft;
 
         PluginStats stats = ConfigManager.Instance.Stats ?? new PluginStats();
-        PluginStat = stats.GetStatsForPlugin(PluginData);
+        _pluginStat = stats.GetStatsForPlugin(PluginData);
+
+        _draftEnabled = ReadDraftEnabled();
+        PropertyChanged += OnPluginPropertyChanged;
 
         if (PluginLoader.Instance.TryGetPluginInstance(PluginData.Id, out PluginInstance instance))
             pluginInstance = instance;
+    }
+
+    private bool ReadDraftEnabled() =>
+        draft is not null && draft.Contains(missing?.Id ?? PluginData.Id);
+
+    private void OnPluginPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DraftEnabled))
+            ApplyDraftEnabled(_draftEnabled);
+    }
+
+    private void ApplyDraftEnabled(bool value)
+    {
+        if (missing is not null)
+        {
+            if (value)
+                draft.Plugins.Add(missing);
+            else
+                draft.Remove(missing.Id);
+            return;
+        }
+
+        PluginData.UpdateProfile(draft, value);
     }
 
     public void TryOpenSettingsScreen()
@@ -189,7 +212,7 @@ internal class PluginViewModel : AttachedViewModel
             definition.Title = ScreenTools.GetKeyFromString("Vote Failed");
             definition.Content = ScreenTools.GetKeyFromString(message);
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
             return;
         }
 
@@ -198,9 +221,6 @@ internal class PluginViewModel : AttachedViewModel
             allStats.Stats[PluginData.Id] = updatedStat;
 
         PluginStat = allStats.Stats[PluginData.Id];
-        OnPropertyChanged(nameof(Upvotes));
-        OnPropertyChanged(nameof(Downvotes));
-        OnPropertyChanged(nameof(VoteStatusString));
     }
 
     public long Rank(string query)

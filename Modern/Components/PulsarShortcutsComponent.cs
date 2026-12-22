@@ -1,4 +1,5 @@
 using Keen.Game2.Client.UI.HUD.Toolbar;
+using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
 using Keen.VRage.Core.Input;
@@ -6,6 +7,7 @@ using Keen.VRage.DCS.Annotations;
 using Keen.VRage.Input;
 using Keen.VRage.Input.EngineComponents;
 using Keen.VRage.Library.Reflection.DependencyInjections;
+using Keen.VRage.UI.Shared.ViewModels;
 using Pulsar.Modern.Screens;
 using Pulsar.Modern.Screens.PluginConfigurationScreen;
 using Pulsar.Modern.Screens.PluginsScreen;
@@ -26,6 +28,12 @@ internal sealed class PulsarShortcutsComponent : CoreSceneComponent
 
     [Service]
     private PulsarUIComponent _ui;
+
+    [Service]
+    private SharedUIComponent _sharedUI;
+
+    [Service]
+    private IViewModelFactory _viewModelFactory;
 
     [Service]
     private PulsarGameLifecycleComponent _lifecycle;
@@ -78,7 +86,13 @@ internal sealed class PulsarShortcutsComponent : CoreSceneComponent
         }
 
         if (keyboard.GetDigitalState(KeyboardInputs.OemForwardSlash) && pluginsScreen == null)
-            _ui.OpenScreen<PluginConfigurationScreen>(new PluginConfigurationScreenViewModel(ConfigManager.Instance.List));
+            _sharedUI.CreateScreen<PluginConfigurationScreen>(
+                new PluginConfigurationScreenViewModel(
+                    ConfigManager.Instance.List,
+                    _viewModelFactory
+                ),
+                true
+            );
 
         if (keyboard.GetDigitalState(KeyboardInputs.L))
             AskToShowLogs();
@@ -89,7 +103,7 @@ internal sealed class PulsarShortcutsComponent : CoreSceneComponent
         var definition = ScreenTools.GetDefaultYesNoDialog();
         definition.Content = ScreenTools.GetKeyFromString("Restart Space Engineers?");
 
-        _ui.ShowDialog(
+        _sharedUI.ShowDialog(
             new TwoOptionsDialogViewModel(definition)
             {
                 ConfirmAction = () =>
@@ -105,7 +119,7 @@ internal sealed class PulsarShortcutsComponent : CoreSceneComponent
         var definition = ScreenTools.GetDefaultYesNoDialog();
         definition.Content = ScreenTools.GetKeyFromString("Show Space Engineers and Pulsar logs?");
 
-        _ui.ShowDialog(
+        _sharedUI.ShowDialog(
             new TwoOptionsDialogViewModel(definition)
             {
                 ConfirmAction = () =>

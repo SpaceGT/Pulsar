@@ -126,6 +126,7 @@
 								 Margin="0,16,0,0" 
 								 HorizontalAlignment="Right">
 						<ComboBox Name="HubType"
+						ItemsSource="{Binding HubTypes}" SelectedIndex="0"
 								  Width="260"
 								  Height="40"
 								  Margin="0,0,6,0"/>
@@ -243,6 +244,7 @@
 								 Margin="0,16,0,0" 
 								 HorizontalAlignment="Right">
 						<ComboBox Name="PluginType"
+						ItemsSource="{Binding PluginTypes}" SelectedIndex="0"
 								  Width="260"
 								  Height="40"
 								  Margin="0,0,6,0"/>

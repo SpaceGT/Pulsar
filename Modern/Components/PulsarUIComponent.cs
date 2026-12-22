@@ -1,11 +1,10 @@
 using System.Linq;
 using Keen.Game2.Client.UI.Library;
-using Keen.Game2.Client.UI.Library.Dialogs;
 using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
 using Keen.VRage.DCS.Annotations;
-using Keen.VRage.Library.Utils;
 using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
 
 namespace Pulsar.Modern.Components;
 
@@ -18,10 +17,14 @@ internal sealed class PulsarUIComponent : CoreSceneComponent
     [Service]
     private SharedUIComponent _sharedUI;
 
+    [Service]
+    private IViewModelFactory _viewModelFactory;
+
     // Temporary handle for the static facades (ScreenTools) until Phase 5 removes them.
     internal static PulsarUIComponent Instance { get; private set; }
 
     public SharedUIComponent SharedUI => _sharedUI;
+    public IViewModelFactory ViewModelFactory => _viewModelFactory;
 
     [Init]
     private void Init()

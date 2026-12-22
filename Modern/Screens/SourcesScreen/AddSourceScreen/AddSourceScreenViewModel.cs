@@ -1,6 +1,10 @@
 ﻿using System;
 using System.IO;
+using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
+using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Keen.Game2.Client.UI.Library;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
@@ -19,6 +23,17 @@ internal class AddSourceScreenViewModel : ScreenViewModel
     }
 
     public SourceType Type { get; private set; }
+
+    public string Title =>
+        Type switch
+        {
+            SourceType.Hub => "Hub (Remote)",
+            SourceType.RemoteGit => "Git Repo (Remote)",
+            SourceType.LocalGit => "Git Repo (Local)",
+            SourceType.RemotePrebuilt => "Prebuilt (Remote)",
+            SourceType.Mod => "Workshop Mod",
+            _ => string.Empty,
+        };
 
     public string DisplayName { get; set; } = string.Empty;
     public string Repository { get; set; } = string.Empty;
@@ -52,8 +67,15 @@ internal class AddSourceScreenViewModel : ScreenViewModel
     }
 
     private readonly SourcesScreenViewModel parentVm;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
 
-    public AddSourceScreenViewModel(SourcesScreenViewModel vm, SourceType sourceType)
+    public AddSourceScreenViewModel(
+        SourcesScreenViewModel vm,
+        SourceType sourceType,
+        IViewModelFactory factory
+    )
+        : base(factory)
     {
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
@@ -136,5 +158,18 @@ internal class AddSourceScreenViewModel : ScreenViewModel
         }
 
         return true;
+    }
+
+    public void ShowMissingRequiredInfoDialog()
+    {
+        var definition = ScreenTools.GetDefaultOkDialog();
+        definition.Title = ScreenTools.GetKeyFromString("Missing Required Info");
+        definition.Content = ScreenTools.GetKeyFromString(
+            "There is missing info that is required to add this source.\n"
+                + "Please add all required infomation."
+        );
+        definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
+
+        _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
     }
 }

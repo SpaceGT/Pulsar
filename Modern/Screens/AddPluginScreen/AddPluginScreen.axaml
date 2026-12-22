@@ -22,7 +22,7 @@
                         FontSize="25"
 						FontWeight="Normal"
 						Foreground="White"
-                        Text="Plugin List"/>
+                        Text="{Binding Title}"/>
                 <Button Name="CancelButton"
 						Width="40" 
 						Height="40" 
@@ -47,13 +47,14 @@
                             HorizontalAlignment="Stretch" 
                             Margin="0,0,16,0" 
                             Watermark="Search" 
+                            Text="{Binding SearchText, Mode=TwoWay}" 
                             TextChanged="SearchBox_TextChanged"
                             Width="900">
                     <TextBox.InnerRightContent>
 						<Button Name="SearchClearButton" 
                                 MaxHeight="15" 
                                 MaxWidth="15" 
-                                IsVisible="False" 
+                                IsVisible="{Binding HasSearchText}" 
                                 Click="SearchClearButton_Click">
                             <Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
                         </Button>
@@ -63,7 +64,7 @@
                           Grid.Column="1" 
                           HorizontalAlignment="Stretch" 
                           Height="55" 
-                          SelectionChanged="SortButton_SelectionChanged" 
+                          ItemsSource="{Binding SortMethods}" SelectedItem="{Binding SelectedSortMethod, Mode=TwoWay}" 
                           PlaceholderText="Sort By"/>
             </Grid>
             <ScrollViewer Name="PluginScrollViewer"

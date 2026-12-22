@@ -30,7 +30,7 @@
 						FontSize="25"
 						FontWeight="Normal"
 						Foreground="White"
-						Text="Plugin Details"/>
+						Text="{Binding Title}"/>
 				<Button Name="CancelButton"
 						Width="40" 
 						Height="40" 
@@ -137,11 +137,11 @@
 			<controls:GithubPluginControls Grid.Row="4" 
 										   Name="GithubControls"
 										   Margin="0,16,0,0"
-										   IsVisible="False"/>
+										   IsVisible="{Binding ShowGithubControls}"/>
 			<controls:LocalPluginFolderControls Grid.Row="4" 
 												Name="LocalFolderControls"
 												Margin="0,16,0,0"
-												IsVisible="False"/>
+												IsVisible="{Binding ShowLocalFolderControls}"/>
 			<StackPanel Grid.Row="5">
 				<StackPanel Orientation="Horizontal" 
 						Margin="0,16,0,0" 

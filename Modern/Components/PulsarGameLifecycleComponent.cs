@@ -1,5 +1,6 @@
 using Keen.Game2;
 using Keen.Game2.Client.UI.InGame;
+using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
 using Keen.Game2.Simulation.RuntimeSystems;
 using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
@@ -24,7 +25,7 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
     private GameAppComponent _gameApp;
 
     [Service]
-    private PulsarUIComponent _ui;
+    private SharedUIComponent _sharedUI;
 
     // Temporary handle for the static facade (LoaderTools) until Phase 5 removes it.
     internal static PulsarGameLifecycleComponent Instance { get; private set; }
@@ -67,7 +68,7 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
         definition.Content = ScreenTools.GetKeyFromString("Save changes before restarting game?");
         definition.CancelOption = ScreenTools.GetKeyFromString("Don't Restart");
 
-        _ui.ShowDialog(
+        _sharedUI.ShowDialog(
             new ThreeOptionsDialogViewModel(definition)
             {
                 ConfirmAction = () =>

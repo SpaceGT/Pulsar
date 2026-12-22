@@ -279,12 +279,13 @@
 							 Height="50" 
 							 Margin="0,16,0,0" 
 							 ToolTip.Tip="Add or remove plugin source" 
-							 IsVisible="False" 
+							 IsVisible="{Binding ShowSourcesButton}" 
 							 Content="Sources"
 							 Click="SourcesButton_Click"/>
 					<CheckBox Margin="0,16,0,0" 
 							  ToolTip.Tip="Consent to use your data for usage tracking" 
 							  Name="ConsentBox" 
+							  IsVisible="{Binding ShowConsentBox}" 
 							  Click="ConsentBox_Click" 
 							  IsChecked="{Binding ConsentGiven}">
 						<TextBlock FontWeight="Normal"

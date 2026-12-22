@@ -16,20 +16,13 @@ internal partial class SourcesScreen : ScreenView
     {
         InitializeComponent();
 
-        HubType.Items.Add("Hub (Remote)");
-        HubType.Items.Add("Hub (Local)");
         HubType.SelectionChanged += (x, e) =>
             ToolTip.SetTip(AddHubButton, "Add " + HubType.SelectedItem);
-        HubType.SelectedIndex = 0;
+        ToolTip.SetTip(AddHubButton, "Add " + HubType.SelectedItem);
 
-        PluginType.Items.Add("Git Repo (Remote)");
-        PluginType.Items.Add("Git Repo (Local)");
-        PluginType.Items.Add("Prebuilt (Remote)");
-        PluginType.Items.Add("Prebuilt (Local)");
-        PluginType.Items.Add("Folder (Local)");
         PluginType.SelectionChanged += (x, e) =>
             ToolTip.SetTip(AddPluginButton, "Add " + PluginType.SelectedItem);
-        PluginType.SelectedIndex = 0;
+        ToolTip.SetTip(AddPluginButton, "Add " + PluginType.SelectedItem);
     }
 
     private void AddHubButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)

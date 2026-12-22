@@ -1,5 +1,9 @@
 ﻿using System;
+using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
+using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Keen.Game2.Client.UI.Library;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 
@@ -26,8 +30,15 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
     private readonly SourceViewModel sourceViewModel;
 
     private readonly SourcesScreenViewModel sourceScreenVm;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
 
-    public SourceInfoScreenViewModel(SourcesScreenViewModel vm, SourceViewModel sourceVm)
+    public SourceInfoScreenViewModel(
+        SourcesScreenViewModel vm,
+        SourceViewModel sourceVm,
+        IViewModelFactory factory
+    )
+        : base(factory)
     {
         KeepsOtherScreensVisible = false;
         AllowsInputBelowUI = false;
@@ -42,6 +53,26 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
     public void RemoveSource()
     {
         sourceScreenVm.ModifySource(sourceViewModel, false, true);
+    }
+
+    public void ConfirmRemoveSource(Action onRemoved)
+    {
+        var definition = ScreenTools.GetDefaultYesNoDialog();
+        definition.Title = ScreenTools.GetKeyFromString("Remove Source?");
+        definition.Content = ScreenTools.GetKeyFromString(
+            $"Are you sure you want to remove {SourceName} from the list?"
+        );
+
+        _sharedUI.ShowDialog(
+            new TwoOptionsDialogViewModel(definition)
+            {
+                ConfirmAction = () =>
+                {
+                    RemoveSource();
+                    onRemoved?.Invoke();
+                },
+            }
+        );
     }
 
     private string GetHubInfoText(SourceViewModel hubVm)
