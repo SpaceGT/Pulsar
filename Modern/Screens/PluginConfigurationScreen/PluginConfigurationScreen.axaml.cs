@@ -10,11 +10,6 @@ internal partial class PluginConfigurationScreen : ScreenView
         InitializeComponent();
     }
 
-    private void CornerCancelButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Dispose();
-    }
-
     private void PluginItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)
     {
         if (((Border)sender).DataContext is not PluginViewModel pluginVM)

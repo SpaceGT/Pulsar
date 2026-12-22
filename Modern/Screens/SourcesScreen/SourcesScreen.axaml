@@ -2,13 +2,41 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.SourcesScreen.SourcesScreen"
 			 xmlns:vm="using:Pulsar.Modern.Screens.SourcesScreen"
-			 x:DataType="vm:SourcesScreenViewModel">
+			 x:DataType="vm:SourcesScreenViewModel"
+			 x:CompileBindings="True">
     <Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
 			BorderThickness="1.5" 
 			Width="1415" 
 			Height="950">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="30">
+			<Grid.Styles>
+				<Style Selector="ListBox.SourceList ListBoxItem">
+					<Setter Property="Padding" Value="0"/>
+					<Setter Property="Margin" Value="0"/>
+					<Setter Property="BorderThickness" Value="0"/>
+					<Setter Property="Background" Value="#00000000"/>
+					<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+				</Style>
+				<Style Selector="ListBox.SourceList ListBoxItem /template/ ContentPresenter">
+					<Setter Property="Background" Value="#00000000"/>
+				</Style>
+				<Style Selector="ListBox.SourceList ListBoxItem TextBlock.PluginText">
+					<Setter Property="Foreground" Value="White"/>
+				</Style>
+				<Style Selector="ListBox.SourceList ListBoxItem Grid.SourceItemRow">
+					<Setter Property="Background" Value="#00000000"/>
+				</Style>
+				<Style Selector="ListBox.SourceList ListBoxItem:pointerover Grid.SourceItemRow">
+					<Setter Property="Background" Value="#3C4C52"/>
+				</Style>
+				<Style Selector="ListBox.SourceList ListBoxItem:selected Grid.SourceItemRow">
+					<Setter Property="Background" Value="#8EBCCE"/>
+				</Style>
+				<Style Selector="ListBox.SourceList ListBoxItem:selected TextBlock.PluginText">
+					<Setter Property="Foreground" Value="Black"/>
+				</Style>
+			</Grid.Styles>
 			<Grid Grid.Row="0">
 				<TextBlock HorizontalAlignment="Center"
 					   FontSize="25"
@@ -22,7 +50,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_Click">
+						Command="{Binding Cancel}">
 					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
 			</Grid>
@@ -56,84 +84,67 @@
 										 Foreground="White" 
 										 Text="Enabled"/>
 					</Grid>
-					<ScrollViewer Background="rgba(41,54,62,96)"
-								  Height="600">
-						<ItemsRepeater Name="HubsList"
-										HorizontalAlignment="Stretch"
-										ItemsSource="{Binding HubSources}">
-							<ItemsRepeater.ItemTemplate>
-								<DataTemplate x:DataType="vm:SourceViewModel">
-									<Grid Margin="0,2" 
-										  Name="HubItem" 
-										  PointerPressed="HubItem_PointerPressed">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="280"/>
-											<ColumnDefinition Width="120"/>
-											<ColumnDefinition Width="Auto"/>
-										</Grid.ColumnDefinitions>
-										<Grid.Styles>
-											<Style Selector="TextBlock.PluginText">
-												<Setter Property="Foreground"
-														Value="White"/>
-											</Style>
-											<Style Selector="Grid">
-												<Setter Property="Background" 
-														Value="#00000000"/>	
-											</Style>
-											<Style Selector="Grid:selected">
-												<Setter Property="Background" 
-														Value="#8EBCCE"/>	
-												<Style Selector="^ TextBlock.PluginText">
-													<Setter Property="Foreground"
-															Value="Black"/>
-												</Style>
-											</Style>
-											<Style Selector="Grid:pointerover">
-												<Setter Property="Background" 
-														Value="#3C4C52"/>	
-											</Style>
-										</Grid.Styles>
-										<StackPanel Orientation="Horizontal"
-													Grid.Column="0">
-											<Image 
-											   Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
-											   Width="30" 
-											   Height="30"
-											   IsVisible="{Binding IsTrusted}"
-											   Margin="8,0,0,0"/>
-											<TextBlock Margin="8,16,0,8"
-													   FontWeight="Normal"
-													   Classes="PluginText"
-													   Text="{Binding Name}"/>
-										</StackPanel>
-										<TextBlock Text="{Binding LastCheckedText}" 
-													 Grid.Column="1" 
-													 Margin="0,16,0,8" 
-													 FontWeight="Normal"
-													 Classes="PluginText"/>
-										<CheckBox Name="HubItemCheckbox" 
-													Grid.Column="2" 
-													Margin="16,8,0,8"
-													Click="HubItemCheckbox_Click"
-													IsChecked="{Binding IsEnabled}"/>
-									</Grid>
-								</DataTemplate>
-							</ItemsRepeater.ItemTemplate>
-						</ItemsRepeater>
-					</ScrollViewer>
+					<ListBox Name="HubsList"
+							 Classes="SourceList"
+							 Background="rgba(41,54,62,96)"
+							 BorderThickness="0"
+							 Padding="0"
+							 Height="600"
+							 HorizontalAlignment="Stretch"
+							 ItemsSource="{Binding HubSources}"
+							 SelectedItem="{Binding SelectedHub, Mode=TwoWay}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:SourceViewModel">
+								<Grid Margin="0,2"
+									  Classes="SourceItemRow"
+									  Name="HubItem"
+									  PointerPressed="SourceItem_PointerPressed">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="280"/>
+										<ColumnDefinition Width="120"/>
+										<ColumnDefinition Width="Auto"/>
+									</Grid.ColumnDefinitions>
+									<StackPanel Orientation="Horizontal"
+												Grid.Column="0">
+										<Image 
+										   Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
+										   Width="30" 
+										   Height="30"
+										   IsVisible="{Binding IsTrusted}"
+										   Margin="8,0,0,0"/>
+										<TextBlock Margin="8,16,0,8"
+												   FontWeight="Normal"
+												   Classes="PluginText"
+												   Text="{Binding Name}"/>
+									</StackPanel>
+									<TextBlock Text="{Binding LastCheckedText}" 
+												 Grid.Column="1" 
+												 Margin="0,16,0,8" 
+												 FontWeight="Normal"
+												 Classes="PluginText"/>
+									<CheckBox Name="HubItemCheckbox" 
+												Grid.Column="2" 
+												Margin="16,8,0,8"
+												IsChecked="{Binding IsEnabled}"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 					<StackPanel Orientation="Horizontal" 
 								 Grid.Column="3" 
 								 Margin="0,16,0,0" 
 								 HorizontalAlignment="Right">
 						<ComboBox Name="HubType"
-						ItemsSource="{Binding HubTypes}" SelectedIndex="0"
+								  ItemsSource="{Binding HubTypes}"
+								  SelectedIndex="{Binding SelectedHubTypeIndex, Mode=TwoWay}"
 								  Width="260"
 								  Height="40"
 								  Margin="0,0,6,0"/>
 						<Button Name="AddHubButton"
 								  Width="30" 
 								  Height="30" 
-								  Click="AddHubButton_Click">
+								  ToolTip.Tip="{Binding AddHubTooltip}"
+								  Command="{Binding AddSelectedHub}">
 							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
@@ -174,84 +185,67 @@
 										 Foreground="White" 
 										 Text="Enabled"/>
 					</Grid>
-					<ScrollViewer Background="rgba(41,54,62,96)"
-								  Height="600">
-						<ItemsRepeater Name="PluginsSourceList"
-										HorizontalAlignment="Stretch"
-										ItemsSource="{Binding PluginSources}">
-							<ItemsRepeater.ItemTemplate>
-								<DataTemplate x:DataType="vm:SourceViewModel">
-									<Grid Margin="0,2" 
-										  Name="PluginSourceItem" 
-										  PointerPressed="PluginSourceItem_PointerPressed">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="280"/>
-											<ColumnDefinition Width="120"/>
-											<ColumnDefinition Width="Auto"/>
-										</Grid.ColumnDefinitions>
-										<Grid.Styles>
-											<Style Selector="TextBlock.PluginText">
-												<Setter Property="Foreground"
-														Value="White"/>
-											</Style>
-											<Style Selector="Grid">
-												<Setter Property="Background" 
-														Value="#00000000"/>	
-											</Style>
-											<Style Selector="Grid:selected">
-												<Setter Property="Background" 
-														Value="#8EBCCE"/>	
-												<Style Selector="^ TextBlock.PluginText">
-													<Setter Property="Foreground"
-															Value="Black"/>
-												</Style>
-											</Style>
-											<Style Selector="Grid:pointerover">
-												<Setter Property="Background" 
-														Value="#3C4C52"/>	
-											</Style>
-										</Grid.Styles>
-										<StackPanel Orientation="Horizontal"
-													Grid.Column="0">
-											<Image 
-											   Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
-											   Width="30" 
-											   Height="30"
-											   IsVisible="{Binding IsTrusted}"
-											   Margin="8,0,0,0"/>
-											<TextBlock Margin="8,16,0,8"
-													   FontWeight="Normal"
-													   Classes="PluginText"
-													   Text="{Binding Name}"/>
-										</StackPanel>
-										<TextBlock Text="{Binding LastCheckedText}" 
-													 Grid.Column="1" 
-													 Margin="0,16,0,8" 
-													 FontWeight="Normal"
-													 Classes="PluginText"/>
-										<CheckBox Name="PluginSourceItemCheckBox" 
-													Grid.Column="2" 
-													Margin="16,8,0,8"
-													Click="PluginSourceItemCheckBox_Click"
-													IsChecked="{Binding IsEnabled}"/>
-									</Grid>
-								</DataTemplate>
-							</ItemsRepeater.ItemTemplate>
-						</ItemsRepeater>
-					</ScrollViewer>
+					<ListBox Name="PluginsSourceList"
+							 Classes="SourceList"
+							 Background="rgba(41,54,62,96)"
+							 BorderThickness="0"
+							 Padding="0"
+							 Height="600"
+							 HorizontalAlignment="Stretch"
+							 ItemsSource="{Binding PluginSources}"
+							 SelectedItem="{Binding SelectedPluginSource, Mode=TwoWay}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:SourceViewModel">
+								<Grid Margin="0,2"
+									  Classes="SourceItemRow"
+									  Name="PluginSourceItem"
+									  PointerPressed="SourceItem_PointerPressed">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="280"/>
+										<ColumnDefinition Width="120"/>
+										<ColumnDefinition Width="Auto"/>
+									</Grid.ColumnDefinitions>
+									<StackPanel Orientation="Horizontal"
+												Grid.Column="0">
+										<Image 
+										   Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
+										   Width="30" 
+										   Height="30"
+										   IsVisible="{Binding IsTrusted}"
+										   Margin="8,0,0,0"/>
+										<TextBlock Margin="8,16,0,8"
+												   FontWeight="Normal"
+												   Classes="PluginText"
+												   Text="{Binding Name}"/>
+									</StackPanel>
+									<TextBlock Text="{Binding LastCheckedText}" 
+												 Grid.Column="1" 
+												 Margin="0,16,0,8" 
+												 FontWeight="Normal"
+												 Classes="PluginText"/>
+									<CheckBox Name="PluginSourceItemCheckBox" 
+												Grid.Column="2" 
+												Margin="16,8,0,8"
+												IsChecked="{Binding IsEnabled}"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 					<StackPanel Orientation="Horizontal" 
 								 Grid.Column="3" 
 								 Margin="0,16,0,0" 
 								 HorizontalAlignment="Right">
 						<ComboBox Name="PluginType"
-						ItemsSource="{Binding PluginTypes}" SelectedIndex="0"
+								  ItemsSource="{Binding PluginTypes}"
+								  SelectedIndex="{Binding SelectedPluginTypeIndex, Mode=TwoWay}"
 								  Width="260"
 								  Height="40"
 								  Margin="0,0,6,0"/>
 						<Button Name="AddPluginButton"
 								  Width="30"
 								  Height="30"
-								  Click="AddPluginButton_Click">
+								  ToolTip.Tip="{Binding AddPluginTypeTooltip}"
+								  Command="{Binding AddSelectedPlugin}">
 							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
@@ -286,57 +280,38 @@
 										 Foreground="White" 
 										 Text="Enabled"/>
 					</Grid>
-					<ScrollViewer Background="rgba(41,54,62,96)"
-								  Height="600">
-						<ItemsRepeater Name="ModSourceList"
-										HorizontalAlignment="Stretch"
-										ItemsSource="{Binding ModSources}">
-							<ItemsRepeater.ItemTemplate>
-								<DataTemplate x:DataType="vm:SourceViewModel">
-									<Grid Margin="0,2" 
-										  Name="ModItem" 
-										  PointerPressed="ModItem_PointerPressed">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="280"/>
-											<ColumnDefinition Width="Auto"/>
-										</Grid.ColumnDefinitions>
-										<Grid.Styles>
-											<Style Selector="TextBlock.PluginText">
-												<Setter Property="Foreground"
-														Value="White"/>
-											</Style>
-											<Style Selector="Grid">
-												<Setter Property="Background" 
-														Value="#00000000"/>	
-											</Style>
-											<Style Selector="Grid:selected">
-												<Setter Property="Background" 
-														Value="#8EBCCE"/>	
-												<Style Selector="^ TextBlock.PluginText">
-													<Setter Property="Foreground"
-															Value="Black"/>
-												</Style>
-											</Style>
-											<Style Selector="Grid:pointerover">
-												<Setter Property="Background" 
-														Value="#3C4C52"/>	
-											</Style>
-										</Grid.Styles>
-										<TextBlock Grid.Column="0" 
-													Margin="8,8,0,8"
-													FontWeight="Normal"
-													Classes="PluginText"
-													Text="{Binding Name}"/>
-										<CheckBox Name="ModSourceCheckbox" 
-													Grid.Column="3" 
-													Margin="16,8,0,8"
-													Click="ModSourceCheckbox_Click"
-													IsChecked="{Binding IsEnabled}"/>
-									</Grid>
-								</DataTemplate>
-							</ItemsRepeater.ItemTemplate>
-						</ItemsRepeater>
-					</ScrollViewer>
+					<ListBox Name="ModSourceList"
+							 Classes="SourceList"
+							 Background="rgba(41,54,62,96)"
+							 BorderThickness="0"
+							 Padding="0"
+							 Height="600"
+							 HorizontalAlignment="Stretch"
+							 ItemsSource="{Binding ModSources}"
+							 SelectedItem="{Binding SelectedModSource, Mode=TwoWay}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:SourceViewModel">
+								<Grid Margin="0,2"
+									  Classes="SourceItemRow"
+									  Name="ModItem"
+									  PointerPressed="SourceItem_PointerPressed">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="280"/>
+										<ColumnDefinition Width="Auto"/>
+									</Grid.ColumnDefinitions>
+									<TextBlock Grid.Column="0" 
+												Margin="8,8,0,8"
+												FontWeight="Normal"
+												Classes="PluginText"
+												Text="{Binding Name}"/>
+									<CheckBox Name="ModSourceCheckbox" 
+												Grid.Column="3" 
+												Margin="16,8,0,8"
+												IsChecked="{Binding IsEnabled}"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 					<StackPanel Orientation="Horizontal" 
 								 Grid.Column="3" 
 								 Margin="0,16,0,0" 
@@ -345,7 +320,7 @@
 								  Width="30" 
 								  Height="30" 
 								  ToolTip.Tip="Add Workshop Mod"
-								  Click="AddModSourceButton_Click">
+								  Command="{Binding AddModSource}">
 							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
@@ -367,19 +342,19 @@
 				<Button Name="ApplyButton"
 						Width="264" 
 						Height="55" 
-						Click="ApplyButton_Click"
+						Command="{Binding ApplyAndClose}"
 						Content="Apply" />
 				<Button Name="RefreshButton"
 						Width="264" 
 						Height="55" 
 						Margin="26,0,0,0" 
-						Click="RefreshButton_Click"
+						Command="{Binding RefreshSources}"
 						Content="Refresh" />
 				<Button Name="CancelButton"
 						Width="264" 
 						Height="55" 
 						Margin="26,0,0,0" 
-						Click="CancelButton_Click" 
+						Command="{Binding Cancel}" 
 						Content="Cancel" />
 			</StackPanel>
         </Grid>

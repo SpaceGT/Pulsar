@@ -122,6 +122,8 @@ internal partial class AddPluginScreenViewModel : ScreenViewModel
         }
     }
 
+    public void Cancel() => SignalWantsClose();
+
     public void ClearSearch() => SearchText = string.Empty;
 
     public void OpenPluginDetails(PluginViewModel pluginVM) =>
@@ -195,3 +197,4 @@ internal partial class AddPluginScreenViewModel : ScreenViewModel
         return ComparePluginsByName(x, y);
     }
 }
+

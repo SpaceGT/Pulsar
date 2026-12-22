@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.SourcesScreen.SourceWarningScreen.SourceWarningScreen"
 			 xmlns:config="using:Pulsar.Modern.Screens.SourcesScreen.SourceWarningScreen"
-			 x:DataType="config:SourceWarningScreenViewModel">
+			 x:DataType="config:SourceWarningScreenViewModel"
+			 x:CompileBindings="True">
     <Border Background="rgba(37,47,53,1)"
 			BorderBrush="rgba(66,77,99,1)"
 			BorderThickness="1.5" 
@@ -22,7 +23,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_OnClick">
+						Command="{Binding Cancel}">
 					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
 			</Grid>
@@ -50,9 +51,10 @@
 							Text="Don't Show Again"/>
 			</CheckBox>
 			<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
-				<Button Name="CancelButton" Width="264" Height="55" Margin="0,0,16,0" Click="CancelButton_OnClick">Cancel</Button>
-				<Button Name="AcknowledgeButton" Width="264" Height="55" Click="AcknowledgeButton_Click">Acknowledge</Button>
+				<Button Name="CancelButton" Width="264" Height="55" Margin="0,0,16,0" Command="{Binding Cancel}">Cancel</Button>
+				<Button Name="AcknowledgeButton" Width="264" Height="55" Command="{Binding Acknowledge}">Acknowledge</Button>
 			</StackPanel>
 		</StackPanel>
     </Border>
 </UserControl>
+

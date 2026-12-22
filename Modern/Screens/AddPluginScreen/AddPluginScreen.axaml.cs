@@ -21,16 +21,6 @@ internal partial class AddPluginScreen : ScreenView
             PluginScrollViewer.ScrollToHome();
     }
 
-    private void SearchClearButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        ViewModel.ClearSearch();
-    }
-
-    private void CancelButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Dispose();
-    }
-
     private void PluginItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)
     {
         if (((Border)sender).DataContext is not PluginViewModel pluginVM)

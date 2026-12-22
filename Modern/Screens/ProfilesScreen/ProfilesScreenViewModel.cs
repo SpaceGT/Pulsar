@@ -5,6 +5,7 @@ using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TextInputDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.Library.Reflection.DependencyInjections;
+using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
 using Keen.Game2.Client.UI.Library;
@@ -14,11 +15,18 @@ using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.ProfilesScreen;
 
-internal class ProfilesScreenViewModel : ScreenViewModel
+internal partial class ProfilesScreenViewModel : ScreenViewModel
 {
     public ObservableCollection<ProfileViewModel> Profiles { get; private set; } = [];
 
-    public ProfileViewModel SelectedProfile { get; set; }
+    [Notify]
+    [NotifyAlso(nameof(HasSelectedProfile))]
+    [NotifyAlso(nameof(NewOrUpdateButtonText))]
+    private ProfileViewModel _selectedProfile;
+
+    public bool HasSelectedProfile => SelectedProfile is not null;
+
+    public string NewOrUpdateButtonText => HasSelectedProfile ? "Update" : "New";
 
     private readonly Profile draft;
     [Service]
@@ -55,8 +63,30 @@ internal class ProfilesScreenViewModel : ScreenViewModel
         InitializeInputContext();
     }
 
+    public void Cancel() => SignalWantsClose();
+
+    public void CreateOrUpdateProfile()
+    {
+        if (SelectedProfile is null)
+            CreateProfile();
+        else
+            UpdateProfile();
+    }
+
+    public void LoadAndClose()
+    {
+        if (SelectedProfile is null)
+            return;
+
+        LoadProfile();
+        SignalWantsClose();
+    }
+
     public void LoadProfile()
     {
+        if (SelectedProfile is null)
+            return;
+
         Profile newDraft = Tools.DeepCopy(SelectedProfile.Profile);
         onDraftChange(newDraft);
     }
@@ -105,6 +135,8 @@ internal class ProfilesScreenViewModel : ScreenViewModel
 
     public void RenameProfile()
     {
+        if (SelectedProfile is null)
+            return;
         _sharedUI.ShowDialog(
                 new TextInputDialogViewModel(renameProfileDialogDef, string.Empty)
                 {
@@ -128,6 +160,8 @@ internal class ProfilesScreenViewModel : ScreenViewModel
 
     public void DeleteProfile()
     {
+        if (SelectedProfile is null)
+            return;
         var definition = ScreenTools.GetDefaultYesNoDialog();
         definition.Title = ScreenTools.GetKeyFromString("Delete Profile");
         definition.Content = ScreenTools.GetKeyFromString(
@@ -171,3 +205,4 @@ internal class ProfilesScreenViewModel : ScreenViewModel
         _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
     }
 }
+

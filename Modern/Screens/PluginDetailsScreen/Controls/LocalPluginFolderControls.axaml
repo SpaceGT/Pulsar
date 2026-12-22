@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.PluginDetailsScreen.Controls.LocalPluginFolderControls"
              xmlns:vm="using:Pulsar.Modern.Screens.PluginDetailsScreen"
-             x:DataType="vm:PluginDetailsScreenViewModel">
+             x:DataType="vm:PluginDetailsScreenViewModel"
+             x:CompileBindings="True">
     <Grid HorizontalAlignment="Center">
         <CheckBox Name="BuildConfigCheckbox"
                   HorizontalAlignment="Center"
@@ -11,3 +12,4 @@
                   IsChecked="{Binding Plugin.DebugBuild}"/>
     </Grid>
 </UserControl>
+

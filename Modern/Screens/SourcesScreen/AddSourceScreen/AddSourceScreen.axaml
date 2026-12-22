@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen.AddSourceScreen"
 			 xmlns:vm="using:Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen"
-			 x:DataType="vm:AddSourceScreenViewModel">
+			 x:DataType="vm:AddSourceScreenViewModel"
+			 x:CompileBindings="True">
 	<Grid Width="649" RowDefinitions="Auto" VerticalAlignment="Center">
 		<Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
@@ -22,7 +23,7 @@
 							HorizontalContentAlignment="Center" 
 							VerticalContentAlignment="Center"
 							FontSize="40"
-							Click="CancelButton_Click">
+							Command="{Binding Cancel}">
 						<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 					</Button>
 				</Grid>
@@ -30,10 +31,11 @@
 				<StackPanel Grid.Row="2" Name="ControlsPanel"/>
 				<Separator Grid.Row="3" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
 				<StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
-					<Button Name="CancelButton" Width="264" Height="55" Click="CancelButton_Click">Cancel</Button>
-					<Button Name="AddButton" Width="264" Height="55" Margin="26,0,0,0" Click="AddButton_Click">Add</Button>
+					<Button Name="CancelButton" Width="264" Height="55" Command="{Binding Cancel}">Cancel</Button>
+					<Button Name="AddButton" Width="264" Height="55" Margin="26,0,0,0" Command="{Binding ConfirmAdd}">Add</Button>
 				</StackPanel>
 			</Grid>
 		</Border>
 	</Grid>
 </UserControl>
+

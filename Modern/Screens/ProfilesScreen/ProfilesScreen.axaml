@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.ProfilesScreen.ProfilesScreen"
 			 xmlns:vm="using:Pulsar.Modern.Screens.ProfilesScreen"
-			 x:DataType="vm:ProfilesScreenViewModel" 
+			 x:DataType="vm:ProfilesScreenViewModel"
+			 x:CompileBindings="True"
 			 PointerPressed="UserControl_PointerPressed">
     <Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
@@ -24,7 +25,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_Click">
+						Command="{Binding Cancel}">
 					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
 			</Grid>
@@ -47,84 +48,94 @@
 											Foreground="White" 
 											Text="Enabled Count"/>
 					</Grid>
-					<ScrollViewer Background="rgba(41,54,62,96)"
-									Height="400">
-						<ItemsRepeater Name="ProfilesList"
-										HorizontalAlignment="Stretch"
-										ItemsSource="{Binding Profiles}">
-							<ItemsRepeater.ItemTemplate>
-								<DataTemplate x:DataType="vm:ProfileViewModel">
-									<Grid Margin="0,2" 
-											Name="ProfileItem" 
-											PointerPressed="ProfileItem_PointerPressed">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="210"/>
-											<ColumnDefinition Width="295"/>
-										</Grid.ColumnDefinitions>
-										<Grid.Styles>
-											<Style Selector="TextBlock.ProfileText">
-												<Setter Property="Foreground"
-														Value="White"/>
-											</Style>
-											<Style Selector="Grid">
-												<Setter Property="Background" 
-														Value="#00000000"/>	
-											</Style>
-											<Style Selector="Grid:selected">
-												<Setter Property="Background" 
-														Value="#8EBCCE"/>	
-												<Style Selector="^ TextBlock.ProfileText">
-													<Setter Property="Foreground"
-															Value="Black"/>
-												</Style>
-											</Style>
-											<Style Selector="Grid:pointerover">
-												<Setter Property="Background" 
-														Value="#3C4C52"/>	
-											</Style>
-										</Grid.Styles>
-										<TextBlock Text="{Binding Name}"
-													Grid.Column="0" 
-													Margin="8,8,0,8"
-													FontWeight="Normal"
-													Classes="ProfileText"/>
-										<TextBlock Text="{Binding Description}" 
-													Grid.Column="1" 
-													Margin="0,8,0,8" 
-													FontWeight="Normal"
-													Classes="ProfileText"/>
-									</Grid>
-								</DataTemplate>
-							</ItemsRepeater.ItemTemplate>
-						</ItemsRepeater>
-					</ScrollViewer>
+					<ListBox Name="ProfilesList"
+							 Background="rgba(41,54,62,96)"
+							 BorderThickness="0"
+							 Padding="0"
+							 Height="400"
+							 HorizontalAlignment="Stretch"
+							 ItemsSource="{Binding Profiles}"
+							 SelectedItem="{Binding SelectedProfile, Mode=TwoWay}">
+						<ListBox.Styles>
+							<Style Selector="ListBoxItem">
+								<Setter Property="Padding" Value="0"/>
+								<Setter Property="Margin" Value="0"/>
+								<Setter Property="BorderThickness" Value="0"/>
+								<Setter Property="Background" Value="#00000000"/>
+								<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+							</Style>
+							<Style Selector="ListBoxItem /template/ ContentPresenter">
+								<Setter Property="Background" Value="#00000000"/>
+							</Style>
+							<Style Selector="ListBoxItem TextBlock.ProfileText">
+								<Setter Property="Foreground" Value="White"/>
+							</Style>
+							<Style Selector="ListBoxItem Grid.ProfileItemRow">
+								<Setter Property="Background" Value="#00000000"/>
+							</Style>
+							<Style Selector="ListBoxItem:pointerover Grid.ProfileItemRow">
+								<Setter Property="Background" Value="#3C4C52"/>
+							</Style>
+							<Style Selector="ListBoxItem:selected Grid.ProfileItemRow">
+								<Setter Property="Background" Value="#8EBCCE"/>
+							</Style>
+							<Style Selector="ListBoxItem:selected TextBlock.ProfileText">
+								<Setter Property="Foreground" Value="Black"/>
+							</Style>
+						</ListBox.Styles>
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:ProfileViewModel">
+								<Grid Margin="0,2"
+									  Classes="ProfileItemRow"
+									  Name="ProfileItem"
+									  PointerPressed="ProfileItem_PointerPressed">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="210"/>
+										<ColumnDefinition Width="295"/>
+									</Grid.ColumnDefinitions>
+									<TextBlock Text="{Binding Name}"
+											   Grid.Column="0"
+											   Margin="8,8,0,8"
+											   FontWeight="Normal"
+											   Classes="ProfileText"/>
+									<TextBlock Text="{Binding Description}"
+											   Grid.Column="1"
+											   Margin="0,8,0,8"
+											   FontWeight="Normal"
+											   Classes="ProfileText"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 				</StackPanel>
 				<StackPanel HorizontalAlignment="Center" Margin="16,16,0,0" Grid.Column="1">
 				<Button Name="NewButton"
-						Width="264" 
-						Height="55" 
-						Click="NewButton_Click">New</Button>
+						Width="264"
+						Height="55"
+						Content="{Binding NewOrUpdateButtonText}"
+						Command="{Binding CreateOrUpdateProfile}"/>
 				<Button Name="LoadButton"
-						Width="264" 
-						Height="55" 
-						Margin="0,8,0,0" 
-						Click="LoadButton_Click" 
-						IsEnabled="False">Load</Button>
+						Width="264"
+						Height="55"
+						Margin="0,8,0,0"
+						Command="{Binding LoadAndClose}"
+						IsEnabled="{Binding HasSelectedProfile}">Load</Button>
 				<Button Name="RenameButton"
-						Width="264" 
-						Height="55" 
-						Margin="0,8,0,0" 
-						Click="RenameButton_Click" 
-						IsEnabled="False">Rename</Button>
+						Width="264"
+						Height="55"
+						Margin="0,8,0,0"
+						Command="{Binding RenameProfile}"
+						IsEnabled="{Binding HasSelectedProfile}">Rename</Button>
 				<Button Name="DeleteButton"
-						Width="264" 
-						Height="55" 
-						Margin="0,8,0,0" 
-						Click="DeleteButton_Click" 
-						IsEnabled="False">Delete</Button>
+						Width="264"
+						Height="55"
+						Margin="0,8,0,0"
+						Command="{Binding DeleteProfile}"
+						IsEnabled="{Binding HasSelectedProfile}">Delete</Button>
 			</StackPanel>
 			</Grid>
 			<Separator Background="rgb(77,99,96)" Margin="0,16,0,0"/>
 		</StackPanel>
     </Border>
 </UserControl>
+

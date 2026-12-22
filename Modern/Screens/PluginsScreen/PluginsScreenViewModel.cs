@@ -3,9 +3,18 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using DynamicData;
+using Keen.Game2.Client.UI.Library;
+using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
+using Keen.VRage.Library.Reflection.DependencyInjections;
+using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
 using Pulsar.Modern.Components;
+using Pulsar.Modern.Screens.AddPluginScreen;
+using Pulsar.Modern.Screens.PluginDetailsScreen;
+using Pulsar.Modern.Screens.ProfilesScreen;
+using Pulsar.Modern.Screens.SourcesScreen;
+using Pulsar.Modern.Screens.SourcesScreen.SourceWarningScreen;
 using Pulsar.Shared;
 using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Config;
@@ -14,7 +23,7 @@ using Pulsar.Shared.Stats;
 
 namespace Pulsar.Modern.Screens.PluginsScreen;
 
-internal class PluginsScreenViewModel : ScreenViewModel
+internal partial class PluginsScreenViewModel : ScreenViewModel
 {
     public List<PluginViewModel> Plugins { get; private set; } = [];
     public List<PluginViewModel> ModPlugins { get; private set; } = [];
@@ -22,9 +31,18 @@ internal class PluginsScreenViewModel : ScreenViewModel
     public ObservableCollection<PluginViewModel> EnabledPlugins { get; private set; } = [];
     public ObservableCollection<PluginViewModel> EnabledModPlugins { get; private set; } = [];
 
-    public PluginViewModel SelectedPlugin { get; set; }
+    [Notify]
+    [NotifyAlso(nameof(CanOpenPluginSettings))]
+    [NotifyAlso(nameof(CanOpenPluginDetails))]
+    private PluginViewModel _selectedPlugin;
 
-    public PluginViewModel SelectedModPlugin { get; set; }
+    [Notify]
+    [NotifyAlso(nameof(CanOpenModDetails))]
+    private PluginViewModel _selectedModPlugin;
+
+    public bool CanOpenPluginSettings => SelectedPlugin?.HasSettingsMenu == true;
+    public bool CanOpenPluginDetails => SelectedPlugin?.PluginData is not null;
+    public bool CanOpenModDetails => SelectedModPlugin is not null;
 
     public Profile Draft { get; private set; }
 
@@ -41,7 +59,11 @@ internal class PluginsScreenViewModel : ScreenViewModel
     private readonly PluginList pluginlist;
     private readonly IViewModelFactory _viewModelFactory;
 
-    internal IViewModelFactory ViewModelFactory => _viewModelFactory;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
+
+    [Service]
+    private readonly PulsarGameLifecycleComponent _lifecycle;
 
     private PluginsScreenViewModel(ConfigManager configManager, IViewModelFactory factory)
         : base(factory)
@@ -77,6 +99,9 @@ internal class PluginsScreenViewModel : ScreenViewModel
 
     public void RefreshPluginLists()
     {
+        SelectedPlugin = null;
+        SelectedModPlugin = null;
+
         ModPlugins.Clear();
         Plugins.Clear();
 
@@ -115,12 +140,122 @@ internal class PluginsScreenViewModel : ScreenViewModel
         RefreshPluginLists();
     }
 
-    public void ShowConsentScreen() =>
+    public void ShowConsentScreen()
+    {
+        // Keep the checkbox reflecting the persisted consent value until the dialog completes.
+        OnPropertyChanged(nameof(ConsentGiven));
         PlayerConsent.ShowDialog(() =>
         {
             OnPropertyChanged(nameof(ConsentGiven));
             RefreshPluginLists();
         });
+    }
+
+    public void Cancel() => SignalWantsClose();
+
+    public void Apply()
+    {
+        SignalWantsClose();
+
+        if (!ApplyChanges())
+            return;
+
+        var definition = ScreenTools.GetDefaultYesNoDialog();
+        definition.Title = ScreenTools.GetKeyFromString("Apply Changes?");
+        definition.Content = ScreenTools.GetKeyFromString(
+            "A restart is required to apply changes. Would you like to restart the game now?"
+        );
+
+        _sharedUI.ShowDialog(
+            new TwoOptionsDialogViewModel(definition)
+            {
+                ConfirmAction = () => _lifecycle.AskToRestart(),
+            }
+        );
+    }
+
+    public void OpenProfiles()
+    {
+        var viewModel = new ProfilesScreenViewModel(Draft, ReplaceDraft, _viewModelFactory);
+        _sharedUI.CreateScreen(viewModel, true);
+    }
+
+    public void OpenAddPlugin()
+    {
+        var viewModel = new AddPluginScreenViewModel(
+            [.. Plugins],
+            false,
+            _viewModelFactory,
+            () =>
+            {
+                RefreshPluginLists();
+                OnPropertyChanged(nameof(ConsentGiven));
+            }
+        );
+        _sharedUI.CreateScreen(viewModel, true);
+    }
+
+    public void OpenAddMod()
+    {
+        var viewModel = new AddPluginScreenViewModel(
+            [.. ModPlugins],
+            true,
+            _viewModelFactory,
+            () =>
+            {
+                RefreshPluginLists();
+                OnPropertyChanged(nameof(ConsentGiven));
+            }
+        );
+        _sharedUI.CreateScreen(viewModel, true);
+    }
+
+    public void OpenPluginSettings() => SelectedPlugin?.TryOpenSettingsScreen();
+
+    public void OpenPluginDetails()
+    {
+        if (!CanOpenPluginDetails)
+            return;
+
+        _sharedUI.CreateScreen(
+            new PluginDetailsScreenViewModel(
+                SelectedPlugin,
+                () => OnPropertyChanged(nameof(ConsentGiven))
+            ),
+            true
+        );
+    }
+
+    public void OpenModDetails()
+    {
+        if (!CanOpenModDetails)
+            return;
+
+        _sharedUI.CreateScreen(
+            new PluginDetailsScreenViewModel(
+                SelectedModPlugin,
+                () => OnPropertyChanged(nameof(ConsentGiven))
+            ),
+            true
+        );
+    }
+
+    public void OpenSources()
+    {
+        void ShowSources() =>
+            _sharedUI.CreateScreen(
+                new SourcesScreenViewModel(Sources, _viewModelFactory, RefreshPluginLists),
+                true
+            );
+
+        if (Sources.ShowWarning)
+            _sharedUI.CreateScreen(
+                new SourceWarningScreenViewModel(Sources, ShowSources),
+                true
+            );
+        else
+            ShowSources();
+    }
 
     public bool ApplyChanges() => profiles.Apply(Draft, pluginlist);
 }

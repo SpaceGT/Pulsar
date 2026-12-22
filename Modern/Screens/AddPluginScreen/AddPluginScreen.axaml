@@ -3,7 +3,8 @@
              x:Class="Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreen"
              xmlns:vm="using:Pulsar.Modern.Screens.AddPluginScreen"
              xmlns:vm2="using:Pulsar.Modern.Screens"
-             x:DataType="vm:AddPluginScreenViewModel">
+             x:DataType="vm:AddPluginScreenViewModel"
+             x:CompileBindings="True">
     <Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
 			BorderThickness="1.5" 
@@ -30,7 +31,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_Click">
+						Command="{Binding Cancel}">
 				    <Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
             </Grid>
@@ -55,7 +56,7 @@
                                 MaxHeight="15" 
                                 MaxWidth="15" 
                                 IsVisible="{Binding HasSearchText}" 
-                                Click="SearchClearButton_Click">
+                                Command="{Binding ClearSearch}">
                             <Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
                         </Button>
                     </TextBox.InnerRightContent>
@@ -172,3 +173,4 @@
         </Grid>
     </Border>
 </UserControl>
+

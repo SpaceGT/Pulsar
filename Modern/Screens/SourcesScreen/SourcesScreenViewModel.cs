@@ -7,6 +7,7 @@ using System.Linq;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
 using Keen.VRage.Library.Reflection.DependencyInjections;
+using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
 using Keen.Game2.Client.UI.Library;
@@ -19,7 +20,7 @@ using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
-internal class SourcesScreenViewModel : ScreenViewModel
+internal partial class SourcesScreenViewModel : ScreenViewModel
 {
     public ObservableCollection<SourceViewModel> HubSources { get; private set; } = [];
     public bool HubSourcesEmpty => HubSources.Count == 0;
@@ -37,6 +38,33 @@ internal class SourcesScreenViewModel : ScreenViewModel
         "Prebuilt (Local)",
         "Folder (Local)",
     ];
+
+    [Notify]
+    [NotifyAlso(nameof(AddHubTooltip))]
+    private int _selectedHubTypeIndex;
+
+    [Notify]
+    [NotifyAlso(nameof(AddPluginTypeTooltip))]
+    private int _selectedPluginTypeIndex;
+
+    public string AddHubTooltip =>
+        SelectedHubTypeIndex >= 0 && SelectedHubTypeIndex < HubTypes.Count
+            ? "Add " + HubTypes[SelectedHubTypeIndex]
+            : string.Empty;
+
+    public string AddPluginTypeTooltip =>
+        SelectedPluginTypeIndex >= 0 && SelectedPluginTypeIndex < PluginTypes.Count
+            ? "Add " + PluginTypes[SelectedPluginTypeIndex]
+            : string.Empty;
+
+    [Notify]
+    private SourceViewModel _selectedHub;
+
+    [Notify]
+    private SourceViewModel _selectedPluginSource;
+
+    [Notify]
+    private SourceViewModel _selectedModSource;
 
     private SourcesConfig sourcesConfig;
     [Service]
@@ -77,6 +105,46 @@ internal class SourcesScreenViewModel : ScreenViewModel
         base.OnDispose();
         onScreenClose?.Invoke();
     }
+
+    public void Cancel() => SignalWantsClose();
+
+    public void ApplyAndClose()
+    {
+        ApplyChanges();
+        SignalWantsClose();
+    }
+
+    public void AddSelectedHub()
+    {
+        if (SelectedHubTypeIndex == 0)
+            OpenAddSourceScreen(AddSourceScreenViewModel.SourceType.Hub);
+        else
+            AddLocalHub();
+    }
+
+    public void AddSelectedPlugin()
+    {
+        switch (SelectedPluginTypeIndex)
+        {
+            case 0:
+                OpenAddSourceScreen(AddSourceScreenViewModel.SourceType.RemoteGit);
+                break;
+            case 1:
+                OpenAddSourceScreen(AddSourceScreenViewModel.SourceType.LocalGit);
+                break;
+            case 2:
+                OpenAddSourceScreen(AddSourceScreenViewModel.SourceType.RemotePrebuilt);
+                break;
+            case 3:
+                AddCompiledPlugin();
+                break;
+            case 4:
+                AddDevFolder();
+                break;
+        }
+    }
+
+    public void AddModSource() => OpenAddSourceScreen(AddSourceScreenViewModel.SourceType.Mod);
 
     public void RefreshSources()
     {
@@ -392,3 +460,4 @@ internal class SourcesScreenViewModel : ScreenViewModel
         }
     }
 }
+

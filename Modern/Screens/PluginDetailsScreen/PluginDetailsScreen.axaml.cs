@@ -11,29 +11,4 @@ internal partial class PluginDetailsScreen : ScreenView
     {
         InitializeComponent();
     }
-
-    private void CancelButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Dispose();
-    }
-
-    private void MoreInfoButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        ((PluginDetailsScreenViewModel)DataContext).Plugin.PluginData.Show();
-    }
-
-    private void SettingsButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        ((PluginDetailsScreenViewModel)DataContext).Plugin.TryOpenSettingsScreen();
-    }
-
-    private void UpvoteButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        ((PluginDetailsScreenViewModel)DataContext).Plugin.TryVote(1);
-    }
-
-    private void DownvoteButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        ((PluginDetailsScreenViewModel)DataContext).Plugin.TryVote(-1);
-    }
 }

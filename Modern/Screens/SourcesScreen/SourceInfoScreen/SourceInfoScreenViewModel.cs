@@ -55,7 +55,9 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
         sourceScreenVm.ModifySource(sourceViewModel, false, true);
     }
 
-    public void ConfirmRemoveSource(Action onRemoved)
+    public void Cancel() => SignalWantsClose();
+
+    public void ConfirmRemoveSource()
     {
         var definition = ScreenTools.GetDefaultYesNoDialog();
         definition.Title = ScreenTools.GetKeyFromString("Remove Source?");
@@ -69,7 +71,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
                 ConfirmAction = () =>
                 {
                     RemoveSource();
-                    onRemoved?.Invoke();
+                    SignalWantsClose();
                 },
             }
         );
@@ -177,3 +179,4 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
         return "Never";
     }
 }
+

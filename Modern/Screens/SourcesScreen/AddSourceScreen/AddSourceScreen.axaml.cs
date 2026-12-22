@@ -35,23 +35,6 @@ internal partial class AddSourceScreen : ScreenView
         }
     }
 
-    private void AddButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (!((AddSourceScreenViewModel)DataContext).AddSource())
-        {
-            ((AddSourceScreenViewModel)DataContext).ShowMissingRequiredInfoDialog();
-        }
-        else
-        {
-            Dispose();
-        }
-    }
-
-    private void CancelButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Dispose();
-    }
-
     private void AddHubControls()
     {
         AddInputField("Name", nameof(AddSourceScreenViewModel.DisplayName));
@@ -149,3 +132,4 @@ internal partial class AddSourceScreen : ScreenView
         return inputBox;
     }
 }
+

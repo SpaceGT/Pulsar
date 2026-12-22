@@ -43,8 +43,11 @@ internal class PluginConfigurationScreenViewModel : ScreenViewModel
         Plugins.Sort(ComparePluginsByName);
     }
 
+    public void Cancel() => SignalWantsClose();
+
     private int ComparePluginsByName(PluginViewModel x, PluginViewModel y)
     {
         return x.FriendlyName.CompareTo(y.FriendlyName, StringComparison.OrdinalIgnoreCase);
     }
 }
+

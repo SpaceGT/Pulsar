@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen"
              x:Class="Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen.SourceInfoScreen"
-			 x:DataType="local:SourceInfoScreenViewModel">
+			 x:DataType="local:SourceInfoScreenViewModel"
+			 x:CompileBindings="True">
     <Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
 			BorderThickness="1.5" 
@@ -22,7 +23,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_Click">
+						Command="{Binding Cancel}">
 					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
 			</Grid>
@@ -45,14 +46,15 @@
 						Content="Back"
 						Width="264" 
 						Height="55" 
-						Click="CancelButton_Click"/>
+						Command="{Binding Cancel}"/>
 				<Button Name="RemoveButton" 
 						Content="Remove"
 						Width="264" 
 						Height="55" 
 						Margin="26,0,0,0"  
-						Click="RemoveButton_Click"/>
+						Command="{Binding ConfirmRemoveSource}"/>
 			</StackPanel>
 		</Grid>
     </Border>
 </UserControl>
+

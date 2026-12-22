@@ -89,6 +89,16 @@ internal class AddSourceScreenViewModel : ScreenViewModel
             Revision = "HEAD";
     }
 
+    public void Cancel() => SignalWantsClose();
+
+    public void ConfirmAdd()
+    {
+        if (!AddSource())
+            ShowMissingRequiredInfoDialog();
+        else
+            SignalWantsClose();
+    }
+
     public bool AddSource()
     {
         if (IsRequiredFieldsEmpty)
@@ -173,3 +183,4 @@ internal class AddSourceScreenViewModel : ScreenViewModel
         _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
     }
 }
+

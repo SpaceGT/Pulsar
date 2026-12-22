@@ -3,7 +3,8 @@
              x:Class="Pulsar.Modern.Screens.PluginsScreen.PluginsScreen"
 			 xmlns:vm="using:Pulsar.Modern.Screens.PluginsScreen"
 			 xmlns:vm2="using:Pulsar.Modern.Screens"
-			 x:DataType="vm:PluginsScreenViewModel">
+			 x:DataType="vm:PluginsScreenViewModel"
+			 x:CompileBindings="True">
 	<!-- Change width to 1450 when enabling mods list -->
 	<Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
@@ -17,6 +18,31 @@
 				<Style Selector="Button:disabled Image">
 					<Setter Property="Opacity"
 							Value="0.5"/>
+				</Style>
+				<Style Selector="ListBox.PluginList ListBoxItem">
+					<Setter Property="Padding" Value="0"/>
+					<Setter Property="Margin" Value="0"/>
+					<Setter Property="BorderThickness" Value="0"/>
+					<Setter Property="Background" Value="#00000000"/>
+					<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+				</Style>
+				<Style Selector="ListBox.PluginList ListBoxItem /template/ ContentPresenter">
+					<Setter Property="Background" Value="#00000000"/>
+				</Style>
+				<Style Selector="ListBox.PluginList ListBoxItem TextBlock.PluginText">
+					<Setter Property="Foreground" Value="White"/>
+				</Style>
+				<Style Selector="ListBox.PluginList ListBoxItem Grid.PluginItemRow">
+					<Setter Property="Background" Value="#00000000"/>
+				</Style>
+				<Style Selector="ListBox.PluginList ListBoxItem:pointerover Grid.PluginItemRow">
+					<Setter Property="Background" Value="#3C4C52"/>
+				</Style>
+				<Style Selector="ListBox.PluginList ListBoxItem:selected Grid.PluginItemRow">
+					<Setter Property="Background" Value="#8EBCCE"/>
+				</Style>
+				<Style Selector="ListBox.PluginList ListBoxItem:selected TextBlock.PluginText">
+					<Setter Property="Foreground" Value="Black"/>
 				</Style>
 			</Grid.Styles>
 			<Grid Grid.Row="0">
@@ -33,7 +59,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_OnClick">
+						Command="{Binding Cancel}">
 					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
 			</Grid>
@@ -72,71 +98,53 @@
 										 Foreground="White" 
 										 Text="Enabled"/>
 					</Grid>
-					<ScrollViewer Background="rgba(41,54,62,96)"
-								  Height="630">
-						<ItemsRepeater Name="PluginsList"
-										HorizontalAlignment="Stretch"
-										ItemsSource="{Binding EnabledPlugins}">
-							<ItemsRepeater.ItemTemplate>
-								<DataTemplate x:DataType="vm2:PluginViewModel">
-									<Grid Margin="0,2" 
-										  ToolTip.Tip="{Binding ToolTip}"
-										  Name="PluginItem" 
-										  PointerPressed="PluginItem_PointerPressed">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="430"/>
-											<ColumnDefinition Width="100"/>
-											<ColumnDefinition Width="80"/>
-											<ColumnDefinition Width="Auto"/>
-										</Grid.ColumnDefinitions>
-										<Grid.Styles>
-											<Style Selector="TextBlock.PluginText">
-												<Setter Property="Foreground"
-														Value="White"/>
-											</Style>
-											<Style Selector="Grid">
-												<Setter Property="Background" 
-														Value="#00000000"/>	
-											</Style>
-											<Style Selector="Grid:selected">
-												<Setter Property="Background" 
-														Value="#8EBCCE"/>	
-												<Style Selector="^ TextBlock.PluginText">
-													<Setter Property="Foreground"
-															Value="Black"/>
-												</Style>
-											</Style>
-											<Style Selector="Grid:pointerover">
-												<Setter Property="Background" 
-														Value="#3C4C52"/>	
-											</Style>
-										</Grid.Styles>
-										<TextBlock Grid.Column="0" 
-													Margin="8,8,0,8"
-													FontWeight="Normal"
-													Classes="PluginText">
-											<Run Text="{Binding FriendlyName}"/>
-											<LineBreak/>
-											<Run Text="{Binding Author}"/>
-										</TextBlock>
-										<TextBlock Text="{Binding StatusString}" 
-													 Grid.Column="1" 
-													 Margin="0,8,0,8" 
-													 FontWeight="Normal"
-													 Classes="PluginText"/>
-										<TextBlock Text="{Binding VersionString}" 
-													 Grid.Column="2" 
-													 Margin="0,8,0,8" 
-													 FontWeight="Normal"
-													 Classes="PluginText"/>
-										<CheckBox IsChecked="{Binding DraftEnabled}" 
-													Grid.Column="3" 
-													Margin="16,8,0,8"/>
-									</Grid>
-								</DataTemplate>
-							</ItemsRepeater.ItemTemplate>
-						</ItemsRepeater>
-					</ScrollViewer>
+					<ListBox Name="PluginsList"
+							 Classes="PluginList"
+							 Background="rgba(41,54,62,96)"
+							 BorderThickness="0"
+							 Padding="0"
+							 Height="630"
+							 HorizontalAlignment="Stretch"
+							 ItemsSource="{Binding EnabledPlugins}"
+							 SelectedItem="{Binding SelectedPlugin, Mode=TwoWay}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm2:PluginViewModel">
+								<Grid Margin="0,2"
+									  Classes="PluginItemRow"
+									  ToolTip.Tip="{Binding ToolTip}"
+									  Name="PluginItem"
+									  PointerPressed="PluginItem_PointerPressed">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="430"/>
+										<ColumnDefinition Width="100"/>
+										<ColumnDefinition Width="80"/>
+										<ColumnDefinition Width="Auto"/>
+									</Grid.ColumnDefinitions>
+									<TextBlock Grid.Column="0" 
+												Margin="8,8,0,8"
+												FontWeight="Normal"
+												Classes="PluginText">
+										<Run Text="{Binding FriendlyName}"/>
+										<LineBreak/>
+										<Run Text="{Binding Author}"/>
+									</TextBlock>
+									<TextBlock Text="{Binding StatusString}" 
+												 Grid.Column="1" 
+												 Margin="0,8,0,8" 
+												 FontWeight="Normal"
+												 Classes="PluginText"/>
+									<TextBlock Text="{Binding VersionString}" 
+												 Grid.Column="2" 
+												 Margin="0,8,0,8" 
+												 FontWeight="Normal"
+												 Classes="PluginText"/>
+									<CheckBox IsChecked="{Binding DraftEnabled}" 
+												Grid.Column="3" 
+												Margin="16,8,0,8"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 					<StackPanel Orientation="Horizontal" 
 								 Grid.Column="3" 
 								 Margin="0,16,0,0" 
@@ -145,25 +153,25 @@
 								  Width="30" 
 								  Height="30" 
 								  Margin="0,0,6,0" 
-								  IsEnabled="False" 
+								  IsEnabled="{Binding CanOpenPluginSettings}" 
 								  ToolTip.Tip="Open plugin settings, in-game hotkey: Ctrl+Alt+/"
-								  Click="PluginSettingsButton_Click">
+								  Command="{Binding OpenPluginSettings}">
 							<Image Source="{DynamicResource IconsConfiguration_SettingIcon}"/>
 						</Button>
 						<Button Name="PluginDetailsButton" 
 								  Width="30" 
 								  Height="30" 
 								  Margin="0,0,6,0" 
-								  IsEnabled="False" 
+								  IsEnabled="{Binding CanOpenPluginDetails}" 
 								  ToolTip.Tip="Show details"
-								  Click="PluginDetailsButton_Click">
+								  Command="{Binding OpenPluginDetails}">
 							<Image Source="{DynamicResource IconsConfiguration_EyeIcon}"/>
 						</Button>
 						<Button Name="PluginAddButton" 
 								  Width="30" 
 								  Height="30" 
 								  ToolTip.Tip="Add plugin" 
-								  Click="PluginAddButton_Click">
+								  Command="{Binding OpenAddPlugin}">
 							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
@@ -192,77 +200,59 @@
 									 Foreground="White" 
 									 Text="Enabled"/>
 					</Grid>
-					<ScrollViewer Background="rgba(41,54,62,96)"
-								  Height="630">
-						<ItemsRepeater Name="ModsList"
-										HorizontalAlignment="Stretch"
-										ItemsSource="{Binding EnabledModPlugins}">
-							<ItemsRepeater.ItemTemplate>
-								<DataTemplate x:DataType="vm2:PluginViewModel">
-									<Grid Margin="0,2" 
-										  Name="ModPluginItem"
-										  PointerPressed="ModPluginItem_PointerPressed"
-										  ToolTip.Tip="{Binding ToolTip}">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="335"/>
-											<ColumnDefinition Width="78"/>
-										</Grid.ColumnDefinitions>
-										<Grid.Styles>
-											<Style Selector="TextBlock.PluginText">
-												<Setter Property="Foreground"
-														Value="White"/>
-											</Style>
-											<Style Selector="Grid">
-												<Setter Property="Background" 
-														Value="#00000000"/>	
-											</Style>
-											<Style Selector="Grid:selected">
-												<Setter Property="Background" 
-														Value="#8EBCCE"/>	
-												<Style Selector="^ TextBlock.PluginText">
-													<Setter Property="Foreground"
-															Value="Black"/>
-												</Style>
-											</Style>
-											<Style Selector="Grid:pointerover">
-												<Setter Property="Background" 
-														Value="#3C4C52"/>	
-											</Style>
-										</Grid.Styles>
-										<TextBlock Grid.Column="0" 
-													Margin="8,8,0,8"
-													FontWeight="Normal"
-													Classes="PluginText" >
-											<Run Text="{Binding FriendlyName}"/>
-											<LineBreak/>
-											<Run Text="{Binding Author}"/>
-										</TextBlock>
-										<CheckBox IsChecked="{Binding DraftEnabled}" 
-													Grid.Column="3" 
-													Margin="16,8,0,8"/>
-									</Grid>
-								</DataTemplate>
-							</ItemsRepeater.ItemTemplate>
-						</ItemsRepeater>
-					</ScrollViewer>
+					<ListBox Name="ModsList"
+							 Classes="PluginList"
+							 Background="rgba(41,54,62,96)"
+							 BorderThickness="0"
+							 Padding="0"
+							 Height="630"
+							 HorizontalAlignment="Stretch"
+							 ItemsSource="{Binding EnabledModPlugins}"
+							 SelectedItem="{Binding SelectedModPlugin, Mode=TwoWay}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm2:PluginViewModel">
+								<Grid Margin="0,2"
+									  Classes="PluginItemRow"
+									  Name="ModPluginItem"
+									  PointerPressed="ModPluginItem_PointerPressed"
+									  ToolTip.Tip="{Binding ToolTip}">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="335"/>
+										<ColumnDefinition Width="78"/>
+									</Grid.ColumnDefinitions>
+									<TextBlock Grid.Column="0" 
+												Margin="8,8,0,8"
+												FontWeight="Normal"
+												Classes="PluginText" >
+										<Run Text="{Binding FriendlyName}"/>
+										<LineBreak/>
+										<Run Text="{Binding Author}"/>
+									</TextBlock>
+									<CheckBox IsChecked="{Binding DraftEnabled}" 
+												Grid.Column="1" 
+												Margin="16,8,0,8"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 					<StackPanel Orientation="Horizontal" 
 								 Grid.Column="3" 
-								 Margin="0,12,0,0" 
+								 Margin="0,16,0,0" 
 								 HorizontalAlignment="Right">
 						<Button Name="ModDetailsButton"
 								  Width="30" 
 								  Height="30" 
 								  Margin="0,0,6,0" 
-								  IsEnabled="False" 
+								  IsEnabled="{Binding CanOpenModDetails}" 
 								  ToolTip.Tip="Show details"
-								  Click="ModDetailsButton_Click">
+								  Command="{Binding OpenModDetails}">
 							<Image Source="{DynamicResource IconsConfiguration_EyeIcon}"/>
 						</Button>
 						<Button Name="ModAddButton"
 								  Width="30" 
 								  Height="30" 
 								  ToolTip.Tip="Add mod" 
-								  Click="ModAddButton_Click">
+								  Command="{Binding OpenAddMod}">
 							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
 						</Button>
 					</StackPanel>
@@ -271,7 +261,7 @@
 					<Button Name="ProfilesButton"
 							 Width="256" 
 							 Height="50" 
-							 Click="ProfilesButton_OnClick" 
+							 Command="{Binding OpenProfiles}" 
 							 ToolTip.Tip="Load or edit profiles" 
 							 Content="Profiles" />
 					<Button Name="SourcesButton"
@@ -281,13 +271,13 @@
 							 ToolTip.Tip="Add or remove plugin source" 
 							 IsVisible="{Binding ShowSourcesButton}" 
 							 Content="Sources"
-							 Click="SourcesButton_Click"/>
+							 Command="{Binding OpenSources}"/>
 					<CheckBox Margin="0,16,0,0" 
 							  ToolTip.Tip="Consent to use your data for usage tracking" 
 							  Name="ConsentBox" 
 							  IsVisible="{Binding ShowConsentBox}" 
-							  Click="ConsentBox_Click" 
-							  IsChecked="{Binding ConsentGiven}">
+							  Command="{Binding ShowConsentScreen}" 
+							  IsChecked="{Binding ConsentGiven, Mode=OneWay}">
 						<TextBlock FontWeight="Normal"
 								   Foreground="White"
 								   Text="Track Usage"/>
@@ -302,13 +292,13 @@
 				<Button Name="ApplyButton"
 						Width="264" 
 						Height="55" 
-						Click="ApplyButton_OnClick" 
+						Command="{Binding Apply}" 
 						Content="Apply" />
 				<Button Name="CancelButton"
 						Width="264" 
 						Height="55" 
 						Margin="26,0,0,0" 
-						Click="CancelButton_OnClick" 
+						Command="{Binding Cancel}" 
 						Content="Cancel" />
 			</StackPanel>
 		</Grid>

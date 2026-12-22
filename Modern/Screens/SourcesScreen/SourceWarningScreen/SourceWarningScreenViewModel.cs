@@ -31,4 +31,14 @@ internal class SourceWarningScreenViewModel : ScreenViewModel
             sourcesConfig.Save();
         }
     }
+
+    public void Cancel() => SignalWantsClose();
+
+    public void Acknowledge()
+    {
+        SaveConfig();
+        SignalWantsClose();
+        OnAcknowledge?.Invoke();
+    }
 }
+
