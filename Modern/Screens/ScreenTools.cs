@@ -1,18 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using Avalonia.Controls;
-using Keen.Game2;
 using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
-using Keen.VRage.Core;
 using Keen.VRage.Library.Localization;
 using Keen.VRage.Library.Utils;
 using Keen.VRage.UI.AvaloniaInterface.Effects;
 using Keen.VRage.UI.Screens;
+using Pulsar.Modern.Components;
 
 namespace Pulsar.Modern.Screens;
 
@@ -54,7 +51,7 @@ internal static class ScreenTools
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
     public static SharedUIComponent GetSharedUIComponent()
     {
-        return Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>().GetSharedUI();
+        return PulsarUIComponent.Instance.SharedUI;
     }
 
     // Non-asserting equivalent of SharedUIComponent.TryGetActiveScreenOfType<T>().
@@ -63,12 +60,7 @@ internal static class ScreenTools
     public static T FindActiveScreenOfType<T>()
         where T : ScreenView
     {
-        var sharedUiComponent = GetSharedUIComponent();
-        var hasAnySuchScreen = sharedUiComponent
-            ._activeScreenHandles.Select((Func<ScreenHandle, ScreenView>)(x => x.ScreenView))
-            .OfType<T>()
-            .Any();
-        return hasAnySuchScreen ? sharedUiComponent.TryGetActiveScreenOfType<T>() : null;
+        return PulsarUIComponent.Instance.FindActiveScreen<T>();
     }
 
     public static void PlayClickSound(Control sender)

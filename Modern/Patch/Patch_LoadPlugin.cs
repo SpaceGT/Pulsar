@@ -15,6 +15,8 @@ internal class Patch_LoadPlugin
     {
         foreach (var plugin in PluginsToLoad)
         {
+            // Same as the game's PluginHost, needed to find the plugin's DCS components
+            Singleton<MetadataManager>.Instance.PushContext(plugin.Assembly);
             __instance.Add(plugin);
         }
     }
