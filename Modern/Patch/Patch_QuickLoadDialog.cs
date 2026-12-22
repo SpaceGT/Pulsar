@@ -10,9 +10,10 @@ internal class Patch_QuickLoadDialog
 {
     // This is meant to prevent the reload world dialog from
     // conflicting with Pulsar's reload game dialog.
-    public static bool Prefix()
+    public static bool Prefix(SessionInGameUISessionComponent __instance)
     {
-        var shortcuts = PulsarShortcutsComponent.Instance;
+        PulsarShortcutsComponent shortcuts = null;
+        __instance._sharedUI.Scene.ForEach<PulsarShortcutsComponent>(c => shortcuts ??= c);
         if (shortcuts?.ReloadKeyPressed == true)
         {
             shortcuts.ReloadKeyPressed = false;

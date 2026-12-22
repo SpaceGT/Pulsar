@@ -1,4 +1,6 @@
 ﻿using System;
+using Keen.Game2.Client.UI.Library;
+using Pulsar.Modern.Patch;
 using Pulsar.Modern.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Data;
@@ -12,6 +14,6 @@ internal static class PrebuiltPluginExtensions
         if (prebuiltPlugin.IsLocal)
             Tools.ShowInFileManager(prebuiltPlugin.Dll);
         else if (prebuiltPlugin.DownloadUrl is Uri url)
-            ScreenTools.GetSharedUIComponent().OpenUrl(url.AbsoluteUri);
+            Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>().OpenUrl(url.AbsoluteUri);
     }
 }

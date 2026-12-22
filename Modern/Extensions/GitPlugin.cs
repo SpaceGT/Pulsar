@@ -1,4 +1,6 @@
 ﻿using System;
+using Keen.Game2.Client.UI.Library;
+using Pulsar.Modern.Patch;
 using Pulsar.Modern.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Data;
@@ -15,6 +17,6 @@ internal static class GitPluginExtensions
         if (url.IsFile)
             Tools.ShowInFileManager(url.LocalPath);
         else
-            ScreenTools.GetSharedUIComponent().OpenUrl(url.AbsoluteUri);
+            Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>().OpenUrl(url.AbsoluteUri);
     }
 }

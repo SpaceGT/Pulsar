@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using Avalonia.Controls;
 using HarmonyLib;
+using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Menu;
 using Pulsar.Modern.Screens;
 using Pulsar.Modern.Screens.PluginsScreen;
@@ -38,7 +39,7 @@ internal class Patch_MainMenuButtons
         if (buttons.FirstOrDefault(x => x.Name == "MenuQuit") is Button button)
             button.Content = $"Exit to {host}";
 
-        var dialogs = ScreenTools.GetSharedUIComponent().DialogsConfiguration;
+        var dialogs = Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>().DialogsConfiguration;
         var title = ScreenTools.GetKeyFromString($"Exit To {host}");
         dialogs.ConfirmExitDialog.Title = title;
         dialogs.SaveBeforeExitDialog.Title = title;

@@ -1,16 +1,18 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Keen.Game2;
 using Keen.Game2.Client.UI.InGame;
 using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
 using Keen.Game2.Simulation.RuntimeSystems;
 using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
-using Keen.VRage.DCS.Annotations;
 using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.Library.Threading;
-using Pulsar.Modern.Loader;
 using Pulsar.Modern.Screens;
-using System;
-using System.Diagnostics.CodeAnalysis;
+using Pulsar.Shared;
 
 namespace Pulsar.Modern.Components;
 
@@ -21,27 +23,14 @@ namespace Pulsar.Modern.Components;
 /// </summary>
 internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
 {
+    private const string ContinueArg = "-continue";
+    private const string DebugArg = "-debug";
+
     [Service]
     private GameAppComponent _gameApp;
 
     [Service]
     private SharedUIComponent _sharedUI;
-
-    // Temporary handle for the static facade (LoaderTools) until Phase 5 removes it.
-    internal static PulsarGameLifecycleComponent Instance { get; private set; }
-
-    [Init]
-    private void Init()
-    {
-        Instance = this;
-    }
-
-    [Destructor]
-    private void Destroy()
-    {
-        if (Instance == this)
-            Instance = null;
-    }
 
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
     public void AskToRestart()
@@ -50,8 +39,8 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
 
         void RestartGame()
         {
-            LoaderTools.Unload();
-            LoaderTools.Restart(isInGame);
+            Unload();
+            Restart(isInGame);
         }
 
         if (isInGame)
@@ -84,5 +73,39 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
                 },
             }
         );
+    }
+
+    private static void Unload()
+    {
+        LogFile.Dispose();
+    }
+
+    public void Restart(bool autoRejoin = false, bool? debugger = null)
+    {
+        Shared.Launcher.ReleaseInstanceLock();
+        Launcher.Game.DiscordRpc?.Dispose();
+        Start(autoRejoin, debugger ?? Debugger.IsAttached);
+        Process.GetCurrentProcess().Kill();
+    }
+
+    private static void Start(bool autoRejoin, bool debugger)
+    {
+        string fileName = Process.GetCurrentProcess().MainModule.FileName;
+        List<string> args = Shared.Tools.GetRestartArgs(fileName);
+
+        args.Remove(ContinueArg);
+        if (autoRejoin)
+            args.Add(ContinueArg);
+
+        args.Remove(DebugArg);
+        if (debugger)
+            args.Add(DebugArg);
+
+        ProcessStartInfo startInfo = new(
+            fileName: fileName,
+            arguments: string.Join(" ", args.Select(a => $"\"{a}\""))
+        );
+
+        Process.Start(startInfo);
     }
 }

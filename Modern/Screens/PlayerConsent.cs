@@ -1,6 +1,8 @@
 ﻿using System;
+using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
+using Pulsar.Modern.Patch;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Stats;
@@ -37,8 +39,7 @@ internal static class PlayerConsent
                 + "Pulsar will still connect to download the statistics shown.\r\n"
         );
 
-        ScreenTools
-            .GetSharedUIComponent()
+        Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>()
             .ShowDialog(
                 new ThreeOptionsDialogViewModel(definition)
                 {
@@ -72,8 +73,7 @@ internal static class PlayerConsent
                 + "and usage data from our statistics server."
         );
 
-        ScreenTools
-            .GetSharedUIComponent()
+        Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>()
             .ShowDialog(
                 new ThreeOptionsDialogViewModel(definition)
                 {
@@ -103,7 +103,7 @@ internal static class PlayerConsent
             definition.Title = ScreenTools.GetKeyFromString("Consent Failed");
             definition.Content = ScreenTools.GetKeyFromString(message);
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>().ShowDialog(new OneOptionDialogViewModel(definition));
 
             // Prevent failed initial consent prompt locking out the plugin menu
             if (!ConsentRequested && StatsClient.Enabled)

@@ -38,14 +38,11 @@ internal sealed class PulsarShortcutsComponent : CoreSceneComponent
     [Service]
     private PulsarGameLifecycleComponent _lifecycle;
 
-    internal static PulsarShortcutsComponent Instance { get; private set; }
-
     internal bool ReloadKeyPressed { get; set; }
 
     [Init]
     private void Init()
     {
-        Instance = this;
         _input.DeviceManager.OnBeforeProcessInput += HandlePulsarInput;
     }
 
@@ -53,8 +50,6 @@ internal sealed class PulsarShortcutsComponent : CoreSceneComponent
     private void Destroy()
     {
         _input.DeviceManager.OnBeforeProcessInput -= HandlePulsarInput;
-        if (Instance == this)
-            Instance = null;
     }
 
     private void HandlePulsarInput(InputDeviceManager deviceManager)

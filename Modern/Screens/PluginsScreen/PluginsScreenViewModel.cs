@@ -10,6 +10,7 @@ using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
 using Pulsar.Modern.Components;
+using Pulsar.Modern.Patch;
 using Pulsar.Modern.Screens.AddPluginScreen;
 using Pulsar.Modern.Screens.PluginDetailsScreen;
 using Pulsar.Modern.Screens.ProfilesScreen;
@@ -92,7 +93,7 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
         }
 
         var configManager = ConfigManager.Instance;
-        var ui = PulsarUIComponent.Instance;
+        var ui = Patch_SpawnPulsarServices.CoreScene.Single<PulsarUIComponent>();
         PluginsScreenViewModel menu = new(configManager, ui.ViewModelFactory);
         ui.SharedUI.CreateScreen<PluginsScreen>(menu, true);
     }
