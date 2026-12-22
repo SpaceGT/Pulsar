@@ -38,7 +38,9 @@ internal class Patch_MainMenuButtons
         if (buttons.FirstOrDefault(x => x.Name == "MenuQuit") is Button button)
             button.Content = $"Exit to {host}";
 
-        ScreenTools.GetSharedUIComponent().DialogsConfiguration.ConfirmExitDialog.Title =
-            ScreenTools.GetKeyFromString($"Exit To {host}");
+        var dialogs = ScreenTools.GetSharedUIComponent().DialogsConfiguration;
+        var title = ScreenTools.GetKeyFromString($"Exit To {host}");
+        dialogs.ConfirmExitDialog.Title = title;
+        dialogs.SaveBeforeExitDialog.Title = title;
     }
 }
