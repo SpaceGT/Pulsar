@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using Keen.Game2.Client.UI.InGame;
+using Pulsar.Modern.Components;
 
 namespace Pulsar.Modern.Patch;
 
@@ -11,9 +12,10 @@ internal class Patch_QuickLoadDialog
     // conflicting with Pulsar's reload game dialog.
     public static bool Prefix()
     {
-        if (Patch_PulsarShortcuts.ReloadKeyPressed)
+        var shortcuts = PulsarShortcutsComponent.Instance;
+        if (shortcuts?.ReloadKeyPressed == true)
         {
-            Patch_PulsarShortcuts.ReloadKeyPressed = false;
+            shortcuts.ReloadKeyPressed = false;
             return false;
         }
 

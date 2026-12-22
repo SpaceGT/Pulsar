@@ -20,7 +20,10 @@ internal static class Patch_SpawnPulsarServices
             .Create(
                 "Pulsar Services",
                 typeof(PulsarUIComponent),
-                typeof(PulsarGameLifecycleComponent)
+                typeof(PulsarGameLifecycleComponent),
+                typeof(PulsarShortcutsComponent),
+                typeof(PulsarDebugComponent),
+                typeof(PulsarWorkshopComponent)
             );
     }
 }
