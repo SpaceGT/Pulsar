@@ -67,8 +67,10 @@ internal static class Patch_CreateMainMenu
         }
         __instance.Controls.Add(openBtn);
 
-        string host = !Tools.IsWindows() || Tools.IsWine() ? "Linux" : "Windows";
-        ___m_exitGameButton?.Text = $"Exit to {host}";
+        ___m_exitGameButton?.Text = HostName.GetExitText(
+            ___m_exitGameButton.Text,
+            "Exit to Windows"
+        );
 
         if (
             ___m_continueButton is not null
