@@ -4,8 +4,8 @@ using HarmonyLib;
 using Keen.Game2.Client.UI.Menu;
 using Pulsar.Modern.Screens;
 using Pulsar.Modern.Screens.PluginsScreen;
+using Pulsar.Shared;
 using Pulsar.Shared.Arguments;
-using Tools = Pulsar.Shared.Tools;
 
 namespace Pulsar.Modern.Patch;
 
@@ -34,12 +34,14 @@ internal class Patch_MainMenuButtons
         var buttons = __instance._buttonsPanel.Children;
         buttons.Insert(buttons.Count - 2, pluginsButton);
 
-        string host = Tools.IsWindows() && !Tools.IsWine() ? "Windows" : "Linux";
         if (buttons.FirstOrDefault(x => x.Name == "MenuQuit") is Button button)
-            button.Content = $"Exit to {host}";
+            button.Content = HostName.GetExitText(button.Content as string, "Exit to Windows");
 
         var dialogs = ScreenTools.GetSharedUIComponent().DialogsConfiguration;
-        var title = ScreenTools.GetKeyFromString($"Exit To {host}");
+        string gameTitle = ScreenTools.GetKeyFromString("ExitToWindowsDialogTitle").EvaluateText();
+        var title = ScreenTools.GetKeyFromString(
+            HostName.GetExitText(gameTitle, "Exit To Windows")
+        );
         dialogs.ConfirmExitDialog.Title = title;
         dialogs.SaveBeforeExitDialog.Title = title;
     }
