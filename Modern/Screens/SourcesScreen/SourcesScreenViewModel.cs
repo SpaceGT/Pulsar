@@ -207,7 +207,7 @@ internal partial class SourcesScreenViewModel : ScreenViewModel
 
     public void OpenDetailsScreen(SourceViewModel vm)
     {
-        _sharedUI.CreateScreen<SourceInfoScreen.SourceInfoScreen>(
+        _sharedUI.CreateScreen(
                 new SourceInfoScreenViewModel(this, vm, _viewModelFactory),
                 true
             );
@@ -215,7 +215,7 @@ internal partial class SourcesScreenViewModel : ScreenViewModel
 
     public void OpenAddSourceScreen(AddSourceScreenViewModel.SourceType sourceType)
     {
-        _sharedUI.CreateScreen<AddSourceScreen.AddSourceScreen>(
+        _sharedUI.CreateScreen(
                 new AddSourceScreenViewModel(this, sourceType, _viewModelFactory),
                 true
             );

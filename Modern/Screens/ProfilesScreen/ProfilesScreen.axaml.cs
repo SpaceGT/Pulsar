@@ -4,10 +4,12 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 
 namespace Pulsar.Modern.Screens.ProfilesScreen;
 
 [NeedsWindowStyles]
+[ViewFor(typeof(ProfilesScreenViewModel))]
 internal partial class ProfilesScreen : ScreenView
 {
     public ProfilesScreen()

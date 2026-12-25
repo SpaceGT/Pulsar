@@ -1,10 +1,11 @@
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
-using Pulsar.Modern.Extensions;
+using Keen.VRage.UI.Views;
 
 namespace Pulsar.Modern.Screens.PluginDetailsScreen;
 
 [NeedsWindowStyles]
+[ViewFor(typeof(PluginDetailsScreenViewModel))]
 internal partial class PluginDetailsScreen : ScreenView
 {
     public PluginDetailsScreen()

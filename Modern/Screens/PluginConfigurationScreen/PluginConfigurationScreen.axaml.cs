@@ -1,8 +1,10 @@
 using Avalonia.Controls;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 
 namespace Pulsar.Modern.Screens.PluginConfigurationScreen;
 
+[ViewFor(typeof(PluginConfigurationScreenViewModel))]
 internal partial class PluginConfigurationScreen : ScreenView
 {
     public PluginConfigurationScreen()
