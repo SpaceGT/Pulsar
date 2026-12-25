@@ -58,9 +58,10 @@ public static class Parser
 
     private static void SelectHelpOptions(bool se1)
     {
-        // Simplified implementation due to a single consumer
         foreach (CommandOption option in application.Options)
-            option.ShowInHelpText &= option.ShortName != (se1 ? "game2" : "bin64");
+            option.ShowInHelpText &= se1
+                ? option.ShortName is not ("game2" or "modMenu")
+                : option.ShortName != "bin64";
     }
 
     private static string Normalize(string arg)

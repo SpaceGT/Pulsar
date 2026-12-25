@@ -84,7 +84,7 @@
                                     Name="PluginItem" 
                                     Margin="20,20,0,0" 
                                     Width="505" 
-                                    Height="241" 
+                                    Height="229"
                                     Background="rgba(60,76,82,56)"
                                     PointerPressed="PluginItem_PointerPressed">
                                 <Border.Styles>

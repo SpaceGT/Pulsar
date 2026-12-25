@@ -88,6 +88,10 @@ internal class PluginsScreenViewModel : ScreenViewModel
         var ids = Plugins.Select(plugin => plugin.PluginData.Id);
         foreach (var missing in Draft.Plugins.ExceptBy(ids, plugin => plugin.Id))
             EnabledPlugins.Add(new PluginViewModel(missing, Draft));
+
+        var modIds = ModPlugins.Select(mod => mod.PluginData.Id);
+        foreach (var missing in Draft.Mods.ExceptBy(modIds, mod => mod.Id.ToString()))
+            EnabledModPlugins.Add(new PluginViewModel(missing, Draft));
     }
 
     private int ComparePluginsByName(PluginViewModel x, PluginViewModel y)

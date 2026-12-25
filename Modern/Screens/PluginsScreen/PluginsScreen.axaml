@@ -4,11 +4,10 @@
 			 xmlns:vm="using:Pulsar.Modern.Screens.PluginsScreen"
 			 xmlns:vm2="using:Pulsar.Modern.Screens"
 			 x:DataType="vm:PluginsScreenViewModel">
-	<!-- Change width to 1450 when enabling mods list -->
 	<Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
 			BorderThickness="1.5" 
-			Width="1025" 
+			HorizontalAlignment="Center"
 			Height="975">
 		<Grid 
 			RowDefinitions="Auto,Auto,Auto,Auto,Auto"
@@ -168,11 +167,10 @@
 						</Button>
 					</StackPanel>
 				</StackPanel>
-				<!-- Remove IsVisible="False" to enable mod list. -->
-				<StackPanel Grid.Column="1" 
-							HorizontalAlignment="Left" 
-							Margin="16,0,0,0"
-							IsVisible="False">
+				<StackPanel Name="ModsPanel"
+							Grid.Column="1"
+							HorizontalAlignment="Left"
+							Margin="16,0,0,0">
 					<TextBlock Grid.Row="0"
 						   HorizontalAlignment="Center"
 						   FontSize="23"
@@ -188,7 +186,7 @@
 									 FontWeight="Normal"
 									 Foreground="White" 
 									 Text="Name"/>
-						<TextBlock Grid.Column="3" Margin="0,8,0,0" FontWeight="Normal"
+						<TextBlock Grid.Column="1" Margin="0,8,0,0" FontWeight="Normal"
 									 Foreground="White" 
 									 Text="Enabled"/>
 					</Grid>
@@ -238,7 +236,7 @@
 											<Run Text="{Binding Author}"/>
 										</TextBlock>
 										<CheckBox IsChecked="{Binding DraftEnabled}" 
-													Grid.Column="3" 
+													Grid.Column="1"
 													Margin="16,8,0,8"/>
 									</Grid>
 								</DataTemplate>
@@ -247,7 +245,7 @@
 					</ScrollViewer>
 					<StackPanel Orientation="Horizontal" 
 								 Grid.Column="3" 
-								 Margin="0,12,0,0" 
+								 Margin="0,16,0,0"
 								 HorizontalAlignment="Right">
 						<Button Name="ModDetailsButton"
 								  Width="30" 
@@ -267,7 +265,7 @@
 						</Button>
 					</StackPanel>
 				</StackPanel>
-				<StackPanel Grid.Column="3" Margin="16,44,0,0" HorizontalAlignment="Left">
+				<StackPanel Grid.Column="2" Margin="16,44,0,0" HorizontalAlignment="Left">
 					<Button Name="ProfilesButton"
 							 Width="256" 
 							 Height="50" 

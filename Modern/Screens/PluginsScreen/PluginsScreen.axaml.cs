@@ -26,6 +26,17 @@ internal partial class PluginsScreen : ScreenView
     {
         InitializeComponent();
 
+        var viewModel = (PluginsScreenViewModel)DataContext;
+        viewModel.EnabledModPlugins.CollectionChanged += (_, _) =>
+        {
+            if (selectedModPluginControl != null)
+                ((IPseudoClasses)selectedModPluginControl.Classes).Remove(":selected");
+
+            selectedModPluginControl = null;
+            ModDetailsButton.IsEnabled = false;
+        };
+
+        ModsPanel.IsVisible = Flags.Current.ModMenu;
         SourcesButton.IsVisible = Flags.Current.CustomSources;
         ConsentBox.IsVisible = StatsClient.CanSend;
     }
@@ -37,11 +48,7 @@ internal partial class PluginsScreen : ScreenView
         if (selectedPluginControl != null)
             ((IPseudoClasses)selectedPluginControl.Classes).Remove(":selected");
 
-        if (selectedModPluginControl != null)
-            ((IPseudoClasses)selectedModPluginControl.Classes).Remove(":selected");
-
         selectedPluginControl = null;
-        selectedModPluginControl = null;
     }
 
     private void UpdateConsentCheckbox()
@@ -172,21 +179,13 @@ internal partial class PluginsScreen : ScreenView
 
         ScreenTools.PlayClickSound((Control)sender);
 
-        ((PluginsScreenViewModel)DataContext).SelectedModPlugin = (PluginViewModel)
-            ((Control)sender).DataContext;
+        var mod = (PluginViewModel)selectedModPluginControl.DataContext;
+        ((PluginsScreenViewModel)DataContext).SelectedModPlugin = mod;
 
-        ModDetailsButton.IsEnabled = true;
+        ModDetailsButton.IsEnabled = mod.PluginData is not null;
 
-        if (e.ClickCount > 1)
-            ScreenTools
-                .GetSharedUIComponent()
-                .CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
-                    new PluginDetailsScreenViewModel(
-                        ((PluginsScreenViewModel)DataContext).SelectedModPlugin,
-                        UpdateConsentCheckbox
-                    ),
-                    true
-                );
+        if (ModDetailsButton.IsEnabled && e.ClickCount > 1)
+            ModDetailsButton_Click(sender, e);
     }
 
     private void PluginSettingsButton_Click(object sender, RoutedEventArgs e)

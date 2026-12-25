@@ -136,4 +136,7 @@ public sealed class Flags
     // SE2 Specific
     [Option("-game2 <path>", Description = "Use a specific Space Engineers 2 Game2 directory.")]
     public string Game2 { get; internal set; }
+
+    [Option("-modMenu", Description = "Show the experimental mods menu.")]
+    public bool ModMenu { get; internal set; }
 }

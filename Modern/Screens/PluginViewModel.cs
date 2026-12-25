@@ -17,8 +17,8 @@ internal class PluginViewModel : AttachedViewModel
     public string SourceString => PluginData.Source;
     public string VersionString => PluginData?.Version?.ToString() ?? "N/A";
     public string StatusString => PluginData?.StatusString ?? "Missing";
-    public string FriendlyName => missing?.Id ?? PluginData.FriendlyName;
-    public string Author => PluginData?.Author;
+    public string FriendlyName => PluginData?.FriendlyName ?? Id;
+    public string Author => missingMod is null ? PluginData?.Author : "Missing";
     public string DetailDescription
     {
         get
@@ -81,18 +81,20 @@ internal class PluginViewModel : AttachedViewModel
     // Setter is used from Avalonia axaml, so those references don't show up.
     public bool DraftEnabled
     {
-        get => draft.Contains(missing?.Id ?? PluginData.Id);
+        get => draft.Contains(Id);
         set
         {
-            if (missing is not null)
+            if (PluginData is null)
             {
                 if (value == DraftEnabled)
                     return;
 
-                if (value)
-                    draft.Plugins.Add(missing);
+                if (!value)
+                    draft.Remove(Id);
+                else if (missingMod is not null)
+                    draft.Mods.Add(missingMod);
                 else
-                    draft.Remove(missing.Id);
+                    draft.Plugins.Add(missing);
 
                 OnPropertyChanged(nameof(DraftEnabled));
                 return;
@@ -135,15 +137,23 @@ internal class PluginViewModel : AttachedViewModel
 
     private PluginStat PluginStat { get; set; }
 
+    private string Id => PluginData?.Id ?? missing?.Id ?? missingMod.Id.ToString();
     private int Vote => PluginStat.Vote;
 
     private readonly Profile draft;
     private readonly Profile.Plugin missing;
+    private readonly Profile.Mod missingMod;
     private readonly PluginInstance pluginInstance;
 
     public PluginViewModel(Profile.Plugin missing, Profile draft)
     {
         this.missing = missing;
+        this.draft = draft;
+    }
+
+    public PluginViewModel(Profile.Mod missing, Profile draft)
+    {
+        missingMod = missing;
         this.draft = draft;
     }
 
