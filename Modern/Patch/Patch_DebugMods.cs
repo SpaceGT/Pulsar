@@ -1,17 +1,29 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using HarmonyLib;
+using Keen.VRage.Library.Collections.Readers;
 using Keen.VRage.Scripting;
 using Keen.VRage.Scripting.Compilation;
 using Microsoft.CodeAnalysis.CSharp;
 using Pulsar.Shared;
 using Pulsar.Shared.Arguments;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
 
 namespace Pulsar.Modern.Patch;
 
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(ScriptCompiler), nameof(ScriptCompiler.CompileAsync))]
+[HarmonyPatch(
+    typeof(ScriptCompiler),
+    nameof(ScriptCompiler.CompileAsync),
+    [
+        typeof(string),
+        typeof(IEnumerable<Script>),
+        typeof(ListReader<ScriptExtensionInput>),
+        typeof(ICompilationDescriptor),
+        typeof(CancellationToken),
+    ]
+)]
 internal static class Patch_DebugMods
 {
     public static bool Prepare() => Flags.Current.DebugMods;

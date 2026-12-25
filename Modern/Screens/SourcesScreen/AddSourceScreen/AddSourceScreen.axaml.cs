@@ -4,11 +4,13 @@ using Avalonia.Data;
 using Avalonia.Media;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Views;
 using Pulsar.Shared;
 
 namespace Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen;
 
 [NeedsWindowStyles]
+[ViewFor(typeof(AddSourceScreenViewModel))]
 internal partial class AddSourceScreen : ScreenView
 {
     public AddSourceScreen()

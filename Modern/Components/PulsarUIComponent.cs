@@ -1,9 +1,7 @@
 using System.Linq;
 using Keen.Game2.Client.UI.Library;
-using Keen.Game2.Client.UI.Library.Dialogs;
 using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
 using Keen.VRage.Library.Reflection.DependencyInjections;
-using Keen.VRage.Library.Utils;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
 

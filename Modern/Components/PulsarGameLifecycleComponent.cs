@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Keen.Game2;
 using Keen.Game2.Client.UI.InGame;
 using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
+using Keen.Game2.Game.SessionComponents;
 using Keen.Game2.Simulation.RuntimeSystems;
 using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
 using Keen.VRage.Library.Reflection.DependencyInjections;
@@ -18,7 +18,7 @@ namespace Pulsar.Modern.Components;
 
 /// <summary>
 /// Handles Pulsar's restart flow (including the "save changes?" prompt while in game),
-/// using the injected <see cref="GameAppComponent"/> instead of looking up GameAppComponent
+/// using the injected <see cref="IGameApp"/> instead of looking up GameAppComponent
 /// through <c>Singleton&lt;VRageCore&gt;</c>.
 /// </summary>
 internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
@@ -27,7 +27,7 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
     private const string DebugArg = "-debug";
 
     [Service]
-    private GameAppComponent _gameApp;
+    private IGameApp _gameApp;
 
     [Service]
     private SharedUIComponent _sharedUI;
@@ -35,7 +35,7 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
     public void AskToRestart()
     {
-        bool isInGame = _gameApp.MainMenu is null;
+        bool isInGame = _gameApp.MainMenuBootstrap?.MainMenu is null;
 
         void RestartGame()
         {
@@ -62,8 +62,9 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
             {
                 ConfirmAction = () =>
                 {
-                    var inGameUi = _gameApp.ClientSession.SessionComponents
-                        .Get<SessionInGameUISessionComponent>();
+                    var inGameUi = _gameApp
+                        .GameBootstrap.GameClient.GetSession()
+                        .SessionComponents.Get<SessionInGameUISessionComponent>();
 
                     inGameUi.SaveAndExecute(afterMenu).SkipWait();
                 },
