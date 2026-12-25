@@ -157,4 +157,19 @@
     <PackageReference Include="Gameloop.Vdf" Version="0.6.2" />
     <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
   </ItemGroup>
+	<PropertyGroup>
+		<VRageBundleName>$(RootNamespace)</VRageBundleName>
+	</PropertyGroup>
+	<Target Name="SetVRageBundleVersion" BeforeTargets="GenerateMSBuildEditorConfigFileCore" DependsOnTargets="GetAssemblyVersion">
+		<PropertyGroup>
+			<VRageBundleVersion Condition="'$(VRageBundleVersion)' == ''">$(FileVersion)</VRageBundleVersion>
+		</PropertyGroup>
+	</Target>
+	<ItemGroup>
+		<CompilerVisibleProperty Include="VRageBundleName" />
+		<CompilerVisibleProperty Include="VRageBundleVersion" />
+		<Analyzer Include="$(Game2)/VRage.CodeAnalysis.dll" />
+		<Analyzer Include="$(Game2)/VRage.Library.Generator.dll" />
+		<Analyzer Include="$(Game2)/VRage.DCS.Generator.dll" />
+	</ItemGroup>
 </Project>
