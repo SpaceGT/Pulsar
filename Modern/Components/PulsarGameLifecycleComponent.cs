@@ -18,7 +18,7 @@ namespace Pulsar.Modern.Components;
 
 /// <summary>
 /// Handles Pulsar's restart flow (including the "save changes?" prompt while in game),
-/// using the injected <see cref="IGameApp"/> instead of looking up GameAppComponent
+/// using the injected <see cref="GameAppComponent"/> instead of looking up GameAppComponent
 /// through <c>Singleton&lt;VRageCore&gt;</c>.
 /// </summary>
 internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent

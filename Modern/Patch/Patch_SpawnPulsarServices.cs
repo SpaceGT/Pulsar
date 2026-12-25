@@ -5,7 +5,7 @@ using Pulsar.Modern.Components;
 
 namespace Pulsar.Modern.Patch;
 
-// Spawns the "Pulsar Services" entity on the GameCoreScene right after Game2.PostEngineInit
+// Spawns the "Pulsar Services" entity on the GameCoreScene right after GameApp.PostEngineInit
 // has created "Core Game Systems", "Core Game Data", "Persistent Game Data" and
 // "Game Client Services", so the Pulsar components can resolve their [Service] fields.
 [HarmonyPatchCategory("Early")]
