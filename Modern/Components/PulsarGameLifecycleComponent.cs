@@ -1,8 +1,6 @@
-using System;
-using System.Diagnostics.CodeAnalysis;
+using Keen.Game2;
 using Keen.Game2.Client.UI.InGame;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
-using Keen.Game2.Game.SessionComponents;
 using Keen.Game2.Simulation.RuntimeSystems;
 using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
 using Keen.VRage.DCS.Annotations;
@@ -10,6 +8,8 @@ using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.Library.Threading;
 using Pulsar.Modern.Loader;
 using Pulsar.Modern.Screens;
+using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Pulsar.Modern.Components;
 
@@ -21,7 +21,7 @@ namespace Pulsar.Modern.Components;
 internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
 {
     [Service]
-    private IGameApp _gameApp;
+    private GameAppComponent _gameApp;
 
     [Service]
     private PulsarUIComponent _ui;
@@ -45,7 +45,7 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
     public void AskToRestart()
     {
-        bool isInGame = _gameApp.MainMenuBootstrap?.MainMenu is null;
+        bool isInGame = _gameApp.MainMenu is null;
 
         void RestartGame()
         {
@@ -72,9 +72,8 @@ internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
             {
                 ConfirmAction = () =>
                 {
-                    var inGameUi = _gameApp
-                        .GameBootstrap.GameClient.GetSession()
-                        .SessionComponents.Get<SessionInGameUISessionComponent>();
+                    var inGameUi = _gameApp.ClientSession.SessionComponents
+                        .Get<SessionInGameUISessionComponent>();
 
                     inGameUi.SaveAndExecute(afterMenu).SkipWait();
                 },

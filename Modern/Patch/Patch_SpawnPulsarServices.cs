@@ -9,7 +9,7 @@ namespace Pulsar.Modern.Patch;
 // has created "Core Game Systems", "Core Game Data", "Persistent Game Data" and
 // "Game Client Services", so the Pulsar components can resolve their [Service] fields.
 [HarmonyPatchCategory("Early")]
-[HarmonyPatch(typeof(Keen.Game2.Game2), "PostEngineInit")]
+[HarmonyPatch(typeof(Keen.Game2.GameApp), "PostEngineInit")]
 internal static class Patch_SpawnPulsarServices
 {
     public static void Postfix(Entity engine)

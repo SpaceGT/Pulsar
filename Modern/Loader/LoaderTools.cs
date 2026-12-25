@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using Pulsar.Modern.Components;
@@ -19,6 +21,11 @@ internal static class LoaderTools
 
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
     private static void AskSave(Action afterMenu)
+    {
+        LogFile.Dispose();
+    }
+
+    internal static void Unload()
     {
         LogFile.Dispose();
     }

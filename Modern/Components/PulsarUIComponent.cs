@@ -36,8 +36,9 @@ internal sealed class PulsarUIComponent : CoreSceneComponent
             Instance = null;
     }
 
-    public IObservableDisposable OpenScreen(ScreenViewModel viewModel, bool showCursor = true) =>
-        _sharedUI.CreateScreen(viewModel, showCursor);
+    public void OpenScreen<TScreen>(ScreenViewModel viewModel, bool pauseGame = true) 
+        where TScreen : ScreenView, new() => 
+        _sharedUI.CreateScreen<TScreen>(viewModel, pauseGame);
 
     public IObservableDisposable ShowDialog(DialogViewModel dialog) => _sharedUI.ShowDialog(dialog);
 

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using Keen.VRage.Core.Plugins;
+using Keen.VRage.Library.Reflection;
+using Keen.VRage.Library.Utils;
 
 namespace Pulsar.Modern.Patch;
 
