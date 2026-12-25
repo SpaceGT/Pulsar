@@ -177,7 +177,7 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
     public void OpenProfiles()
     {
         var viewModel = new ProfilesScreenViewModel(Draft, ReplaceDraft, _viewModelFactory);
-        _sharedUI.CreateScreen(viewModel, true);
+        _sharedUI.CreateScreen<ProfilesScreen.ProfilesScreen>(viewModel, true);
     }
 
     public void OpenAddPlugin()
@@ -192,7 +192,7 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
                 OnPropertyChanged(nameof(ConsentGiven));
             }
         );
-        _sharedUI.CreateScreen(viewModel, true);
+        _sharedUI.CreateScreen<AddPluginScreen.AddPluginScreen>(viewModel, true);
     }
 
     public void OpenAddMod()
@@ -207,7 +207,7 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
                 OnPropertyChanged(nameof(ConsentGiven));
             }
         );
-        _sharedUI.CreateScreen(viewModel, true);
+        _sharedUI.CreateScreen<AddPluginScreen.AddPluginScreen>(viewModel, true);
     }
 
     public void OpenPluginSettings() => SelectedPlugin?.TryOpenSettingsScreen();
@@ -217,7 +217,7 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
         if (!CanOpenPluginDetails)
             return;
 
-        _sharedUI.CreateScreen(
+        _sharedUI.CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
             new PluginDetailsScreenViewModel(
                 SelectedPlugin,
                 () => OnPropertyChanged(nameof(ConsentGiven))
@@ -231,7 +231,7 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
         if (!CanOpenModDetails)
             return;
 
-        _sharedUI.CreateScreen(
+        _sharedUI.CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(
             new PluginDetailsScreenViewModel(
                 SelectedModPlugin,
                 () => OnPropertyChanged(nameof(ConsentGiven))
@@ -243,13 +243,13 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
     public void OpenSources()
     {
         void ShowSources() =>
-            _sharedUI.CreateScreen(
+            _sharedUI.CreateScreen<SourcesScreen.SourcesScreen>(
                 new SourcesScreenViewModel(Sources, _viewModelFactory, RefreshPluginLists),
                 true
             );
 
         if (Sources.ShowWarning)
-            _sharedUI.CreateScreen(
+            _sharedUI.CreateScreen<SourceWarningScreen>(
                 new SourceWarningScreenViewModel(Sources, ShowSources),
                 true
             );
