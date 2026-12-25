@@ -78,7 +78,7 @@ internal sealed class PulsarShortcutsComponent : CoreSceneComponent
         }
 
         if (keyboard.GetDigitalState(KeyboardInputs.OemForwardSlash) && pluginsScreen == null)
-            _ui.OpenScreen(new PluginConfigurationScreenViewModel(ConfigManager.Instance.List));
+            _ui.OpenScreen<PluginConfigurationScreen>(new PluginConfigurationScreenViewModel(ConfigManager.Instance.List));
 
         if (keyboard.GetDigitalState(KeyboardInputs.L))
             AskToShowLogs();
