@@ -125,7 +125,7 @@ internal partial class AddPluginScreenViewModel : ScreenViewModel
     public void ClearSearch() => SearchText = string.Empty;
 
     public void OpenPluginDetails(PluginViewModel pluginVM) =>
-        _sharedUI.CreateScreen(new PluginDetailsScreenViewModel(pluginVM), true);
+        _sharedUI.CreateScreen<PluginDetailsScreen.PluginDetailsScreen>(new PluginDetailsScreenViewModel(pluginVM), true);
 
     public void SortPlugins(SortingMethod sort)
     {

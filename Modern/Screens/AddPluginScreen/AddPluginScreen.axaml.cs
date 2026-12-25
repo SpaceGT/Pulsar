@@ -1,10 +1,6 @@
 using Avalonia.Controls;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
-using static Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreenViewModel;
-using static Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreenViewModel;
-using static Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreenViewModel;
-using static Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreenViewModel;
 
 namespace Pulsar.Modern.Screens.AddPluginScreen;
 
@@ -41,7 +37,5 @@ internal partial class AddPluginScreen : ScreenView
             return;
 
         ViewModel.OpenPluginDetails(pluginVM);
-                true
-            );
     }
 }

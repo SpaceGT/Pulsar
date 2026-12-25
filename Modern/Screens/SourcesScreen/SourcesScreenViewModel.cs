@@ -139,7 +139,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void OpenDetailsScreen(SourceViewModel vm)
     {
-        _sharedUI.CreateScreen<SourceInfoScreen>(
+        _sharedUI.CreateScreen<SourceInfoScreen.SourceInfoScreen>(
                 new SourceInfoScreenViewModel(this, vm, _viewModelFactory),
                 true
             );
@@ -147,7 +147,7 @@ internal class SourcesScreenViewModel : ScreenViewModel
 
     public void OpenAddSourceScreen(AddSourceScreenViewModel.SourceType sourceType)
     {
-        _sharedUI.CreateScreen<AddSourceScreen>(
+        _sharedUI.CreateScreen<AddSourceScreen.AddSourceScreen>(
                 new AddSourceScreenViewModel(this, sourceType, _viewModelFactory),
                 true
             );
