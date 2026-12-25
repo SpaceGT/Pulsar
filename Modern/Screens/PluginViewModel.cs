@@ -84,15 +84,29 @@ internal partial class PluginViewModel : AttachedViewModel
     public bool ShowStatElements => StatsClient.Enabled && !PluginData.IsLocal;
 
     // Setter is used from Avalonia axaml, so those references don't show up.
-    // The generated setter only stores the value; ApplyDraftEnabled writes it into the draft profile.
-    [Notify]
-    [NotifyAlso(nameof(FriendlyName))]
-    [NotifyAlso(nameof(ToolTip))]
-    [NotifyAlso(nameof(Author))]
-    [NotifyAlso(nameof(DetailDescription))]
-    [NotifyAlso(nameof(ShortDescription))]
-    [NotifyAlso(nameof(PluginConfig))]
-    [NotifyAlso(nameof(DebugBuild))]
+    public bool DraftEnabled
+    {
+        get => ReadDraftEnabled();
+        set
+        {
+            if (missing is not null && value == ReadDraftEnabled())
+                return;
+
+            _draftEnabled = value;
+            OnPropertyChanged(nameof(DraftEnabled));
+            if (missing is not null)
+                return;
+
+            OnPropertyChanged(nameof(FriendlyName));
+            OnPropertyChanged(nameof(ToolTip));
+            OnPropertyChanged(nameof(Author));
+            OnPropertyChanged(nameof(DetailDescription));
+            OnPropertyChanged(nameof(ShortDescription));
+            OnPropertyChanged(nameof(PluginConfig));
+            OnPropertyChanged(nameof(DebugBuild));
+        }
+    }
+
     private bool _draftEnabled;
 
     public bool HasSettingsMenu
