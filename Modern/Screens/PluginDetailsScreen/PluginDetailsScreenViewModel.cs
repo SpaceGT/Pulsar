@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Keen.VRage.UI.Screens;
-using Pulsar.Modern.Extensions;
 using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.PluginDetailsScreen;
@@ -50,7 +49,7 @@ internal class PluginDetailsScreenViewModel : ScreenViewModel
 
     public void Cancel() => SignalWantsClose();
 
-    public void ShowMoreInfo() => Plugin.PluginData.Show();
+    public void ShowMoreInfo() => Plugin.ShowMoreInfo();
 
     public void OpenSettings() => Plugin.TryOpenSettingsScreen();
 

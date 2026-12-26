@@ -12,9 +12,9 @@ namespace Pulsar.Modern.Patch;
 [HarmonyPatch(typeof(Keen.Game2.GameApp), "PostEngineInit")]
 internal static class Patch_SpawnPulsarServices
 {
-    // The GameCoreScene hosting the "Pulsar Services" entity. Static entry points that
-    // cannot receive [Service] injection (Harmony patches on non-DCS types, static
-    // helpers) resolve Pulsar/game services from it via Single<T>().
+    // The GameCoreScene hosting the "Pulsar Services" entity. Harmony patches on
+    // non-DCS types that cannot receive [Service] injection resolve Pulsar/game
+    // services from it via Single<T>().
     internal static GameCoreScene CoreScene { get; private set; }
 
     public static void Postfix(Entity engine)
@@ -29,7 +29,8 @@ internal static class Patch_SpawnPulsarServices
                 typeof(PulsarGameLifecycleComponent),
                 typeof(PulsarShortcutsComponent),
                 typeof(PulsarDebugComponent),
-                typeof(PulsarWorkshopComponent)
+                typeof(PulsarWorkshopComponent),
+                typeof(PlayerConsentComponent)
             );
     }
 }

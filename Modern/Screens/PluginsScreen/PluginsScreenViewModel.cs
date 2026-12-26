@@ -10,7 +10,6 @@ using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
 using Pulsar.Modern.Components;
-using Pulsar.Modern.Patch;
 using Pulsar.Modern.Screens.AddPluginScreen;
 using Pulsar.Modern.Screens.PluginDetailsScreen;
 using Pulsar.Modern.Screens.ProfilesScreen;
@@ -66,7 +65,10 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
     [Service]
     private readonly PulsarGameLifecycleComponent _lifecycle;
 
-    private PluginsScreenViewModel(ConfigManager configManager, IViewModelFactory factory)
+    [Service]
+    private readonly PlayerConsentComponent _playerConsent;
+
+    internal PluginsScreenViewModel(ConfigManager configManager, IViewModelFactory factory)
         : base(factory)
     {
         _viewModelFactory = factory;
@@ -82,20 +84,6 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
         RefreshPluginLists();
 
         InitializeInputContext();
-    }
-
-    public static void OpenMenu()
-    {
-        if (StatsClient.CanSend && !PlayerConsent.ConsentRequested)
-        {
-            PlayerConsent.ShowDialog(OpenMenu);
-            return;
-        }
-
-        var configManager = ConfigManager.Instance;
-        var ui = Patch_SpawnPulsarServices.CoreScene.Single<PulsarUIComponent>();
-        PluginsScreenViewModel menu = new(configManager, ui.ViewModelFactory);
-        ui.SharedUI.CreateScreen<PluginsScreen>(menu, true);
     }
 
     public void RefreshPluginLists()
@@ -145,7 +133,7 @@ internal partial class PluginsScreenViewModel : ScreenViewModel
     {
         // Keep the checkbox reflecting the persisted consent value until the dialog completes.
         OnPropertyChanged(nameof(ConsentGiven));
-        PlayerConsent.ShowDialog(() =>
+        _playerConsent.ShowDialog(() =>
         {
             OnPropertyChanged(nameof(ConsentGiven));
             RefreshPluginLists();

@@ -6,6 +6,9 @@ using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.Library.Utils;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
+using Pulsar.Modern.Screens.PluginsScreen;
+using Pulsar.Shared.Config;
+using Pulsar.Shared.Stats;
 
 namespace Pulsar.Modern.Components;
 
@@ -21,6 +24,9 @@ internal sealed class PulsarUIComponent : CoreSceneComponent
     [Service]
     private IViewModelFactory _viewModelFactory;
 
+    [Service]
+    private PlayerConsentComponent _playerConsent;
+
     public SharedUIComponent SharedUI => _sharedUI;
     public IViewModelFactory ViewModelFactory => _viewModelFactory;
 
@@ -32,5 +38,17 @@ internal sealed class PulsarUIComponent : CoreSceneComponent
     {
         bool hasAnySuchScreen = _sharedUI._activeScreenHandles.Any(h => h.ScreenView is T);
         return hasAnySuchScreen ? _sharedUI.TryGetActiveScreenOfType<T>() : null;
+    }
+
+    public void OpenMenu()
+    {
+        if (StatsClient.CanSend && !_playerConsent.ConsentRequested)
+        {
+            _playerConsent.ShowDialog(OpenMenu);
+            return;
+        }
+
+        PluginsScreenViewModel menu = new(ConfigManager.Instance, _viewModelFactory);
+        _sharedUI.CreateScreen<PluginsScreen>(menu, true);
     }
 }

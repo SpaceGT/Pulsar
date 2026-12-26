@@ -1,18 +1,24 @@
-﻿using System;
+using System;
 using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
-using Pulsar.Modern.Patch;
+using Keen.Game2.Client.UI.Library.Dialogs.TwoOptionsDialog;
+using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
+using Keen.VRage.Library.Reflection.DependencyInjections;
+using Pulsar.Modern.Screens;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Stats;
 using SharedLoader = Pulsar.Shared.Loader;
 
-namespace Pulsar.Modern.Screens;
+namespace Pulsar.Modern.Components;
 
-internal static class PlayerConsent
+internal sealed class PlayerConsentComponent : CoreSceneComponent
 {
-    public static void ShowDialog(Action continuation = null)
+    [Service]
+    private SharedUIComponent _sharedUI;
+
+    public void ShowDialog(Action continuation = null)
     {
         if (!StatsClient.CanSend)
         {
@@ -39,7 +45,7 @@ internal static class PlayerConsent
                 + "Pulsar will still connect to download the statistics shown.\r\n"
         );
 
-        Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>()
+        _sharedUI
             .ShowDialog(
                 new ThreeOptionsDialogViewModel(definition)
                 {
@@ -58,14 +64,14 @@ internal static class PlayerConsent
             );
     }
 
-    public static bool ConsentRequested =>
+    public bool ConsentRequested =>
         !string.IsNullOrEmpty(ConfigManager.Instance.Core.DataHandlingConsentDate);
 
-    public static bool ConsentGiven => ConfigManager.Instance.Core.DataHandlingConsent;
+    public bool ConsentGiven => ConfigManager.Instance.Core.DataHandlingConsent;
 
-    private static void ShowWithdrawConsentDialog(Action continuation = null)
+    private void ShowWithdrawConsentDialog(Action continuation = null)
     {
-        var definition = ScreenTools.GetDefaultYesNoCancelDialog();
+        var definition = ScreenTools.GetDefaultYesNoDialog();
         definition.Title = ScreenTools.GetKeyFromString("Confirm consent withdrawal");
         definition.Content = ScreenTools.GetKeyFromString(
             "Are you sure to withdraw your consent to data handling?\r\n\r\n"
@@ -73,9 +79,9 @@ internal static class PlayerConsent
                 + "and usage data from our statistics server."
         );
 
-        Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>()
+        _sharedUI
             .ShowDialog(
-                new ThreeOptionsDialogViewModel(definition)
+                new TwoOptionsDialogViewModel(definition)
                 {
                     ConfirmAction = () =>
                     {
@@ -85,7 +91,7 @@ internal static class PlayerConsent
             );
     }
 
-    private static void StoreConsent(bool consent, Action continuation)
+    private void StoreConsent(bool consent, Action continuation)
     {
         if (ConsentRequested && consent == ConsentGiven)
         {
@@ -103,7 +109,7 @@ internal static class PlayerConsent
             definition.Title = ScreenTools.GetKeyFromString("Consent Failed");
             definition.Content = ScreenTools.GetKeyFromString(message);
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
-            Patch_SpawnPulsarServices.CoreScene.Single<SharedUIComponent>().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
 
             // Prevent failed initial consent prompt locking out the plugin menu
             if (!ConsentRequested && StatsClient.Enabled)

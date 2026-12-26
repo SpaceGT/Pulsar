@@ -1,12 +1,11 @@
 ﻿using Keen.VRage.UI.Screens;
-using Keen.VRage.Library.UI;
 using Pulsar.Shared;
 using Pulsar.Shared.Config;
 using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Screens.SourcesScreen;
 
-internal partial class SourceViewModel(Source config) : AttachedViewModel
+internal class SourceViewModel(Source config) : AttachedViewModel
 {
     public Source Config => config;
     public string Name => config.Name;
@@ -34,10 +33,5 @@ internal partial class SourceViewModel(Source config) : AttachedViewModel
             _ => "-",
         };
 
-    // Bumped by Refresh() so the generated setter re-raises LastCheckedText.
-    [Notify]
-    [NotifyAlso(nameof(LastCheckedText))]
-    private int _refreshVersion;
-
-    public void Refresh() => RefreshVersion++;
+    public void Refresh() => OnPropertyChanged(nameof(LastCheckedText));
 }

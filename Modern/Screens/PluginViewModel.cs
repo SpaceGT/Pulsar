@@ -1,10 +1,11 @@
-﻿using System.ComponentModel;
-using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
+﻿using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
 using Keen.VRage.UI.Shared.ViewModels;
 using Keen.Game2.Client.UI.Library;
+using Pulsar.Modern.Components;
+using Pulsar.Modern.Extensions;
 using Pulsar.Modern.Loader;
 using Pulsar.Modern.Screens.PluginDetailsScreen;
 using Pulsar.Shared;
@@ -86,17 +87,26 @@ internal partial class PluginViewModel : AttachedViewModel
     // Setter is used from Avalonia axaml, so those references don't show up.
     public bool DraftEnabled
     {
-        get => ReadDraftEnabled();
+        get => draft.Contains(missing?.Id ?? PluginData.Id);
         set
         {
-            if (missing is not null && value == ReadDraftEnabled())
-                return;
-
-            _draftEnabled = value;
-            OnPropertyChanged(nameof(DraftEnabled));
             if (missing is not null)
-                return;
+            {
+                if (value == DraftEnabled)
+                    return;
 
+                if (value)
+                    draft.Plugins.Add(missing);
+                else
+                    draft.Remove(missing.Id);
+
+                OnPropertyChanged(nameof(DraftEnabled));
+                return;
+            }
+
+            PluginData.UpdateProfile(draft, value);
+
+            OnPropertyChanged(nameof(DraftEnabled));
             OnPropertyChanged(nameof(FriendlyName));
             OnPropertyChanged(nameof(ToolTip));
             OnPropertyChanged(nameof(Author));
@@ -106,8 +116,6 @@ internal partial class PluginViewModel : AttachedViewModel
             OnPropertyChanged(nameof(DebugBuild));
         }
     }
-
-    private bool _draftEnabled;
 
     public bool HasSettingsMenu
     {
@@ -147,14 +155,14 @@ internal partial class PluginViewModel : AttachedViewModel
     [Service]
     private readonly SharedUIComponent _sharedUI;
 
+    [Service]
+    private readonly PlayerConsentComponent _playerConsent;
+
     public PluginViewModel(Profile.Plugin missing, Profile draft, IViewModelFactory factory)
         : base(factory)
     {
         this.missing = missing;
         this.draft = draft;
-
-        _draftEnabled = ReadDraftEnabled();
-        PropertyChanged += OnPluginPropertyChanged;
     }
 
     public PluginViewModel(PluginData pluginData, Profile draft, IViewModelFactory factory)
@@ -166,35 +174,11 @@ internal partial class PluginViewModel : AttachedViewModel
         PluginStats stats = ConfigManager.Instance.Stats ?? new PluginStats();
         _pluginStat = stats.GetStatsForPlugin(PluginData);
 
-        _draftEnabled = ReadDraftEnabled();
-        PropertyChanged += OnPluginPropertyChanged;
-
         if (PluginLoader.Instance.TryGetPluginInstance(PluginData.Id, out PluginInstance instance))
             pluginInstance = instance;
     }
 
-    private bool ReadDraftEnabled() =>
-        draft is not null && draft.Contains(missing?.Id ?? PluginData.Id);
-
-    private void OnPluginPropertyChanged(object sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(DraftEnabled))
-            ApplyDraftEnabled(_draftEnabled);
-    }
-
-    private void ApplyDraftEnabled(bool value)
-    {
-        if (missing is not null)
-        {
-            if (value)
-                draft.Plugins.Add(missing);
-            else
-                draft.Remove(missing.Id);
-            return;
-        }
-
-        PluginData.UpdateProfile(draft, value);
-    }
+    public void ShowMoreInfo() => PluginData?.Show(_sharedUI);
 
     public void TryOpenSettingsScreen()
     {
@@ -203,15 +187,15 @@ internal partial class PluginViewModel : AttachedViewModel
 
     public void TryVote(int vote)
     {
-        if (PlayerConsent.ConsentGiven)
+        if (_playerConsent.ConsentGiven)
             StoreVote(vote);
         else
-            PlayerConsent.ShowDialog(() => StoreVote(vote));
+            _playerConsent.ShowDialog(() => StoreVote(vote));
     }
 
     private void StoreVote(int vote)
     {
-        if (!PlayerConsent.ConsentGiven)
+        if (!_playerConsent.ConsentGiven)
             return;
 
         if (Vote == vote)
