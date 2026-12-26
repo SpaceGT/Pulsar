@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Media;
-using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
 using Pulsar.Shared;
@@ -19,51 +18,21 @@ internal partial class AddSourceScreen : ScreenView
         switch (((AddSourceScreenViewModel)DataContext).Type)
         {
             case AddSourceScreenViewModel.SourceType.Hub:
-                TitleText.Text = "Hub (Remote)";
                 AddHubControls();
                 break;
             case AddSourceScreenViewModel.SourceType.RemoteGit:
-                TitleText.Text = "Git Repo (Remote)";
                 AddRemoteGitControls();
                 break;
             case AddSourceScreenViewModel.SourceType.LocalGit:
-                TitleText.Text = "Git Repo (Local)";
                 AddLocalGitControls();
                 break;
             case AddSourceScreenViewModel.SourceType.RemotePrebuilt:
-                TitleText.Text = "Prebuilt (Remote)";
                 AddRemotePrebuiltControls();
                 break;
             case AddSourceScreenViewModel.SourceType.Mod:
-                TitleText.Text = "Workshop Mod";
                 AddModControls();
                 break;
         }
-    }
-
-    private void AddButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (!((AddSourceScreenViewModel)DataContext).AddSource())
-        {
-            var definition = ScreenTools.GetDefaultOkDialog();
-            definition.Title = ScreenTools.GetKeyFromString("Missing Required Info");
-            definition.Content = ScreenTools.GetKeyFromString(
-                $"There is missing info that is required to add this source.\n"
-                    + "Please add all required infomation."
-            );
-            definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
-
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
-        }
-        else
-        {
-            Dispose();
-        }
-    }
-
-    private void CancelButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Dispose();
     }
 
     private void AddHubControls()
@@ -163,3 +132,4 @@ internal partial class AddSourceScreen : ScreenView
         return inputBox;
     }
 }
+

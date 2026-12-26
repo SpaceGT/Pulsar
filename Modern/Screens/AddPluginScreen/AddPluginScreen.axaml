@@ -3,7 +3,8 @@
              x:Class="Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreen"
              xmlns:vm="using:Pulsar.Modern.Screens.AddPluginScreen"
              xmlns:vm2="using:Pulsar.Modern.Screens"
-             x:DataType="vm:AddPluginScreenViewModel">
+             x:DataType="vm:AddPluginScreenViewModel"
+             x:CompileBindings="True">
     <Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
 			BorderThickness="1.5" 
@@ -22,7 +23,7 @@
                         FontSize="25"
 						FontWeight="Normal"
 						Foreground="White"
-                        Text="Plugin List"/>
+                        Text="{Binding Title}"/>
                 <Button Name="CancelButton"
 						Width="40" 
 						Height="40" 
@@ -30,7 +31,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_Click">
+						Command="{Binding Cancel}">
 				    <Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
             </Grid>
@@ -47,14 +48,15 @@
                             HorizontalAlignment="Stretch" 
                             Margin="0,0,16,0" 
                             Watermark="Search" 
+                            Text="{Binding SearchText, Mode=TwoWay}" 
                             TextChanged="SearchBox_TextChanged"
                             Width="900">
                     <TextBox.InnerRightContent>
 						<Button Name="SearchClearButton" 
                                 MaxHeight="15" 
                                 MaxWidth="15" 
-                                IsVisible="False" 
-                                Click="SearchClearButton_Click">
+                                IsVisible="{Binding HasSearchText}" 
+                                Command="{Binding ClearSearch}">
                             <Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
                         </Button>
                     </TextBox.InnerRightContent>
@@ -63,7 +65,7 @@
                           Grid.Column="1" 
                           HorizontalAlignment="Stretch" 
                           Height="55" 
-                          SelectionChanged="SortButton_SelectionChanged" 
+                          ItemsSource="{Binding SortMethods}" SelectedItem="{Binding SelectedSortMethod, Mode=TwoWay}" 
                           PlaceholderText="Sort By"/>
             </Grid>
             <ScrollViewer Name="PluginScrollViewer"
@@ -171,3 +173,4 @@
         </Grid>
     </Border>
 </UserControl>
+

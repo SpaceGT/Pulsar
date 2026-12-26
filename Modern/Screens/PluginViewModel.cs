@@ -1,5 +1,11 @@
 ﻿using Keen.Game2.Client.UI.Library.Dialogs.OneOptionDialog;
+using Keen.VRage.Library.Reflection.DependencyInjections;
+using Keen.VRage.Library.UI;
 using Keen.VRage.UI.Screens;
+using Keen.VRage.UI.Shared.ViewModels;
+using Keen.Game2.Client.UI.Library;
+using Pulsar.Modern.Components;
+using Pulsar.Modern.Extensions;
 using Pulsar.Modern.Loader;
 using Pulsar.Modern.Screens.PluginDetailsScreen;
 using Pulsar.Shared;
@@ -10,7 +16,7 @@ using Pulsar.Shared.Stats.Model;
 
 namespace Pulsar.Modern.Screens;
 
-internal class PluginViewModel : AttachedViewModel
+internal partial class PluginViewModel : AttachedViewModel
 {
     public PluginData PluginData { get; private set; }
 
@@ -133,31 +139,46 @@ internal class PluginViewModel : AttachedViewModel
     public bool IsHidden => PluginData.Hidden;
     public bool IsSupportedEnvironment => PluginData.IsSupportedEnvironment();
 
-    private PluginStat PluginStat { get; set; }
+    [Notify]
+    [NotifyAlso(nameof(Players))]
+    [NotifyAlso(nameof(Upvotes))]
+    [NotifyAlso(nameof(Downvotes))]
+    [NotifyAlso(nameof(VoteStatusString))]
+    [NotifyAlso(nameof(CanVote))]
+    private PluginStat _pluginStat;
 
     private int Vote => PluginStat.Vote;
 
     private readonly Profile draft;
     private readonly Profile.Plugin missing;
     private readonly PluginInstance pluginInstance;
+    [Service]
+    private readonly SharedUIComponent _sharedUI;
 
-    public PluginViewModel(Profile.Plugin missing, Profile draft)
+    [Service]
+    private readonly PlayerConsentComponent _playerConsent;
+
+    public PluginViewModel(Profile.Plugin missing, Profile draft, IViewModelFactory factory)
+        : base(factory)
     {
         this.missing = missing;
         this.draft = draft;
     }
 
-    public PluginViewModel(PluginData pluginData, Profile draft)
+    public PluginViewModel(PluginData pluginData, Profile draft, IViewModelFactory factory)
+        : base(factory)
     {
         PluginData = pluginData;
         this.draft = draft;
 
         PluginStats stats = ConfigManager.Instance.Stats ?? new PluginStats();
-        PluginStat = stats.GetStatsForPlugin(PluginData);
+        _pluginStat = stats.GetStatsForPlugin(PluginData);
 
         if (PluginLoader.Instance.TryGetPluginInstance(PluginData.Id, out PluginInstance instance))
             pluginInstance = instance;
     }
+
+    public void ShowMoreInfo() => PluginData?.Show(_sharedUI);
 
     public void TryOpenSettingsScreen()
     {
@@ -166,15 +187,15 @@ internal class PluginViewModel : AttachedViewModel
 
     public void TryVote(int vote)
     {
-        if (PlayerConsent.ConsentGiven)
+        if (_playerConsent.ConsentGiven)
             StoreVote(vote);
         else
-            PlayerConsent.ShowDialog(() => StoreVote(vote));
+            _playerConsent.ShowDialog(() => StoreVote(vote));
     }
 
     private void StoreVote(int vote)
     {
-        if (!PlayerConsent.ConsentGiven)
+        if (!_playerConsent.ConsentGiven)
             return;
 
         if (Vote == vote)
@@ -189,7 +210,7 @@ internal class PluginViewModel : AttachedViewModel
             definition.Title = ScreenTools.GetKeyFromString("Vote Failed");
             definition.Content = ScreenTools.GetKeyFromString(message);
             definition.ConfirmOption = ScreenTools.GetKeyFromString("Ok");
-            ScreenTools.GetSharedUIComponent().ShowDialog(new OneOptionDialogViewModel(definition));
+            _sharedUI.ShowDialog(new OneOptionDialogViewModel(definition));
             return;
         }
 
@@ -198,9 +219,6 @@ internal class PluginViewModel : AttachedViewModel
             allStats.Stats[PluginData.Id] = updatedStat;
 
         PluginStat = allStats.Stats[PluginData.Id];
-        OnPropertyChanged(nameof(Upvotes));
-        OnPropertyChanged(nameof(Downvotes));
-        OnPropertyChanged(nameof(VoteStatusString));
     }
 
     public long Rank(string query)

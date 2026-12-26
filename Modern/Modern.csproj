@@ -28,6 +28,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
   </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <CscEnvironment>DOTNET_ReadyToRun=0</CscEnvironment>
+  </PropertyGroup>
   <PropertyGroup>
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
@@ -43,6 +47,10 @@
   </PropertyGroup>
   <PropertyGroup>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <PropertyGroup>
+    <VRageBundleName>$(RootNamespace)</VRageBundleName>
+    <VRageBundleVersion>$(Version)</VRageBundleVersion>
   </PropertyGroup>
   <Target Name="Deploy" AfterTargets="Build">
     <PropertyGroup>
@@ -139,6 +147,14 @@
     <Reference Include="VRage.Scripting" HintPath="$(Game2)/VRage.Scripting.dll" Private="False" />
     <Reference Include="VRage.UI" HintPath="$(Game2)/VRage.UI.dll" Private="False" />
     <Reference Include="VRage.UI.Shared" HintPath="$(Game2)/VRage.UI.Shared.dll" Private="False" />
+  </ItemGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="VRageBundleName" />
+    <CompilerVisibleProperty Include="VRageBundleVersion" />
+    <Analyzer Include="$(Game2)/Scriban.dll" />
+    <Analyzer Include="$(Game2)/VRage.CodeAnalysis.dll" />
+    <Analyzer Include="$(Game2)/VRage.Library.Generator.dll" />
+    <Analyzer Include="$(Game2)/VRage.DCS.Generator.dll" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Krafs.Publicizer" Version="2.3.0">

@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Keen.VRage.UI.AvaloniaInterface.Services;
 using Keen.VRage.UI.Screens;
 
@@ -7,111 +10,31 @@ namespace Pulsar.Modern.Screens.ProfilesScreen;
 [NeedsWindowStyles]
 internal partial class ProfilesScreen : ScreenView
 {
-    private Control selectedProfileControl;
-    private bool itemSelected = false;
-
     public ProfilesScreen()
     {
         InitializeComponent();
     }
 
-    private void NewButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void ProfileItem_PointerPressed(object sender, PointerPressedEventArgs e)
     {
-        if (selectedProfileControl is null)
-        {
-            ((ProfilesScreenViewModel)DataContext).CreateProfile();
-        }
-        else if (selectedProfileControl.DataContext is ProfileViewModel)
-        {
-            ((ProfilesScreenViewModel)DataContext).UpdateProfile();
-        }
-    }
-
-    private void LoadButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (selectedProfileControl.DataContext is not ProfileViewModel)
-            return;
-
-        ((ProfilesScreenViewModel)DataContext).LoadProfile();
-        Dispose();
-    }
-
-    private void RenameButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (selectedProfileControl.DataContext is not ProfileViewModel)
-            return;
-
-        ((ProfilesScreenViewModel)DataContext).RenameProfile();
-    }
-
-    private void DeleteButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (selectedProfileControl.DataContext is not ProfileViewModel)
-            return;
-
-        ((ProfilesScreenViewModel)DataContext).DeleteProfile();
-
-        itemSelected = false;
-
-        if (selectedProfileControl != null)
-            ((IPseudoClasses)selectedProfileControl.Classes).Remove(":selected");
-
-        selectedProfileControl = null;
-
-        NewButton.Content = "New";
-        LoadButton.IsEnabled = false;
-        RenameButton.IsEnabled = false;
-        DeleteButton.IsEnabled = false;
-    }
-
-    private void CancelButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Dispose();
-    }
-
-    private void ProfileItem_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)
-    {
-        if (selectedProfileControl != null)
-            ((IPseudoClasses)selectedProfileControl.Classes).Remove(":selected");
-
-        selectedProfileControl = (Control)sender;
-        ((IPseudoClasses)selectedProfileControl.Classes).Add(":selected");
-
         ScreenTools.PlayClickSound((Control)sender);
 
-        ((ProfilesScreenViewModel)DataContext).SelectedProfile = (ProfileViewModel)
-            ((Control)sender).DataContext;
-
-        NewButton.Content = "Update";
-        LoadButton.IsEnabled = true;
-        RenameButton.IsEnabled = true;
-        DeleteButton.IsEnabled = true;
-
-        itemSelected = true;
-
-        if (e.ClickCount > 1)
-        {
-            ((ProfilesScreenViewModel)DataContext).LoadProfile();
-            Dispose();
-        }
+        if (e.ClickCount > 1 && DataContext is ProfilesScreenViewModel vm)
+            vm.LoadAndClose();
     }
 
-    private void UserControl_PointerPressed(object sender, Avalonia.Input.PointerPressedEventArgs e)
+    private void UserControl_PointerPressed(object sender, PointerPressedEventArgs e)
     {
-        if (itemSelected)
-        {
-            itemSelected = false;
+        if (
+            e.Source is Visual visual
+            && (
+                visual.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null
+                || visual.FindAncestorOfType<Button>(includeSelf: true) is not null
+            )
+        )
             return;
-        }
 
-        if (selectedProfileControl != null)
-            ((IPseudoClasses)selectedProfileControl.Classes).Remove(":selected");
-
-        selectedProfileControl = null;
-
-        NewButton.Content = "New";
-        LoadButton.IsEnabled = false;
-        RenameButton.IsEnabled = false;
-        DeleteButton.IsEnabled = false;
+        if (DataContext is ProfilesScreenViewModel vm)
+            vm.SelectedProfile = null;
     }
 }

@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.PluginDetailsScreen.PluginDetailsScreen"
 			 xmlns:vm="using:Pulsar.Modern.Screens.PluginDetailsScreen"
-             x:DataType="vm:PluginDetailsScreenViewModel">
+             x:DataType="vm:PluginDetailsScreenViewModel"
+             x:CompileBindings="True">
     <Border Background="rgba(37,47,53,96)"
 			BorderBrush="rgba(66,77,99,96)"
 			BorderThickness="1.5" 
@@ -30,7 +31,7 @@
 						FontSize="25"
 						FontWeight="Normal"
 						Foreground="White"
-						Text="Plugin Details"/>
+						Text="{Binding Title}"/>
 				<Button Name="CancelButton"
 						Width="40" 
 						Height="40" 
@@ -38,7 +39,7 @@
 						HorizontalContentAlignment="Center" 
 						VerticalContentAlignment="Center"
 						FontSize="40"
-						Click="CancelButton_Click">
+						Command="{Binding Cancel}">
 					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
 				</Button>
 			</Grid>
@@ -83,7 +84,7 @@
 								  MaxWidth="60" 
 								  MinHeight="45" 
 								  MinWidth="60" 
-								  Click="UpvoteButton_Click">
+								  Command="{Binding Upvote}">
 							<Button.Content>
 								<Image Source="{DynamicResource BlueprintAvaloniaConfiguration_UpvoteIcon}" 
 										MaxHeight="32"/>
@@ -103,7 +104,7 @@
 								  MaxWidth="60" 
 								  MinHeight="45" 
 								  MinWidth="60" 
-								  Click="DownvoteButton_Click">
+								  Command="{Binding Downvote}">
 							<Button.Content>
 								<Image Source="{DynamicResource BlueprintAvaloniaConfiguration_DownvoteIcon}" 
 										MaxHeight="32"/>
@@ -137,11 +138,11 @@
 			<controls:GithubPluginControls Grid.Row="4" 
 										   Name="GithubControls"
 										   Margin="0,16,0,0"
-										   IsVisible="False"/>
+										   IsVisible="{Binding ShowGithubControls}"/>
 			<controls:LocalPluginFolderControls Grid.Row="4" 
 												Name="LocalFolderControls"
 												Margin="0,16,0,0"
-												IsVisible="False"/>
+												IsVisible="{Binding ShowLocalFolderControls}"/>
 			<StackPanel Grid.Row="5">
 				<StackPanel Orientation="Horizontal" 
 						Margin="0,16,0,0" 
@@ -151,14 +152,14 @@
 						Content="More Info" 
 						Width="264" 
 						Height="55" 
-						Click="MoreInfoButton_Click"/>
+						Command="{Binding ShowMoreInfo}"/>
 				<Button Name="SettingsButton" 
 						Content="Settings" 
 						Width="264" 
 						Height="55" 
 						Margin="26,0,0,0" 
 						IsEnabled="{Binding Plugin.HasSettingsMenu}" 
-						Click="SettingsButton_Click"/>
+						Command="{Binding OpenSettings}"/>
 				</StackPanel>
 				<TextBlock Name="SourceLabel" 
 						   Text="{Binding Plugin.SourceString}" 
@@ -168,3 +169,4 @@
         </Grid>
     </Border>
 </UserControl>
+

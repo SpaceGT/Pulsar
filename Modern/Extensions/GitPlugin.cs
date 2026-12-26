@@ -1,5 +1,5 @@
 ﻿using System;
-using Pulsar.Modern.Screens;
+using Keen.Game2.Client.UI.Library;
 using Pulsar.Shared;
 using Pulsar.Shared.Data;
 
@@ -7,7 +7,7 @@ namespace Pulsar.Modern.Extensions;
 
 internal static class GitPluginExtensions
 {
-    public static void Show(this GitPlugin gitPlugin)
+    public static void Show(this GitPlugin gitPlugin, SharedUIComponent sharedUI)
     {
         if (gitPlugin.GetRepositoryLink() is not Uri url)
             return;
@@ -15,6 +15,6 @@ internal static class GitPluginExtensions
         if (url.IsFile)
             Tools.ShowInFileManager(url.LocalPath);
         else
-            ScreenTools.GetSharedUIComponent().OpenUrl(url.AbsoluteUri);
+            sharedUI.OpenUrl(url.AbsoluteUri);
     }
 }

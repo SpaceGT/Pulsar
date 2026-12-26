@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.PluginDetailsScreen.Controls.GithubPluginControls"
              xmlns:vm="using:Pulsar.Modern.Screens.PluginDetailsScreen"
-             x:DataType="vm:PluginDetailsScreenViewModel">
+             x:DataType="vm:PluginDetailsScreenViewModel"
+             x:CompileBindings="True">
     <StackPanel HorizontalAlignment="Center">
 		<TextBlock Text="Installed Version"
                    FontSize="19"
@@ -15,6 +16,8 @@
                   Width="400"
                   IsEnabled="{Binding Plugin.PluginConfig, Converter={x:Static ObjectConverters.IsNotNull}}"
                   PlaceholderText="Default"
-                  SelectionChanged="VersionSelectorBox_SelectionChanged"/>
+                  ItemsSource="{Binding AlternateVersions}"
+                  SelectedItem="{Binding SelectedVersion, Mode=TwoWay}"/>
     </StackPanel>
 </UserControl>
+

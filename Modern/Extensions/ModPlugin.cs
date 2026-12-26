@@ -1,14 +1,12 @@
-﻿using Pulsar.Modern.Screens;
+﻿using Keen.Game2.Client.UI.Library;
 using Pulsar.Shared.Data;
 
 namespace Pulsar.Modern.Extensions;
 
 internal static class ModPluginExtensions
 {
-    public static void Show(this ModPlugin modPlugin)
+    public static void Show(this ModPlugin modPlugin, SharedUIComponent sharedUI)
     {
-        ScreenTools
-            .GetSharedUIComponent()
-            .OpenUrl($"https://steamcommunity.com/workshop/filedetails/?id={modPlugin.WorkshopId}");
+        sharedUI.OpenUrl($"https://steamcommunity.com/workshop/filedetails/?id={modPlugin.WorkshopId}");
     }
 }

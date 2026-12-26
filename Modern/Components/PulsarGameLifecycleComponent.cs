@@ -1,32 +1,41 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using System.Linq;
-using HarmonyLib;
 using Keen.Game2;
 using Keen.Game2.Client.UI.InGame;
+using Keen.Game2.Client.UI.Library;
 using Keen.Game2.Client.UI.Library.Dialogs.ThreeOptionsDialog;
-using Keen.VRage.Core;
-using Keen.VRage.Core.Platform.CrashReporting;
+using Keen.Game2.Simulation.RuntimeSystems;
+using Keen.Game2.Simulation.RuntimeSystems.CoreScenes;
+using Keen.VRage.Library.Reflection.DependencyInjections;
 using Keen.VRage.Library.Threading;
-using Keen.VRage.Library.Utils;
 using Pulsar.Modern.Screens;
 using Pulsar.Shared;
 
-namespace Pulsar.Modern.Loader;
+namespace Pulsar.Modern.Components;
 
-internal static class LoaderTools
+/// <summary>
+/// Handles Pulsar's restart flow (including the "save changes?" prompt while in game),
+/// using the injected <see cref="GameAppComponent"/> instead of looking up GameAppComponent
+/// through <c>Singleton&lt;VRageCore&gt;</c>.
+/// </summary>
+internal sealed class PulsarGameLifecycleComponent : CoreSceneComponent
 {
     private const string ContinueArg = "-continue";
     private const string DebugArg = "-debug";
 
+    [Service]
+    private GameAppComponent _gameApp;
+
+    [Service]
+    private SharedUIComponent _sharedUI;
+
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
-    public static void AskToRestart()
+    public void AskToRestart()
     {
-        bool isInGame =
-            Singleton<VRageCore>.Instance.Engine.Get<GameAppComponent>().MainMenu is null;
+        bool isInGame = _gameApp.MainMenu is null;
 
         void RestartGame()
         {
@@ -41,32 +50,29 @@ internal static class LoaderTools
     }
 
     [SuppressMessage("Interoperability", "CA1416", Justification = "Handled by SE Linux port")]
-    private static void AskSave(Action afterMenu)
+    private void AskSave(Action afterMenu)
     {
         var definition = ScreenTools.GetDefaultYesNoCancelDialog();
         definition.Title = ScreenTools.GetKeyFromString("Please Confirm");
         definition.Content = ScreenTools.GetKeyFromString("Save changes before restarting game?");
         definition.CancelOption = ScreenTools.GetKeyFromString("Don't Restart");
 
-        ScreenTools
-            .GetSharedUIComponent()
-            .ShowDialog(
-                new ThreeOptionsDialogViewModel(definition)
+        _sharedUI.ShowDialog(
+            new ThreeOptionsDialogViewModel(definition)
+            {
+                ConfirmAction = () =>
                 {
-                    ConfirmAction = () =>
-                    {
-                        var inGameUi = Singleton<VRageCore>
-                            .Instance.Engine.Get<GameAppComponent>()
-                            .ClientSession.SessionComponents.Get<SessionInGameUISessionComponent>();
+                    var inGameUi = _gameApp.ClientSession.SessionComponents
+                        .Get<SessionInGameUISessionComponent>();
 
-                        inGameUi.SaveAndExecute(afterMenu).SkipWait();
-                    },
-                    DefaultAction = () =>
-                    {
-                        afterMenu();
-                    },
-                }
-            );
+                    inGameUi.SaveAndExecute(afterMenu).SkipWait();
+                },
+                DefaultAction = () =>
+                {
+                    afterMenu();
+                },
+            }
+        );
     }
 
     private static void Unload()
@@ -74,7 +80,7 @@ internal static class LoaderTools
         LogFile.Dispose();
     }
 
-    private static void Restart(bool autoRejoin = false, bool? debugger = null)
+    public void Restart(bool autoRejoin = false, bool? debugger = null)
     {
         Shared.Launcher.ReleaseInstanceLock();
         Launcher.Game.DiscordRpc?.Dispose();
