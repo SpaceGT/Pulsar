@@ -90,9 +90,6 @@ public sealed class Flags
     [Option("-keepIntro", Description = "Keep the game intro video.")]
     public bool GameIntroVideo { get; internal set; }
 
-    [Option("-mkCheck", Description = "Create a library checksum file.")]
-    public bool MakeCheckFile { get; internal set; }
-
     [Option("-hardened", Description = "Load only trusted mods.")]
     public bool TrustedMods { get; internal set; }
 

@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
-using System.Text;
 using HarmonyLib;
 using Keen.VRage.Core;
 using Keen.VRage.Library.Utils;
@@ -72,7 +71,8 @@ static class Program
             Debugger.Launch();
 
         SetupCoreData(baseDir);
-        Updater updater = TryUpdate(baseDir);
+        Updater updater = new(PulsarRepo);
+        updater.TryUpdate();
         SetupGameData(updater);
         CheckCanStart();
         SetupSteam();
@@ -104,30 +104,6 @@ static class Program
         SplashManager.Instance?.SetText("Starting Pulsar...");
 
         ConfigManager.EarlyInit(pulsarDir);
-    }
-
-    private static Updater TryUpdate(string baseDir)
-    {
-        Updater updater = new(PulsarRepo);
-        updater.TryUpdate();
-
-        string checkSum = null;
-        string checkFile = Path.Combine(baseDir, "checksum.txt");
-        string libraryDir = Path.Combine(baseDir, "Libraries");
-
-        if (Flags.Current.MakeCheckFile)
-        {
-            UTF8Encoding encoding = new();
-            checkSum = Tools.GetFolderHash(libraryDir);
-            File.WriteAllText(checkFile, checkSum, encoding);
-        }
-        else if (File.Exists(checkFile))
-            checkSum = File.ReadAllText(checkFile);
-
-        if (checkSum is not null && Tools.GetFolderHash(libraryDir) != checkSum)
-            updater.ShowBitrotPrompt();
-
-        return updater;
     }
 
     private static void SetupGameData(Updater updater)
