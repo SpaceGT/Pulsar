@@ -287,7 +287,7 @@ file static class LinuxUpdater
 {
     private const string Pulsar = "Pulsar";
     private const string DebugArg = "-debug";
-    private const int MaxEntries = 15;
+    private const int MaxEntries = 20;
 
     private static readonly HashSet<string> Preserve =
     [
@@ -296,6 +296,7 @@ file static class LinuxUpdater
         "Modern",
         "NuGet",
         "Sources",
+        "flags.txt",
     ];
     private static readonly HashSet<string> Check = ["Interim.bin", "Modern.bin", "LICENSE"];
 

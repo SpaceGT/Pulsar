@@ -13,14 +13,15 @@ internal static class Writer
     private const string Pulsar = "Pulsar";
     private const int MaxEntries = 20;
 
-    private static readonly HashSet<string> Preserve =
-    [
+    private static readonly HashSet<string> Preserve = new(StringComparer.OrdinalIgnoreCase)
+    {
         "Legacy",
         "Interim",
         "Modern",
         "NuGet",
         "Sources",
-    ];
+        "flags.txt",
+    };
     private static readonly HashSet<string> Check =
     [
         "Legacy.exe",

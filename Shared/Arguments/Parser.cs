@@ -17,6 +17,7 @@ public static class Parser
         application = new() { HelpTextGenerator = new Help(), Out = output };
         application.Conventions.UseDefaultConventions();
         SelectHelpOptions(se1);
+        LoadFlags();
         Flags.Current = application.Model;
 
         try
@@ -63,24 +64,48 @@ public static class Parser
             option.ShowInHelpText &= option.ShortName != (se1 ? "game2" : "bin64");
     }
 
+    private static void LoadFlags()
+    {
+        string file = Path.Combine(AppContext.BaseDirectory, "flags.txt");
+        if (!File.Exists(file))
+            return;
+
+        foreach (string line in File.ReadLines(file))
+        {
+            string[] parts = line.Trim().Split([' ', '\t'], count: 2);
+            if (FindOption(parts[0]) is not CommandOption option)
+                continue;
+
+            if (option.OptionType == CommandOptionType.NoValue)
+                option.DefaultValue = bool.TrueString;
+            else if (parts.Length == 2)
+                option.DefaultValue = parts[1].TrimStart().Trim('"');
+        }
+    }
+
     private static string Normalize(string arg)
     {
         // Only normalize option-style tokens
         if (string.IsNullOrEmpty(arg) || (arg[0] != '-' && arg[0] != '/'))
             return arg;
 
+        return FindOption(arg) is CommandOption option ? $"-{option.ShortName}" : arg;
+    }
+
+    private static CommandOption FindOption(string arg)
+    {
         string trimmed = arg.Replace("/", "").Replace("-", "");
 
         if (trimmed is "h" or "H" or "?")
-            return $"-{application.OptionHelp.ShortName}";
+            return application.OptionHelp;
 
         if (trimmed is "v" or "V")
-            return $"-{application.OptionVersion.ShortName}";
+            return application.OptionVersion;
 
         foreach (CommandOption option in application.Options)
             if (trimmed.Equals(option.ShortName, StringComparison.OrdinalIgnoreCase))
-                return $"-{option.ShortName}";
+                return option;
 
-        return arg;
+        return null;
     }
 }
