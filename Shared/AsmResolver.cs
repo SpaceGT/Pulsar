@@ -1,12 +1,11 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using Pulsar.Shared.Data;
-#if NETFRAMEWORK
-using System.Collections.Concurrent;
-#else
+#if NETCOREAPP
 using System.Runtime.Loader;
 #endif
 
@@ -15,6 +14,7 @@ namespace Pulsar.Shared;
 public static class AsmResolver
 {
     private static readonly Dictionary<(Assembly, string), Assembly> preloaders = [];
+    private static readonly ConcurrentDictionary<(string, string), Assembly> rewriters = new();
     private static Dictionary<string, PluginExport> globals = [];
 
 #if NETFRAMEWORK
@@ -50,8 +50,17 @@ public static class AsmResolver
                 return Assembly.LoadFrom(targetPath + ".exe");
 
             // Preloaders may inject references to themselves into game assemblies
-            preloaders.TryGetValue((args.RequestingAssembly, args.Name), out Assembly preloader);
-            return preloader;
+            if (preloaders.TryGetValue((args.RequestingAssembly, args.Name), out var preloader))
+                return preloader;
+
+            // Rewriters may inject references to themselves into mod / script assemblies
+            if (
+                args.RequestingAssembly?.GetName().Name is string script
+                && rewriters.TryGetValue((script, args.Name), out var rewriter)
+            )
+                return rewriter;
+
+            return null;
         }
 
 #if NETCOREAPP
@@ -134,6 +143,9 @@ public static class AsmResolver
 #endif
         }
     }
+
+    public static void AddRewriter(string script, Assembly rewriter) =>
+        rewriters[(script, rewriter.FullName)] = rewriter;
 
     internal static Assembly LoadPlugin(PluginData plugin, string path)
     {

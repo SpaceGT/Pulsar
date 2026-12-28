@@ -4,6 +4,7 @@ using System.Reflection;
 using HarmonyLib;
 using Microsoft.CodeAnalysis.CSharp;
 using Pulsar.Legacy.Loader;
+using Pulsar.Shared;
 using VRage.Game.VisualScripting.ScriptBuilder;
 using VRage.Scripting;
 
@@ -42,10 +43,11 @@ internal static class Patch_Rewriter
     {
         foreach (var rewriter in Methods)
         {
+            MethodInfo method = rewriter.Value;
             object result;
             try
             {
-                result = rewriter.Value.Invoke(null, [compilation, target]);
+                result = method.Invoke(null, [compilation, target]);
             }
             catch (Exception e)
             {
@@ -63,7 +65,11 @@ internal static class Patch_Rewriter
                 continue;
             }
 
-            compilation = rewritten;
+            if (rewritten != compilation)
+            {
+                AsmResolver.AddRewriter(rewritten.AssemblyName, method.DeclaringType.Assembly);
+                compilation = rewritten;
+            }
         }
 
         return compilation;
