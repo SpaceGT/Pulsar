@@ -1,4 +1,6 @@
 <!-- Link References -->
+[plugin-loader]: https://github.com/sepluginloader/PluginLoader
+
 [pulsar-latest]: https://github.com/SpaceGT/Pulsar/releases/latest
 [pulsar-installer]: https://github.com/StarCpt/Pulsar-Installer
 [discord]: https://discord.gg/z8ZczP2YZY
@@ -19,7 +21,7 @@
 <!-- Main Content -->
 # Pulsar
 A plugin and mod loader for Space Engineers.<br>
-This is a hard fork of the discontinued PluginLoader.<br>
+This is a hard fork of the discontinued [PluginLoader][plugin-loader].<br>
 
 ## Installation
 Pulsar is portable: simply download the [latest release][pulsar-latest] into a folder of choice.<br>
