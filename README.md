@@ -46,7 +46,7 @@ For Proton: `bash -c 'exec "${@:0:$#}" [PulsarPath] "${@:$#}" [Args]' %command%`
 Starting Space Engineers from Steam will now open Pulsar as well!<br>
 
 ## Plugins
-Pulsar officially endorses the PluginHub for high-quality vetted plugins.<br>
+Pulsar officially endorses its hubs for high-quality vetted plugins.<br>
 Further sources may be added in-game but make sure you fully understand the risks.<br>
 
 ## Development
