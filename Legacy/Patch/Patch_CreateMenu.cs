@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using Pulsar.Legacy.Screens;
 using Pulsar.Shared;
@@ -67,8 +68,8 @@ internal static class Patch_CreateMainMenu
         }
         __instance.Controls.Add(openBtn);
 
-        string host = !Tools.IsWindows() || Tools.IsWine() ? "Linux" : "Windows";
-        ___m_exitGameButton?.Text = $"Exit to {host}";
+        if (___m_exitGameButton is { } exit && (!Tools.IsWindows() || Tools.IsWine()))
+            exit.Text = Regex.Replace(exit.Text, "Windows", "Linux", RegexOptions.IgnoreCase);
 
         if (
             ___m_continueButton is not null

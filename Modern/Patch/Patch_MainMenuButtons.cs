@@ -35,12 +35,15 @@ internal class Patch_MainMenuButtons
         var buttons = __instance._buttonsPanel.Children;
         buttons.Insert(buttons.Count - 2, pluginsButton);
 
-        string host = Tools.IsWindows() && !Tools.IsWine() ? "Windows" : "Linux";
+        if (Tools.IsWindows() && !Tools.IsWine())
+            return;
+
         if (buttons.FirstOrDefault(x => x.Name == "MenuQuit") is Button button)
-            button.Content = $"Exit to {host}";
+            button.Content = button.Content.ToString().Replace("Windows", "Linux");
 
         var dialogs = ui.SharedUI.DialogsConfiguration;
-        var title = ScreenTools.GetKeyFromString($"Exit To {host}");
+        string text = ScreenTools.GetKeyFromString("ExitToWindowsDialogTitle").EvaluateText();
+        var title = ScreenTools.GetKeyFromString(text.Replace("Windows", "Linux"));
         dialogs.ConfirmExitDialog.Title = title;
         dialogs.SaveBeforeExitDialog.Title = title;
     }
