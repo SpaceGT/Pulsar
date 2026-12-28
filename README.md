@@ -1,6 +1,6 @@
 <!-- Link References -->
 [plugin-loader]: https://github.com/sepluginloader/PluginLoader
-[plugin-hub]: https://github.com/StarCpt/PluginHub
+[plugin-hub]: https://github.com/CometWorks/se1-pulsar-hub
 
 [pulsar-latest]: https://github.com/SpaceGT/Pulsar/releases/latest
 [pulsar-installer]: https://github.com/StarCpt/Pulsar-Installer
