@@ -160,7 +160,7 @@ static class Program
             new RemoteHubSource()
             {
                 Name = "PluginHub",
-                Repo = "StarCpt/PluginHub-SE2",
+                Repo = "CometWorks/se2-pulsar-hub",
                 Revision = "main",
                 Enabled = true,
                 Hash = null,
