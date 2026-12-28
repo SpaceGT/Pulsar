@@ -25,6 +25,8 @@ namespace Pulsar.Modern.Screens.PluginsScreen;
 
 internal partial class PluginsScreenViewModel : ScreenViewModel
 {
+    public string Title => configManager.SafeMode ? "Pulsar (Safe Mode)" : "Pulsar";
+
     public List<PluginViewModel> Plugins { get; private set; } = [];
     public List<PluginViewModel> ModPlugins { get; private set; } = [];
 

@@ -110,6 +110,9 @@ public class PluginList : IEnumerable<PluginData>
 
     public IEnumerable<ModPlugin> GetModPlugins(Profile profile, HashSet<ulong> ignore)
     {
+        if (ConfigManager.Instance.SafeMode)
+            return [];
+
         return this[profile]
             .OfType<ModPlugin>()
             .Where(mod => !ignore.Contains(mod.WorkshopId))

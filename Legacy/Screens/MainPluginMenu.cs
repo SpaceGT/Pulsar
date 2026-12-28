@@ -56,7 +56,8 @@ internal class MainPluginMenu(ConfigManager configManager)
         base.RecreateControls(constructor);
 
         // Top
-        MyGuiControlLabel caption = AddCaption("Pulsar", captionScale: 1);
+        string title = ConfigManager.Instance.SafeMode ? "Pulsar (Safe Mode)" : "Pulsar";
+        MyGuiControlLabel caption = AddCaption(title, captionScale: 1);
         AddBarBelow(caption);
 
         // Bottom
@@ -564,10 +565,9 @@ internal class MainPluginMenu(ConfigManager configManager)
 
         if (plugin is not ModPlugin)
         {
-            string status = ConfigManager.Instance.SafeMode ? "Disabled" : plugin.StatusString;
             string version = plugin.Version?.ToString() ?? "N/A";
 
-            row.AddCell(new MyGuiControlTable.Cell(status, toolTip: tip));
+            row.AddCell(new MyGuiControlTable.Cell(plugin.StatusString, toolTip: tip));
             row.AddCell(new MyGuiControlTable.Cell(version, toolTip: tip));
         }
 

@@ -51,7 +51,7 @@
 						FontSize="25"
 						FontWeight="Normal"
 						Foreground="White"
-						Text="Pulsar"/>
+						Text="{Binding Title}"/>
 				<Button Name="CornerCancelButton"  
 						Width="40" 
 						Height="40" 
