@@ -35,7 +35,6 @@ static class Program
         }
         finally
         {
-            RoslynReferences.Instance.Dispose();
             LogFile.Dispose();
         }
     }
@@ -48,7 +47,7 @@ static class Program
         {
             LogFile.Init(request.LogFile);
 
-            RoslynReferences.Instance.GenerateAssemblyList(request.ReferenceFiles);
+            RoslynCompiler.GenerateAssemblyList(request.ReferenceFiles);
         }
         catch (Exception e)
         {

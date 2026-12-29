@@ -28,6 +28,7 @@ internal static class RoslynPublicizer
         if (attributes.Count == 0 && request.Publicize is null)
             return compilation;
 
+        using CecilResolver resolver = new(compilation);
         var includes = (request.Publicize ?? []).ToLookup(GetAssemblyName);
         var excludes = (request.DoNotPublicize ?? []).ToLookup(GetAssemblyName);
         var references = compilation.References.ToArray();
@@ -43,7 +44,7 @@ internal static class RoslynPublicizer
                 continue;
 
             Publicizer publicizer = new(includes[name], excludes[name]);
-            if (!publicizer.TryPublicize(references[i], out MetadataReference reference))
+            if (!publicizer.TryPublicize(references[i], resolver, out MetadataReference reference))
                 continue;
 
             references[i] = reference;

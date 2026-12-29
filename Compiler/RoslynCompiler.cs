@@ -17,14 +17,26 @@ internal class RoslynCompiler(CompileRequest request)
     private readonly Dictionary<string, MetadataReference> customReferences = new(
         StringComparer.OrdinalIgnoreCase
     );
+    private static readonly Dictionary<string, MetadataReference> globalReferences = new(
+        StringComparer.OrdinalIgnoreCase
+    );
+
+    public static void GenerateAssemblyList(string[] files)
+    {
+        foreach (string file in files)
+        {
+            string name = Path.GetFileNameWithoutExtension(file);
+            globalReferences.Add(name, MetadataReference.CreateFromFile(file));
+        }
+    }
 
     public CompileResponse Compile()
     {
         LoadSources();
         LoadReferences();
 
-        var references = RoslynReferences
-            .Instance.AllReferences.Where(kv => !customReferences.ContainsKey(kv.Key))
+        var references = globalReferences
+            .Where(kv => !customReferences.ContainsKey(kv.Key))
             .Select(kv => kv.Value)
             .Concat(customReferences.Values);
 
