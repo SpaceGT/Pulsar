@@ -141,7 +141,7 @@ static class Program
         [
             new RemoteHubSource()
             {
-                Name = "PluginHub",
+                Name = "Pulsar Hub",
                 Repo = "CometWorks/se1-pulsar-hub",
                 Revision = "main",
                 Enabled = true,

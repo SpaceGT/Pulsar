@@ -90,7 +90,7 @@ public class Updater(string repoName)
             + "- It does not happen without Pulsar loaded.\n"
             + "- It still happens with no plugins or mods loaded.\n"
             + "- It can be reproduced / you know what caused it.\n\n"
-            + "Snapshots of the Plugin Hub are available if you choose to revert.\n"
+            + "Snapshots of the Pulsar Hub are available if you choose to revert.\n"
             + "Do you wish to continue?";
 
         PromptResult result = Tools.ShowMessageBox(prompt, PromptButtons.YesNo, PromptIcon.Warning);
