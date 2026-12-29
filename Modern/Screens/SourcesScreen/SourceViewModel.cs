@@ -27,9 +27,7 @@ internal class SourceViewModel(Source config) : AttachedViewModel
         {
             RemoteHubSource hub => Tools.DateToString(hub.LastCheck),
             RemoteGitSource git => Tools.DateToString(git.LastCheck),
-            RemotePrebuiltSource plugin => Tools.DateToString(
-                PrebuiltPlugin.GetLastCheck(plugin.Url)
-            ),
+            RemotePrebuiltSource plugin => Tools.DateToString(PrebuiltPlugin.GetLastCheck(plugin)),
             _ => "-",
         };
 

@@ -149,7 +149,7 @@ internal class ViewSourceMenu(Source source, Action<Source> onRemove, bool enabl
         AddRow(list, "Name", plugin.Name);
         AddRow(list, "Download URL", plugin.Url);
         AddRow(list, "SHA-256", plugin.Sha256 ?? "None");
-        AddRow(list, "Last Check", DateToString(PrebuiltPlugin.GetLastCheck(plugin.Url)));
+        AddRow(list, "Last Check", DateToString(PrebuiltPlugin.GetLastCheck(plugin)));
         AddRow(list, "Enabled", enabled.ToString());
         AddRow(list, "Trusted", plugin.Trusted.ToString());
     }

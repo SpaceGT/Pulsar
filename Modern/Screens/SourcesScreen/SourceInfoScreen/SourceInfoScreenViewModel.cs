@@ -132,7 +132,7 @@ internal class SourceInfoScreenViewModel : ScreenViewModel
         }
         else if (pluginVm.Config is RemotePrebuiltSource remotePrebuilt)
         {
-            DateTime? lastCheck = PrebuiltPlugin.GetLastCheck(remotePrebuilt.Url);
+            DateTime? lastCheck = PrebuiltPlugin.GetLastCheck(remotePrebuilt);
             pluginInfoText += "Type: Prebuilt (Remote)\n";
             pluginInfoText += $"Download URL: {remotePrebuilt.Url}\n";
             pluginInfoText += $"SHA-256: {remotePrebuilt.Sha256 ?? "None"}\n";

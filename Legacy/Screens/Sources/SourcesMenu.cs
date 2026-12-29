@@ -352,7 +352,7 @@ internal class SourcesMenu(SourcesConfig sources) : PluginScreen(size: new Vecto
 
             foreach (RemotePrebuiltSource source in Sources.OfType<RemotePrebuiltSource>())
             {
-                string lastCheck = Tools.DateToString(PrebuiltPlugin.GetLastCheck(source.Url));
+                string lastCheck = Tools.DateToString(PrebuiltPlugin.GetLastCheck(source));
                 AddSourceRow(list, source, lastCheck, source.Trusted);
             }
 

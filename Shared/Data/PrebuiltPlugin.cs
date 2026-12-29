@@ -114,12 +114,14 @@ public class PrebuiltPlugin : PluginData
         return null;
     }
 
-    public static DateTime? GetLastCheck(string url)
+    public static DateTime? GetLastCheck(RemotePrebuiltSource source)
     {
-        if (string.IsNullOrWhiteSpace(url))
+        if (string.IsNullOrWhiteSpace(source.Url))
             return null;
 
-        return PluginCache.GetLastCheck(GetPluginDirectory(Tools.GetStringHash(url)));
+        // Cache path coupled to PluginList.AddRemotePrebuilt
+        string id = Tools.GetStringHash(source.Url);
+        return PluginCache.GetLastCheck(GetPluginDirectory(id, source.Name));
     }
 
     private static Uri GetUrl(string url)

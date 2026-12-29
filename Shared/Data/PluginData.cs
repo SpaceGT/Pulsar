@@ -81,10 +81,15 @@ public abstract class PluginData : IEquatable<PluginData>
 
     private protected static string CacheDirectory =>
         Path.Combine(ConfigManager.Instance.PulsarDir, "Plugins");
-    private protected string PluginDirectory => GetPluginDirectory(Id);
+    private protected string PluginDirectory => GetPluginDirectory(Id, FriendlyName);
 
-    private protected static string GetPluginDirectory(string id) =>
-        Path.Combine(CacheDirectory, Tools.GetStringHash(id));
+    private protected static string GetPluginDirectory(string id, string friendlyName)
+    {
+        string hash = Tools.GetStringHash(id).Substring(0, 8);
+        string name = new((friendlyName ?? "").Where(char.IsLetterOrDigit).Take(32).ToArray());
+        string folder = name.Length == 0 ? hash : $"{name}-{hash}";
+        return Path.Combine(CacheDirectory, folder);
+    }
 
     private Dictionary<string, string> namedAssets = [];
     private protected readonly List<PluginExport> exports = [];
