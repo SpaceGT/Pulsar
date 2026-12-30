@@ -33,11 +33,6 @@ public abstract class SourcePlugin : PluginData
 
     private protected Assembly LoadAssembly(string fingerprint, Action<PluginCache> build)
     {
-        if (DotNetBuild is string project && !ConfigManager.Instance.Core.AllowDotNetBuilds)
-            throw new InvalidOperationException(
-                $"Building '{project}' requires AllowDotNetBuilds in config.xml."
-            );
-
         PluginCache cache = PluginCache.Load(PluginDirectory);
         Version gameVersion = ConfigManager.Instance.GameVersion;
         fingerprint = GetBuildFingerprint(fingerprint);

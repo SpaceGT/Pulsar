@@ -312,7 +312,7 @@ public abstract class PluginData : IEquatable<PluginData>
             return false;
 
         if (this is SourcePlugin { DotNetBuild: not null })
-            return ConfigManager.Instance.Core.AllowDotNetBuilds && DotNetBuild.IsAvailable;
+            return DotNetBuild.IsAvailable;
 
         return true;
     }
