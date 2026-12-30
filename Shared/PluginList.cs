@@ -46,6 +46,8 @@ public class PluginList : IEnumerable<PluginData>
     private Dictionary<string, PluginData> Plugins =>
         PluginsById.ToDictionary(group => group.Key, group => group.First());
 
+    internal PluginGraph Dependencies { get; private set; }
+
     public int Count => Plugins.Count;
 
     public PluginData this[string key]
@@ -91,8 +93,7 @@ public class PluginList : IEnumerable<PluginData>
         // Save changes from InitRemoteList() and InitLocalList()
         SourcesConfig.Save();
 
-        FindPluginGroups();
-        FindPluginDependencies();
+        UpdateDependencies();
     }
 
     /// <summary>
@@ -116,7 +117,8 @@ public class PluginList : IEnumerable<PluginData>
         return this[profile]
             .OfType<ModPlugin>()
             .Where(mod => !ignore.Contains(mod.WorkshopId))
-            .Where(mod => mod.Exists && mod.IsSupportedEnvironment());
+            .Where(mod => mod.Exists && mod.IsSupportedEnvironment())
+            .Where(Loader.Instance.CanLoad);
     }
 
     private void LoadPluginData(PluginData plugin)
@@ -125,11 +127,15 @@ public class PluginList : IEnumerable<PluginData>
         plugin.LoadData(ProfilesConfig.Current.GetPlugin(plugin.Id));
     }
 
-    private void FindPluginGroups()
+    private void UpdateDependencies()
     {
+        var plugins = Plugins;
+        foreach (PluginData plugin in plugins.Values)
+            plugin.Group.Clear();
+
         int groups = 0;
         foreach (
-            var group in Plugins
+            var group in plugins
                 .Values.Where(x => !string.IsNullOrWhiteSpace(x.GroupId))
                 .GroupBy(x => x.GroupId)
         )
@@ -140,42 +146,8 @@ public class PluginList : IEnumerable<PluginData>
         }
         if (groups > 0)
             LogFile.WriteLine($"Found {groups} plugin groups");
-    }
 
-    private void FindPluginDependencies()
-    {
-        foreach (PluginData plugin in Plugins.Values)
-        {
-            if (plugin.Requires is null)
-                continue;
-
-            Dictionary<string, PluginData> dependencies = new() { { plugin.Id, plugin } };
-            Stack<PluginData> toProcess = new();
-            toProcess.Push(plugin);
-
-            while (toProcess.Count > 0)
-            {
-                PluginData temp = toProcess.Pop();
-
-                if (temp.Requires is null)
-                    continue;
-
-                foreach (string id in temp.Requires)
-                {
-                    if (
-                        !dependencies.ContainsKey(id)
-                        && Plugins.TryGetValue(id, out PluginData dependency)
-                    )
-                    {
-                        toProcess.Push(dependency);
-                        dependencies[id] = dependency;
-                    }
-                }
-            }
-
-            dependencies.Remove(plugin.Id);
-            plugin.Dependencies.AddRange(dependencies.Values);
-        }
+        Dependencies = new(plugins);
     }
 
     private void AddHubPluginData(
@@ -301,6 +273,7 @@ public class PluginList : IEnumerable<PluginData>
             if (source.Enabled)
                 AddMod(source);
 
+        UpdateDependencies();
         RequestModDetails();
     }
 
@@ -350,6 +323,8 @@ public class PluginList : IEnumerable<PluginData>
         foreach (FolderSource source in SourcesConfig.FolderSources)
             if (source.Enabled)
                 AddFolderPlugin(source);
+
+        UpdateDependencies();
     }
 
     private IEnumerable<string> EnumerateLocalPrebuilts()

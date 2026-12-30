@@ -70,7 +70,6 @@ public abstract class PluginData : IEquatable<PluginData>
     [XmlIgnore]
     public bool Enabled => ConfigManager.Instance.Profiles.Current.Contains(Id);
 
-    internal List<PluginData> Dependencies { get; } = [];
     internal List<PluginData> Group { get; } = [];
     internal Assembly LoadedAssembly { get; private set; }
     internal Dictionary<string, PluginData> References { get; } =
@@ -478,23 +477,7 @@ public abstract class PluginData : IEquatable<PluginData>
     public virtual void UpdateProfile(Profile profile, bool enabled)
     {
         if (enabled)
-        {
-            foreach (PluginData other in Group)
-                other.UpdateProfile(profile, false);
-
-            foreach (PluginData other in Dependencies)
-                if (!other.Dependencies.Contains(this))
-                    other.UpdateProfile(profile, true);
-
-            if (this is ModPlugin mod)
-            {
-                Profile.Mod config = new() { Id = mod.WorkshopId };
-                if (!profile.Mods.Contains(config))
-                    profile.Mods.Add(config);
-            }
-            else
-                profile.AddPlugin(Id);
-        }
+            ConfigManager.Instance.List.Dependencies.Enable(profile, this);
         else
             profile.Remove(Id);
     }

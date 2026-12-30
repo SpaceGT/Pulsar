@@ -61,6 +61,7 @@ public static class Steam
 
         SteamUGC.SetAllowCachedResponse(query, (uint)TimeSpan.FromHours(maxAge).TotalSeconds);
         SteamUGC.SetReturnLongDescription(query, true);
+        SteamUGC.SetReturnChildren(query, true);
 
         var call = SteamUGC.SendQueryUGCRequest(query);
         if (call == SteamAPICall_t.Invalid)
@@ -90,6 +91,14 @@ public static class Steam
                 mod.Description = description;
                 string line = description.TrimStart().Split('\n')[0].TrimEnd();
                 mod.Tooltip = line.Length > 120 ? line.Substring(0, 117) + "..." : line;
+            }
+
+            uint count = item.m_unNumChildren;
+            if (count > 0)
+            {
+                var children = new PublishedFileId_t[count];
+                if (SteamUGC.GetQueryUGCChildren(result.m_handle, i, children, count))
+                    mod.Requires = [.. children.Select(id => id.ToString())];
             }
 
             CSteamID owner = new(item.m_ulSteamIDOwner);

@@ -280,10 +280,8 @@ public class ProfilesConfig(string folderPath)
             if (!ulong.TryParse(mod.Value, out ulong id))
                 throw new FormatException();
 
-            profile.Mods.Add(new() { Id = id });
+            profile.AddMod(id);
         }
-
-        profile.Mods = [.. profile.Mods.Distinct()];
 
         IEnumerable<XElement> Entries(string name) =>
             (root.Element(name) ?? throw new FormatException()).Elements();

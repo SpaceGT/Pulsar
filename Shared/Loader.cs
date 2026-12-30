@@ -117,48 +117,74 @@ public class Loader
         });
     }
 
+    internal bool CanLoad(ModPlugin mod) =>
+        CheckDependencies(mod, out var order) is null && order.All(x => IsLoaded(x.Plugin));
+
+    private bool IsLoaded(PluginData plugin) => Plugins.Any(x => x.Key == plugin);
+
     private bool TryLoadPlugin(PluginData data)
     {
-        if (!attempted.Add(data))
-            return data.LoadedAssembly is not null;
+        if (attempted.Contains(data))
+            return IsLoaded(data);
 
-        bool Fail(string message)
+        if (CheckDependencies(data, out var order) is string error)
+            return Fail(data, error);
+
+        foreach (var (plugin, dependencies) in order)
         {
-            LogFile.Error($"Failed to load {data}: {message}");
-            data.Status = PluginStatus.Error;
-            return false;
+            if (LoadAssembly(plugin, dependencies))
+                continue;
+
+            if (plugin == data)
+                return false;
+
+            return Fail(data, $"Failed to load dependency {plugin}");
         }
 
-        foreach (string id in data.Requires ?? [])
+        return true;
+    }
+
+    private string CheckDependencies(
+        PluginData data,
+        out List<(PluginData Plugin, List<PluginData> Dependencies)> order
+    )
+    {
+        order = ConfigManager.Instance.List.Dependencies.Resolve(data, out string error);
+        if (error is not null)
+            return error;
+
+        foreach (var (plugin, _) in order)
         {
-            if (string.IsNullOrWhiteSpace(id))
+            if (plugin == data)
                 continue;
 
-            PluginData dependency = data.Dependencies.Find(x => x.Id == id);
-            if (dependency is ModPlugin)
+            if (corePluginIds.Contains(plugin.Id) && !IsLoaded(plugin))
+                return $"Dependency on later core plugin {plugin}";
+
+            if (Flags.Current.CheckAllPlugins)
                 continue;
 
-            if (id == data.Id || dependency?.Dependencies.Contains(data) == true)
-                return Fail($"Cyclic dependency on {id}");
+            foreach (PluginData other in plugin.Group)
+                if (other.Enabled || IsLoaded(other))
+                    return $"{plugin} and {other} cannot be enabled together.";
+        }
 
-            bool core = corePluginIds.Contains(id);
-            if (dependency is null || !core && !IsEnabled(dependency))
-                return Fail($"Missing or disabled dependency {id}");
+        return null;
+    }
 
-            if (core && dependency.LoadedAssembly is null)
-                return Fail($"Dependency on later core plugin {id}");
+    private bool LoadAssembly(PluginData data, List<PluginData> dependencies)
+    {
+        if (!attempted.Add(data))
+            return IsLoaded(data);
 
-            if (!TryLoadPlugin(dependency))
-                return Fail($"Failed to load dependency {id}");
+        foreach (PluginData dependency in dependencies)
+        foreach (PluginData reference in dependency.References.Values.Append(dependency))
+        {
+            string name = reference.LoadedAssembly.GetName().Name;
+            if (data.References.TryGetValue(name, out PluginData other) && other != reference)
+                return Fail(data, $"Both {other} and {reference} provide {name}");
 
-            foreach (PluginData reference in dependency.References.Values.Append(dependency))
-            {
-                string name = reference.LoadedAssembly.GetName().Name;
-                if (data.References.TryGetValue(name, out PluginData other) && other != reference)
-                    return Fail($"Both {other} and {reference} provide {name}");
-
-                data.References[name] = reference;
-            }
+            data.References[name] = reference;
         }
 
         if (!data.TryLoadAssembly(out Assembly plugin))
@@ -166,6 +192,13 @@ public class Loader
 
         Plugins.Add(new(data, plugin));
         return true;
+    }
+
+    private static bool Fail(PluginData data, string message)
+    {
+        LogFile.Error($"Failed to load {data}: {message}");
+        data.Status = PluginStatus.Error;
+        return false;
     }
 
     private static bool VerifySafeMode()

@@ -57,6 +57,13 @@ public class Profile
         return plugin;
     }
 
+    internal void AddMod(ulong id)
+    {
+        Mod mod = new() { Id = id };
+        if (!Mods.Contains(mod))
+            Mods.Add(mod);
+    }
+
     public void Remove(string id)
     {
         Plugins.RemoveAll(plugin => plugin.Id == id);
