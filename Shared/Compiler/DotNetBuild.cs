@@ -18,16 +18,56 @@ internal static class DotNetBuild
 
     public static void Run(string folder, string project, PluginCache cache, bool debug = false)
     {
+        string temporary = null;
+        try
+        {
+            string path = PrepareProject(folder, project, cache, out temporary);
+            Build(path, cache, debug);
+        }
+        finally
+        {
+            if (temporary is not null)
+                File.Delete(temporary);
+        }
+    }
+
+    private static string PrepareProject(
+        string folder,
+        string project,
+        PluginCache cache,
+        out string temporary
+    )
+    {
+        temporary = null;
+        string xml = project.TrimStart();
+        bool inline = xml.StartsWith("<", StringComparison.Ordinal);
+
+        if (inline)
+            project = Path.GetFileName(cache.RootDirectory) + ".csproj";
+
         string path = Path.GetFullPath(Path.Combine(folder, project.Replace('\\', '/')));
 
         if (
             Path.IsPathRooted(project)
             || Tools.GetRelativePath(folder, path) is null
             || path.IndexOf('"') >= 0
-            || !File.Exists(path)
+            || !inline && !File.Exists(path)
         )
             throw new FileNotFoundException($"Expected a project file under '{folder}'.", project);
 
+        if (inline)
+        {
+            using FileStream stream = new(path, FileMode.CreateNew);
+            temporary = path;
+            using StreamWriter writer = new(stream);
+            writer.Write(xml);
+        }
+
+        return path;
+    }
+
+    private static void Build(string project, PluginCache cache, bool debug)
+    {
         Assembly entry = Assembly.GetEntryAssembly();
         string flavour = entry.GetName().Name;
         string pulsar = Path.GetDirectoryName(entry.Location);
@@ -36,7 +76,7 @@ internal static class DotNetBuild
         string platform = Tools.IsWindows() ? "Windows" : "Linux";
         string configuration = debug ? "Debug" : "Release";
         string arguments =
-            $"build \"{path}\" -c {configuration} -p:TargetPlatform={platform} "
+            $"build \"{project}\" -c {configuration} -p:TargetPlatform={platform} "
             + $"-p:{game}=\"{gameDir}\" -p:Pulsar=\"{pulsar}\" "
             + $"-p:PulsarFlavour={flavour} -p:PulsarOutput=\"{cache.BinDirectory}\"";
 
@@ -44,7 +84,7 @@ internal static class DotNetBuild
         {
             FileName = "dotnet",
             Arguments = arguments,
-            WorkingDirectory = Path.GetDirectoryName(path),
+            WorkingDirectory = Path.GetDirectoryName(project),
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
