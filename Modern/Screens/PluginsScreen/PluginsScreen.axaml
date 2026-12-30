@@ -168,7 +168,7 @@
 								  IsEnabled="{Binding CanOpenPluginDetails}" 
 								  ToolTip.Tip="Show details"
 								  Command="{Binding OpenPluginDetails}">
-							<Image Source="{DynamicResource IconsConfiguration_EyeIcon}"/>
+							<Image Source="{DynamicResource IconsConfiguration_SearchIcon}"/>
 						</Button>
 						<Button Name="PluginAddButton" 
 								  Width="30" 
@@ -249,7 +249,7 @@
 								  IsEnabled="{Binding CanOpenModDetails}" 
 								  ToolTip.Tip="Show details"
 								  Command="{Binding OpenModDetails}">
-							<Image Source="{DynamicResource IconsConfiguration_EyeIcon}"/>
+							<Image Source="{DynamicResource IconsConfiguration_SearchIcon}"/>
 						</Button>
 						<Button Name="ModAddButton"
 								  Width="30" 
