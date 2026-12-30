@@ -5,8 +5,8 @@
 			 x:DataType="vm:ProfilesScreenViewModel"
 			 x:CompileBindings="True"
 			 PointerPressed="UserControl_PointerPressed">
-    <Border Background="rgba(37,47,53,96)"
-			BorderBrush="rgba(66,77,99,96)"
+    <Border Background="rgba(37,47,53,0.627)"
+			BorderBrush="rgba(66,77,99,0.627)"
 			BorderThickness="1.5" 
 			Width="850" 
 			Height="600">
@@ -32,7 +32,7 @@
 			<Separator Grid.Row="1" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
 			<Grid ColumnDefinitions="505,Auto">
 				<StackPanel Grid.Column="0">
-					<Grid Height="30" Background="rgba(60,76,82,56)" Margin="0,16,0,0">
+					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="210"/>
 							<ColumnDefinition Width="295"/>
@@ -49,7 +49,7 @@
 											Text="Enabled Count"/>
 					</Grid>
 					<ListBox Name="ProfilesList"
-							 Background="rgba(41,54,62,96)"
+							 Background="rgba(41,54,62,0.627)"
 							 BorderThickness="0"
 							 Padding="0"
 							 Height="400"

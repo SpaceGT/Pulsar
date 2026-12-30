@@ -5,8 +5,8 @@
 			 x:DataType="vm:AddSourceScreenViewModel"
 			 x:CompileBindings="True">
 	<Grid Width="649" RowDefinitions="Auto" VerticalAlignment="Center">
-		<Border Background="rgba(37,47,53,96)"
-			BorderBrush="rgba(66,77,99,96)"
+		<Border Background="rgba(37,47,53,0.627)"
+			BorderBrush="rgba(66,77,99,0.627)"
 			BorderThickness="1.5" >
 			<Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="30">
 				<Grid Grid.Row="0">

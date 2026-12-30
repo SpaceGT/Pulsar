@@ -4,8 +4,8 @@
 			 xmlns:vm="using:Pulsar.Modern.Screens.SourcesScreen"
 			 x:DataType="vm:SourcesScreenViewModel"
 			 x:CompileBindings="True">
-    <Border Background="rgba(37,47,53,96)"
-			BorderBrush="rgba(66,77,99,96)"
+    <Border Background="rgba(37,47,53,0.627)"
+			BorderBrush="rgba(66,77,99,0.627)"
 			BorderThickness="1.5" 
 			Width="1415" 
 			Height="950">
@@ -63,7 +63,7 @@
 							   FontWeight="Normal"
 							   Foreground="White" 
 							   Text="Hubs"/>
-					<Grid Height="30" Background="rgba(60,76,82,56)" Margin="0,16,0,0">
+					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="280"/>
 							<ColumnDefinition Width="120"/>
@@ -86,7 +86,7 @@
 					</Grid>
 					<ListBox Name="HubsList"
 							 Classes="SourceList"
-							 Background="rgba(41,54,62,96)"
+							 Background="rgba(41,54,62,0.627)"
 							 BorderThickness="0"
 							 Padding="0"
 							 Height="600"
@@ -164,7 +164,7 @@
 							   FontWeight="Normal"
 							   Foreground="White" 
 							   Text="Plugins"/>
-					<Grid Height="30" Background="rgba(60,76,82,56)" Margin="0,16,0,0">
+					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="280"/>
 							<ColumnDefinition Width="120"/>
@@ -187,7 +187,7 @@
 					</Grid>
 					<ListBox Name="PluginsSourceList"
 							 Classes="SourceList"
-							 Background="rgba(41,54,62,96)"
+							 Background="rgba(41,54,62,0.627)"
 							 BorderThickness="0"
 							 Padding="0"
 							 Height="600"
@@ -265,7 +265,7 @@
 							   FontWeight="Normal"
 							   Foreground="White" 
 							   Text="Mods"/>
-					<Grid Height="30" Background="rgba(60,76,82,56)" Margin="0,16,0,0">
+					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="280"/>
 							<ColumnDefinition Width="78"/>
@@ -282,7 +282,7 @@
 					</Grid>
 					<ListBox Name="ModSourceList"
 							 Classes="SourceList"
-							 Background="rgba(41,54,62,96)"
+							 Background="rgba(41,54,62,0.627)"
 							 BorderThickness="0"
 							 Padding="0"
 							 Height="600"

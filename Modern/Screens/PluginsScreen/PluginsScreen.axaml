@@ -6,8 +6,8 @@
 			 x:DataType="vm:PluginsScreenViewModel"
 			 x:CompileBindings="True">
 	<!-- Change width to 1450 when enabling mods list -->
-	<Border Background="rgba(37,47,53,96)"
-			BorderBrush="rgba(66,77,99,96)"
+	<Border Background="rgba(37,47,53,0.627)"
+			BorderBrush="rgba(66,77,99,0.627)"
 			BorderThickness="1.5" 
 			Width="1025" 
 			Height="975">
@@ -72,7 +72,7 @@
 							   FontWeight="Normal"
 							   Foreground="White" 
 							   Text="Plugins"/>
-					<Grid Height="30" Background="rgba(60,76,82,56)" Margin="0,16,0,0">
+					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="430"/>
 							<ColumnDefinition Width="100"/>
@@ -100,7 +100,7 @@
 					</Grid>
 					<ListBox Name="PluginsList"
 							 Classes="PluginList"
-							 Background="rgba(41,54,62,96)"
+							 Background="rgba(41,54,62,0.627)"
 							 BorderThickness="0"
 							 Padding="0"
 							 Height="630"
@@ -186,7 +186,7 @@
 						   FontSize="23"
 						   FontWeight="Normal"
 						   Foreground="White" Text="Mods"/>
-					<Grid Height="30" Background="rgba(60,76,82,56)" Margin="0,16,0,0">
+					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="335"/>
 							<ColumnDefinition Width="78"/>
@@ -202,7 +202,7 @@
 					</Grid>
 					<ListBox Name="ModsList"
 							 Classes="PluginList"
-							 Background="rgba(41,54,62,96)"
+							 Background="rgba(41,54,62,0.627)"
 							 BorderThickness="0"
 							 Padding="0"
 							 Height="630"
