@@ -103,9 +103,8 @@ internal sealed class GitRepo : IDisposable
         if (url.Authority == "github.com")
             path = Regex.Replace(path.TrimEnd('/').ToLowerInvariant(), @"\.git$", "");
 
-        string root = Path.GetDirectoryName(ConfigManager.Instance.PulsarDir);
         string host = GetDirectoryName(url.Authority.Replace(':', '+'));
-        string directory = Path.Combine(root, "Sources", host);
+        string directory = Path.Combine(ConfigManager.Instance.DataDir, "Sources", host);
         string[] parts = path.Split('/');
 
         for (int i = 0; i < parts.Length; i++)

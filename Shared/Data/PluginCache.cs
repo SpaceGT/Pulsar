@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Xml.Serialization;
+using Pulsar.Shared.Config;
 
 namespace Pulsar.Shared.Data;
 
@@ -90,10 +91,10 @@ public sealed class PluginCache
             return false;
 
         foreach (var reference in SharedReferences)
-            if (!File.Exists(reference.Path) || !File.Exists(GetRuntimeFile(reference.Path)))
+            if (!File.Exists(reference.FullPath) || !File.Exists(GetRuntimeFile(reference.Path)))
                 return false;
 
-        return Assets.All(asset => File.Exists(asset.Path) || Directory.Exists(asset.Path));
+        return Assets.All(asset => File.Exists(asset.FullPath) || Directory.Exists(asset.FullPath));
     }
 
     internal static DateTime? GetLastCheck(string directory)
@@ -157,15 +158,26 @@ public sealed class PluginCache
     internal string GetRuntimeFile(string reference) =>
         Path.Combine(BinDirectory, Path.GetFileName(reference));
 
+    internal void AddSharedReference(string path, PluginVisibility visibility) =>
+        SharedReferences.Add(new() { Path = GetRelativePath(path), Visibility = visibility });
+
     internal void SetAssets(IReadOnlyDictionary<string, string> assets)
     {
-        Assets = [.. assets.Select(item => new CachedAsset { Name = item.Key, Path = item.Value })];
+        CachedAsset Create(string name, string path)
+        {
+            if (Tools.GetRelativePath(RootDirectory, path) is not null)
+                path = GetRelativePath(path);
+
+            return new() { Name = name, Path = path };
+        }
+
+        Assets = [.. assets.Select(item => Create(item.Key, item.Value))];
     }
 
     internal Dictionary<string, string> GetAssets() =>
         Assets.ToDictionary(
             asset => asset.Name,
-            asset => asset.Path,
+            asset => asset.FullPath,
             StringComparer.OrdinalIgnoreCase
         );
 
@@ -176,15 +188,23 @@ public sealed class PluginCache
         File.Delete(Path.Combine(RootDirectory, RefreshFile));
     }
 
+    private static string GetRelativePath(string path) =>
+        Tools.GetRelativePath(ConfigManager.Instance.DataDir, path) ?? path;
+
+    private static string GetFullPath(string path) =>
+        string.IsNullOrEmpty(path) ? null : Path.Combine(ConfigManager.Instance.DataDir, path);
+
     public sealed class CachedReference
     {
         public string Path { get; set; }
         public PluginVisibility Visibility { get; set; }
+        internal string FullPath => GetFullPath(Path);
     }
 
     public sealed class CachedAsset
     {
         public string Name { get; set; }
         public string Path { get; set; }
+        internal string FullPath => GetFullPath(Path);
     }
 }

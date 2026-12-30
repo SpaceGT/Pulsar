@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Pulsar.Shared.Arguments;
 using Pulsar.Shared.Stats;
 using Pulsar.Shared.Stats.Model;
@@ -20,6 +21,7 @@ public class ConfigManager
 
     public bool SafeMode { get; internal set; }
 
+    internal string DataDir => Path.GetDirectoryName(PulsarDir);
     internal Version GameVersion { get; private set; }
     internal string ModDir { get; private set; }
     internal bool HasLocal { get; set; }

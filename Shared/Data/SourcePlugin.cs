@@ -93,7 +93,7 @@ public abstract class SourcePlugin : PluginData
         foreach (var file in cache.SharedReferences)
         {
             string path = cache.GetRuntimeFile(file.Path);
-            exports.Add(PluginExport.FromAssembly(this, file.Visibility, file.Path, path));
+            exports.Add(PluginExport.FromAssembly(this, file.Visibility, file.FullPath, path));
         }
 
         LoadAssets(cache.GetAssets(), cache.BinDirectory);
@@ -175,7 +175,7 @@ public abstract class SourcePlugin : PluginData
                 continue;
 
             if (Tools.IsManagedDll(cache.GetRuntimeFile(file.Path)))
-                cache.SharedReferences.Add(file);
+                cache.AddSharedReference(file.Path, file.Visibility);
         }
     }
 

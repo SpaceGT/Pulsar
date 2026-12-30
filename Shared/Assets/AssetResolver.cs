@@ -107,7 +107,7 @@ internal sealed class AssetResolver(PluginCache cache)
                 if (!shared || existing.Contains(file))
                     continue;
 
-                cache.SharedReferences.Add(new() { Path = file, Visibility = asset.Visibility });
+                cache.AddSharedReference(file, asset.Visibility);
             }
         }
 

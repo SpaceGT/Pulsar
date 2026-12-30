@@ -51,8 +51,7 @@ internal static class NuGetRestore
             };
 
         ISettings settings = Settings.LoadDefaultSettings(root: null);
-        string dataDir = Path.GetDirectoryName(ConfigManager.Instance.PulsarDir);
-        string packageFolder = Path.Combine(dataDir, "NuGet");
+        string packageFolder = Path.Combine(ConfigManager.Instance.DataDir, "NuGet");
         PackageSpec project = CreateProject(packages.Values);
         LockFile lockFile = await RestoreAsync(project, settings, packageFolder);
 
