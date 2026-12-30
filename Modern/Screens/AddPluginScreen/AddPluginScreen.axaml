@@ -87,9 +87,15 @@
                                     Margin="20,20,0,0" 
                                     Width="505" 
                                     Height="241" 
-                                    Background="rgba(60,76,82,0.784)"
+                                    Classes.Unavailable="{Binding !IsSupportedEnvironment}"
                                     PointerPressed="PluginItem_PointerPressed">
                                 <Border.Styles>
+                                    <Style Selector="Border#PluginItem">
+                                        <Setter Property="Background" Value="rgba(60,76,82,0.784)"/>
+                                    </Style>
+                                    <Style Selector="Border.Unavailable">
+                                        <Setter Property="Background" Value="rgba(33,42,46,0.706)"/>
+                                    </Style>
 								    <Style Selector="Border:pointerover">
 	                                    <Setter Property="BorderBrush" 
                                                 Value="White"/>	
@@ -101,7 +107,7 @@
 				                        <RowDefinition Height="Auto"/>
 			                        </Grid.RowDefinitions>
                                     <Grid Grid.Row="0">
-                                        <StackPanel>
+                                        <StackPanel Opacity="{Binding CardOpacity}">
 									        <TextBlock Text="{Binding FriendlyName}" 
 							                        FontSize="23"
 							                        FontWeight="Normal"
@@ -125,6 +131,7 @@
                                                   Grid.Column="1" 
                                                   VerticalAlignment="Top" 
                                                   HorizontalAlignment="Right" 
+                                                  IsEnabled="{Binding CanToggle}"
                                                   IsChecked="{Binding DraftEnabled}"/>
                                     </Grid>
                                     <Grid Grid.Row="1">
@@ -135,6 +142,7 @@
                                                        FontWeight="Normal"
                                                        Foreground="White"/>
                                             <TextBlock Text="{Binding SourceString}" 
+                                                       Opacity="{Binding CardOpacity}"
                                                        FontWeight="Normal"
                                                        Foreground="White"/>
                                         </StackPanel>

@@ -111,9 +111,10 @@ internal class PluginDetailMenu : PluginScreen
         plugin.GetDescriptionText(descriptionText);
 
         MyGuiControlCheckbox enabledCheckbox = new(
-            toolTip: "Enabled",
+            toolTip: plugin.StatusReason ?? "Enabled",
             isChecked: draft.Contains(plugin.Id)
         );
+        enabledCheckbox.Enabled = plugin.IsSupportedEnvironment() || enabledCheckbox.IsChecked;
         enabledCheckbox.IsCheckedChanged += OnEnabledChanged;
         layout.Add(enabledCheckbox, MyAlignH.Right, MyAlignV.Top, 0, 1);
 

@@ -7,5 +7,4 @@ public enum PluginStatus
     Updated,
     Error,
     Blocked,
-    Environment,
 }

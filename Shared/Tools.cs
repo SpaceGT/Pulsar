@@ -447,11 +447,12 @@ public static class Tools
     internal static bool IsSupportedEnvironment(string runtimes, string platforms) =>
         IsSupportedValue(runtimes, Runtime) && IsSupportedValue(platforms, Platform);
 
-    private static bool IsSupportedValue(string supportedValues, string value) =>
+    internal static IEnumerable<string> GetSupportedValues(string values) =>
+        values.Split([';', ','], StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim());
+
+    internal static bool IsSupportedValue(string supportedValues, string value) =>
         string.IsNullOrWhiteSpace(supportedValues)
-        || supportedValues
-            .Split([';', ','], StringSplitOptions.RemoveEmptyEntries)
-            .Any(x => x.Trim().Equals(value, StringComparison.OrdinalIgnoreCase));
+        || GetSupportedValues(supportedValues).Contains(value, StringComparer.OrdinalIgnoreCase);
 
     public static bool IsWine() =>
         IsWindows()

@@ -22,7 +22,6 @@ internal class AddPluginMenu : PluginScreen
     const float PercentSearchBox = 0.8f;
 
     private readonly List<PluginData> plugins;
-    private readonly List<PluginData> hidden;
     private readonly Profile draft;
     private PluginStats stats;
     private readonly bool mods;
@@ -49,10 +48,7 @@ internal class AddPluginMenu : PluginScreen
     public AddPluginMenu(IEnumerable<PluginData> plugins, bool mods, Profile draft)
         : base(size: new Vector2(0.8f, 0.9f))
     {
-        var supported = plugins.Where(x => (x is ModPlugin) == mods && x.IsSupportedEnvironment());
-        this.plugins = [.. supported.Where(x => !x.Hidden)];
-        hidden = [.. supported.Where(x => x.Hidden)];
-
+        this.plugins = [.. plugins.Where(x => (x is ModPlugin) == mods)];
         stats = ConfigManager.Instance.Stats ?? new PluginStats();
         this.mods = mods;
         this.draft = draft;
@@ -251,13 +247,22 @@ internal class AddPluginMenu : PluginScreen
 
     private void CreatePluginList(MyGuiControlParent panel)
     {
-        PluginData[] shownPlugins = hidden
-            .Where(x => x.MatchName(Filter))
-            .Concat(plugins)
-            .ToArray();
+        var visible = plugins.Where(x => !x.Hidden);
+        List<PluginData> shownPlugins = [];
+
+        if (string.IsNullOrWhiteSpace(Filter))
+        {
+            shownPlugins.AddRange(visible.Where(x => x.IsSupportedEnvironment()));
+            shownPlugins.AddRange(visible.Where(x => !x.IsSupportedEnvironment()));
+        }
+        else
+        {
+            shownPlugins.AddRange(plugins.Where(x => x.Hidden && x.MatchName(Filter)));
+            shownPlugins.AddRange(visible);
+        }
 
         Vector2 itemSize = pluginListSize / new Vector2(ListItemsHorizontal, ListItemsVertical);
-        int numPlugins = shownPlugins.Length;
+        int numPlugins = shownPlugins.Count;
         int totalRows = (int)Math.Ceiling(numPlugins / (float)ListItemsHorizontal);
         panel.Size = new Vector2(pluginListSize.X, itemSize.Y * totalRows);
 
@@ -270,9 +275,7 @@ internal class AddPluginMenu : PluginScreen
             Vector2 itemPosition = (itemSize * new Vector2(col, row)) + itemPositionOffset;
             MyGuiControlParent itemPanel = new(position: itemPosition, size: itemSize);
 
-            if (i < shownPlugins.Length)
-                CreatePluginListItem(shownPlugins[i], itemPanel);
-
+            CreatePluginListItem(shownPlugins[i], itemPanel);
             panel.Controls.Add(itemPanel);
         }
     }
@@ -280,8 +283,16 @@ internal class AddPluginMenu : PluginScreen
     private void CreatePluginListItem(PluginData plugin, MyGuiControlParent panel)
     {
         float padding = GuiSpacing;
+        bool supported = plugin.IsSupportedEnvironment();
+        Vector4 textColor = supported
+            ? Vector4.One
+            : MyGuiConstants.DISABLED_CONTROL_COLOR_MASK_MULTIPLIER;
 
-        ParentButton contentArea = new(size: panel.Size - padding) { UserData = plugin };
+        ParentButton contentArea = new(size: panel.Size - padding)
+        {
+            ColorMask = supported ? Vector4.One : new Vector4(0.85f, 0.85f, 0.85f, 1),
+            UserData = plugin,
+        };
         contentArea.OnButtonClicked += OnPluginItemClicked;
 
         Vector2 contentTopLeft = GetCoordTopLeftFromAligned(contentArea) + padding;
@@ -291,9 +302,14 @@ internal class AddPluginMenu : PluginScreen
         layout.SetColumnWidthsNormalized(0.5f, 0.5f);
         layout.SetRowHeightsNormalized(0.1f, 0.1f, 0.6f, 0.1f, 0.1f);
 
-        MyGuiControlLabel titleLabel = new(text: plugin.FriendlyName, textScale: 0.9f);
+        MyGuiControlLabel titleLabel = new(text: plugin.FriendlyName, textScale: 0.9f)
+        {
+            Enabled = supported,
+        };
         layout.Add(titleLabel, MyAlignH.Left, MyAlignV.Bottom, 0, 0);
-        layout.Add(new MyGuiControlLabel(text: plugin.Author), MyAlignH.Left, MyAlignV.Top, 1, 0);
+
+        MyGuiControlLabel authorLabel = new(text: plugin.Author, colorMask: textColor);
+        layout.Add(authorLabel, MyAlignH.Left, MyAlignV.Top, 1, 0);
 
         MyGuiControlMultilineText description = new(
             textAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_TOP,
@@ -301,11 +317,14 @@ internal class AddPluginMenu : PluginScreen
         )
         {
             VisualStyle = MyGuiControlMultilineStyleEnum.Default,
+            TextColor = new(textColor),
             Visible = true,
             CanPlaySoundOnMouseOver = false,
         };
         layout.AddWithSize(description, MyAlignH.Left, MyAlignV.Top, 2, 0, 1, 2);
-        if (string.IsNullOrEmpty(plugin.Tooltip))
+        if (!supported)
+            description.AppendText(plugin.StatusReason);
+        else if (string.IsNullOrEmpty(plugin.Tooltip))
         {
             string shortDescription = plugin.Description;
             if (!string.IsNullOrEmpty(shortDescription))
@@ -329,26 +348,16 @@ internal class AddPluginMenu : PluginScreen
         if (StatsClient.Enabled && !plugin.IsLocal)
         {
             PluginStat stat = stats.GetStatsForPlugin(plugin);
-            layout.Add(
-                new MyGuiControlLabel(text: stat.Players + " users"),
-                MyAlignH.Left,
-                MyAlignV.Bottom,
-                3,
-                0
-            );
+            MyGuiControlLabel usersLabel = new(text: stat.Players + " users", colorMask: textColor);
+            layout.Add(usersLabel, MyAlignH.Left, MyAlignV.Bottom, 3, 0);
 
             MyGuiControlParent votingPanel = new();
             layout.AddWithSize(votingPanel, MyAlignH.Center, MyAlignV.Center, 3, 1, 2);
-            CreateVotingPanel(votingPanel, stat);
+            CreateVotingPanel(votingPanel, stat, textColor);
         }
 
-        layout.Add(
-            new MyGuiControlLabel(text: plugin.Source),
-            MyAlignH.Left,
-            MyAlignV.Bottom,
-            4,
-            0
-        );
+        MyGuiControlLabel sourceLabel = new(text: plugin.Source, colorMask: textColor);
+        layout.Add(sourceLabel, MyAlignH.Left, MyAlignV.Bottom, 4, 0);
 
         MyGuiControlCheckbox enabledCheckbox = new(
             position: contentTopLeft + new Vector2(contentSize.X, 0),
@@ -359,6 +368,7 @@ internal class AddPluginMenu : PluginScreen
             Name = "PluginEnabled",
             UserData = plugin,
         };
+        enabledCheckbox.Enabled = supported || enabledCheckbox.IsChecked;
         enabledCheckbox.IsCheckedChanged += OnEnabledChanged;
         contentArea.Controls.Add(enabledCheckbox);
 
@@ -405,7 +415,7 @@ internal class AddPluginMenu : PluginScreen
         source.Closed -= DetailMenu_Closed;
     }
 
-    private void CreateVotingPanel(MyGuiControlParent parent, PluginStat stats)
+    private void CreateVotingPanel(MyGuiControlParent parent, PluginStat stats, Vector4 textColor)
     {
         MyLayoutHorizontal layout = new(parent, 0);
 
@@ -420,7 +430,7 @@ internal class AddPluginMenu : PluginScreen
         );
         layout.Add(imgVoteUp, MyAlignV.Center);
 
-        MyGuiControlLabel lblVoteUp = new(text: stats.Upvotes.ToString());
+        MyGuiControlLabel lblVoteUp = new(text: stats.Upvotes.ToString(), colorMask: textColor);
         PositionToRight(imgVoteUp, lblVoteUp, spacing: GuiSpacing / 5);
         AdvanceLayout(ref layout, lblVoteUp.Size.X + GuiSpacing);
         parent.Controls.Add(lblVoteUp);
@@ -431,7 +441,7 @@ internal class AddPluginMenu : PluginScreen
         );
         layout.Add(imgVoteDown, MyAlignV.Center);
 
-        MyGuiControlLabel lblVoteDown = new(text: stats.Downvotes.ToString());
+        MyGuiControlLabel lblVoteDown = new(text: stats.Downvotes.ToString(), colorMask: textColor);
         PositionToRight(imgVoteDown, lblVoteDown, spacing: GuiSpacing / 5);
         parent.Controls.Add(lblVoteDown);
     }

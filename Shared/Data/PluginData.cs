@@ -29,21 +29,8 @@ public abstract class PluginData : IEquatable<PluginData>
 
     [XmlIgnore]
     public virtual PluginStatus Status { get; set; } = PluginStatus.None;
-    public virtual string StatusString
-    {
-        get
-        {
-            return Status switch
-            {
-                PluginStatus.Network => "Network!",
-                PluginStatus.Environment => "Host!",
-                PluginStatus.Updated => "Updated",
-                PluginStatus.Error => "Error!",
-                PluginStatus.Blocked => "Blocked!",
-                _ => "",
-            };
-        }
-    }
+    public virtual string StatusString => GetStatus().status;
+    public string StatusReason => GetStatus().reason;
 
     public virtual string Id { get; set; }
 
@@ -237,14 +224,7 @@ public abstract class PluginData : IEquatable<PluginData>
 
     internal virtual bool TryLoadAssembly(out Assembly a)
     {
-        if (!IsSupportedEnvironment())
-        {
-            Status = PluginStatus.Environment;
-            a = null;
-            return false;
-        }
-
-        if (Status == PluginStatus.Error)
+        if (!IsSupportedEnvironment() || Status == PluginStatus.Error)
         {
             a = null;
             return false;
@@ -306,15 +286,50 @@ public abstract class PluginData : IEquatable<PluginData>
         }
     }
 
-    public bool IsSupportedEnvironment()
+    public bool IsSupportedEnvironment() => GetStatus().supported;
+
+    public string GetTooltip()
     {
-        if (!Tools.IsSupportedEnvironment(Runtimes, Platforms))
-            return false;
+        if (StatusReason is string reason)
+            return reason;
 
-        if (this is SourcePlugin { DotNetBuild: not null })
-            return DotNetBuild.IsAvailable;
+        string tip = FriendlyName;
+        if (!string.IsNullOrWhiteSpace(Tooltip))
+            tip += "\n" + Tooltip;
 
-        return true;
+        return tip;
+    }
+
+    private (string status, string reason, bool supported) GetStatus()
+    {
+        if (!Tools.IsSupportedValue(Platforms, Tools.Platform))
+            return ("Platform", Requires(Platforms, Tools.Platform), false);
+
+        if (!Tools.IsSupportedValue(Runtimes, Tools.Runtime))
+            return ("Runtime", Requires(Runtimes, Tools.Runtime), false);
+
+        if (this is SourcePlugin { DotNetBuild: not null } && !DotNetBuild.IsAvailable)
+            return ("SDK", "Requires the .NET SDK", false);
+
+        if (Status == PluginStatus.Network)
+            return ("Network!", "Network request failed.\nSee info.log.", true);
+
+        if (Status == PluginStatus.Updated)
+            return ("Updated", "The plugin was updated", true);
+
+        if (Status == PluginStatus.Error)
+            return ("Error!", "Plugin error.\nSee info.log for details.", true);
+
+        if (Status == PluginStatus.Blocked)
+            return ("Blocked!", "The plugin was blocked from loading", true);
+
+        return ("", null, true);
+
+        static string Requires(string values, string current)
+        {
+            string required = string.Join(" or ", Tools.GetSupportedValues(values));
+            return $"Requires {required}.\nYou are running {current}.";
+        }
     }
 
     public override bool Equals(object obj)

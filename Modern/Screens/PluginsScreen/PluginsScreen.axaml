@@ -122,6 +122,7 @@
 									</Grid.ColumnDefinitions>
 									<TextBlock Grid.Column="0" 
 												Margin="8,8,0,8"
+												Opacity="{Binding RowOpacity}"
 												FontWeight="Normal"
 												Classes="PluginText">
 										<Run Text="{Binding FriendlyName}"/>
@@ -136,10 +137,12 @@
 									<TextBlock Text="{Binding VersionString}" 
 												 Grid.Column="2" 
 												 Margin="0,8,0,8" 
+												 Opacity="{Binding RowOpacity}"
 												 FontWeight="Normal"
 												 Classes="PluginText"/>
 									<CheckBox IsChecked="{Binding DraftEnabled}" 
 												Grid.Column="3" 
+												IsEnabled="{Binding CanToggle}"
 												Margin="16,8,0,8"/>
 								</Grid>
 							</DataTemplate>

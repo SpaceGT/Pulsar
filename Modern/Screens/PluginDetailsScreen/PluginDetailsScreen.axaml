@@ -64,6 +64,7 @@
                 <CheckBox Name="PluginEnabledCheckbox" 
 						  VerticalAlignment="Top" 
 						  HorizontalAlignment="Right" 
+						  IsEnabled="{Binding Plugin.CanToggle}"
 						  IsChecked="{Binding Plugin.DraftEnabled}"
 						  Grid.Row="0"/>
 				<TextBlock Name="UsersText" 

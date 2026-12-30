@@ -556,19 +556,25 @@ internal class MainPluginMenu(ConfigManager configManager)
 
     private void AddRow(MyGuiControlTable list, PluginData plugin)
     {
-        var tip = plugin.FriendlyName;
-        if (!string.IsNullOrWhiteSpace(plugin.Tooltip))
-            tip += "\n" + plugin.Tooltip;
+        bool supported = plugin.IsSupportedEnvironment();
+        bool safeMode = ConfigManager.Instance.SafeMode;
+        string tip = safeMode && supported ? "Safe mode is active" : plugin.GetTooltip();
+
+        Color? color = null;
+        if (safeMode || !supported)
+            color = new(MyGuiConstants.DISABLED_CONTROL_COLOR_MASK_MULTIPLIER);
 
         var row = new MyGuiControlTable.Row(plugin);
-        row.AddCell(new MyGuiControlTable.Cell(plugin.FriendlyName, toolTip: tip));
+        row.AddCell(
+            new MyGuiControlTable.Cell(plugin.FriendlyName, toolTip: tip, textColor: color)
+        );
 
         if (plugin is not ModPlugin)
         {
             string version = plugin.Version?.ToString() ?? "N/A";
 
             row.AddCell(new MyGuiControlTable.Cell(plugin.StatusString, toolTip: tip));
-            row.AddCell(new MyGuiControlTable.Cell(version, toolTip: tip));
+            row.AddCell(new MyGuiControlTable.Cell(version, toolTip: tip, textColor: color));
         }
 
         AddEnabledRow(list, row);
@@ -591,7 +597,7 @@ internal class MainPluginMenu(ConfigManager configManager)
 
     private static void AddWorldModsRow(MyGuiControlTable list)
     {
-        string tip = "Mods supplied by the world or server. Move to change their priority.";
+        string tip = "Mods supplied by the world or server.\nMove to change their priority.";
 
         var row = new MyGuiControlTable.Row();
         row.AddCell(new MyGuiControlTable.Cell("World Mods", toolTip: tip));

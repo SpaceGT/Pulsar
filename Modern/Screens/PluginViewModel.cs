@@ -18,6 +18,8 @@ namespace Pulsar.Modern.Screens;
 
 internal partial class PluginViewModel : AttachedViewModel
 {
+    private const double DimmedOpacity = 0.6;
+
     public PluginData PluginData { get; private set; }
 
     public string SourceString => PluginData.Source;
@@ -44,6 +46,9 @@ internal partial class PluginViewModel : AttachedViewModel
     {
         get
         {
+            if (!IsSupportedEnvironment)
+                return PluginData.StatusReason;
+
             if (!string.IsNullOrEmpty(PluginData.Tooltip))
                 return PluginData.Tooltip;
 
@@ -57,12 +62,10 @@ internal partial class PluginViewModel : AttachedViewModel
     {
         get
         {
-            var tip = FriendlyName;
+            if (ConfigManager.Instance.SafeMode && PluginData?.IsSupportedEnvironment() == true)
+                return "Safe mode is active";
 
-            if (!string.IsNullOrWhiteSpace(PluginData?.Tooltip))
-                tip += "\n" + PluginData.Tooltip;
-
-            return tip;
+            return missing?.Id ?? PluginData.GetTooltip();
         }
     }
     public int Players => PluginStat.Players;
@@ -107,6 +110,7 @@ internal partial class PluginViewModel : AttachedViewModel
             PluginData.UpdateProfile(draft, value);
 
             OnPropertyChanged(nameof(DraftEnabled));
+            OnPropertyChanged(nameof(CanToggle));
             OnPropertyChanged(nameof(FriendlyName));
             OnPropertyChanged(nameof(ToolTip));
             OnPropertyChanged(nameof(Author));
@@ -138,6 +142,9 @@ internal partial class PluginViewModel : AttachedViewModel
 
     public bool IsHidden => PluginData.Hidden;
     public bool IsSupportedEnvironment => PluginData.IsSupportedEnvironment();
+    public bool CanToggle => PluginData is null || IsSupportedEnvironment || DraftEnabled;
+    public double CardOpacity => PluginData?.IsSupportedEnvironment() == false ? DimmedOpacity : 1;
+    public double RowOpacity => ConfigManager.Instance.SafeMode ? DimmedOpacity : CardOpacity;
 
     [Notify]
     [NotifyAlso(nameof(Players))]

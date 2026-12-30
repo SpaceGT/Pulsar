@@ -72,8 +72,8 @@ internal partial class AddPluginScreenViewModel : ScreenViewModel
 
         Mods = mods;
 
-        this.plugins = [.. plugins.Where(x => x.IsSupportedEnvironment)];
-        Plugins = new([.. this.plugins.Where(x => !x.IsHidden)]);
+        this.plugins = plugins;
+        Plugins = [];
         OnScreenClose = onScreenClose;
 
         PropertyChanged += OnViewModelPropertyChanged;
@@ -153,10 +153,19 @@ internal partial class AddPluginScreenViewModel : ScreenViewModel
                 break;
         }
 
+        var visible = plugins.Where(x => !x.IsHidden);
         Plugins.Clear();
 
-        Plugins.AddRange(plugins.Where(x => x.IsHidden && x.PluginData.MatchName(filter)));
-        Plugins.AddRange(plugins.Where(x => !x.IsHidden));
+        if (string.IsNullOrWhiteSpace(filter))
+        {
+            Plugins.AddRange(visible.Where(x => x.IsSupportedEnvironment));
+            Plugins.AddRange(visible.Where(x => !x.IsSupportedEnvironment));
+        }
+        else
+        {
+            Plugins.AddRange(plugins.Where(x => x.IsHidden && x.PluginData.MatchName(filter)));
+            Plugins.AddRange(visible);
+        }
     }
 
     private void SortPluginsBySearch()
