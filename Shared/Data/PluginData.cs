@@ -52,7 +52,17 @@ public abstract class PluginData : IEquatable<PluginData>
 
     [XmlArray]
     [XmlArrayItem("Id")]
-    public string[] DependencyIds { get; set; }
+    public string[] Requires { get; set; }
+
+    [XmlArray]
+    [XmlArrayItem("Id")]
+    public string[] DependencyIds
+    {
+        get => Requires;
+        set => Requires ??= value;
+    }
+
+    public bool ShouldSerializeDependencyIds() => false;
 
     [XmlElement("Asset")]
     public PluginAsset[] Assets { get; set; }
@@ -104,7 +114,7 @@ public abstract class PluginData : IEquatable<PluginData>
             Description = plugin.Description;
             Runtimes = plugin.Runtimes ?? Runtimes;
             Platforms = plugin.Platforms ?? Platforms;
-            DependencyIds = plugin.DependencyIds;
+            Requires = plugin.Requires;
             Assets = plugin.Assets;
 
             if (plugin is SourcePlugin source)

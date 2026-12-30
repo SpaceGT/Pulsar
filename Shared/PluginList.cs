@@ -146,7 +146,7 @@ public class PluginList : IEnumerable<PluginData>
     {
         foreach (PluginData plugin in Plugins.Values)
         {
-            if (plugin.DependencyIds is null)
+            if (plugin.Requires is null)
                 continue;
 
             Dictionary<string, PluginData> dependencies = new() { { plugin.Id, plugin } };
@@ -157,10 +157,10 @@ public class PluginList : IEnumerable<PluginData>
             {
                 PluginData temp = toProcess.Pop();
 
-                if (temp.DependencyIds is null)
+                if (temp.Requires is null)
                     continue;
 
-                foreach (string id in temp.DependencyIds)
+                foreach (string id in temp.Requires)
                 {
                     if (
                         !dependencies.ContainsKey(id)

@@ -129,7 +129,7 @@ public class Loader
             return false;
         }
 
-        foreach (string id in data.DependencyIds ?? [])
+        foreach (string id in data.Requires ?? [])
         {
             if (string.IsNullOrWhiteSpace(id))
                 continue;
