@@ -2,13 +2,14 @@
 using System.Text;
 using Pulsar.Shared.Config;
 using Sandbox.Graphics.GUI;
+using VRage.Game;
 using VRage.Utils;
 using VRageMath;
 
 namespace Pulsar.Legacy.Screens.Sources;
 
 internal class SourcesWarningMenu(SourcesConfig config, Action<bool> onClose)
-    : PluginScreen(size: new Vector2(0.5f, 0.4f))
+    : PluginScreen(size: new Vector2(0.5f, 0.32f))
 {
     private readonly Action<bool> CloseFunc = onClose;
 
@@ -17,14 +18,6 @@ internal class SourcesWarningMenu(SourcesConfig config, Action<bool> onClose)
 
     private MyGuiControlButton CancelButton;
     private MyGuiControlButton ContinueButton;
-
-    private static readonly StringBuilder Text = new(
-        "You may modify the sources used when searching for plugins.\n"
-            + "Please note plugins can execute arbitrary code.\n"
-            + "(Adding unknown sources is a SECURITY RISK!)\n\n"
-            + "Please make sure you trust the source before proceeding.\n"
-            + "Do you want to continue?"
-    );
 
     public override string GetFriendlyName()
     {
@@ -35,7 +28,7 @@ internal class SourcesWarningMenu(SourcesConfig config, Action<bool> onClose)
     {
         base.RecreateControls(constructor);
 
-        MyGuiControlLabel caption = AddCaption("External Sources Warning", captionScale: 1.2f);
+        MyGuiControlLabel caption = AddCaption("External Sources", captionScale: 1.2f);
         AddBarBelow(caption);
 
         Vector2 bottomMid = new(0, m_size.Value.Y / 2);
@@ -62,13 +55,18 @@ internal class SourcesWarningMenu(SourcesConfig config, Action<bool> onClose)
 
         MyGuiControlMultilineText text = new()
         {
-            Text = Text,
-            Size = new Vector2(m_size.Value.X, 0.5f * m_size.Value.Y),
+            Size = new Vector2(m_size.Value.X, 0.4f * m_size.Value.Y),
             Position = new Vector2(0, caption.Position.Y + 0.5f * caption.Size.Y),
             TextAlign = MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP,
             OriginAlign = MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP,
         };
 
+        text.AppendText("Plugins can execute ");
+        text.AppendText("arbitrary code", MyFontEnum.White, 0.8f, Vector4.One);
+        text.AppendText(" on your computer.");
+        text.AppendLine();
+        text.AppendText("Only add sources ");
+        text.AppendText("you trust!", MyFontEnum.White, 0.8f, Vector4.One);
         Controls.Add(text);
 
         MyGuiControlCheckbox checkbox = new(
