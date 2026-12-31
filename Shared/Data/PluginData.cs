@@ -34,7 +34,11 @@ public abstract class PluginData : IEquatable<PluginData>
 
     public virtual string Id { get; set; }
 
-    public string FriendlyName { get; set; } = "Unknown";
+    public string FriendlyName
+    {
+        get => string.IsNullOrWhiteSpace(field) ? Id : field;
+        set;
+    }
 
     public bool Hidden { get; set; } = false;
 
@@ -82,7 +86,7 @@ public abstract class PluginData : IEquatable<PluginData>
     private protected static string GetPluginDirectory(string id, string friendlyName)
     {
         string hash = Tools.GetStringHash(id).Substring(0, 8);
-        string name = new((friendlyName ?? "").Where(char.IsLetterOrDigit).Take(32).ToArray());
+        string name = new(friendlyName.Where(char.IsLetterOrDigit).Take(32).ToArray());
         string folder = name.Length == 0 ? hash : $"{name}-{hash}";
         return Path.Combine(CacheDirectory, folder);
     }
@@ -366,15 +370,7 @@ public abstract class PluginData : IEquatable<PluginData>
         return !(left == right);
     }
 
-    public override string ToString()
-    {
-        bool hasName =
-            !string.IsNullOrWhiteSpace(FriendlyName)
-            && FriendlyName != "Unknown"
-            && FriendlyName != Id;
-
-        return hasName ? $"{FriendlyName} ({Id})" : Id;
-    }
+    public override string ToString() => FriendlyName == Id ? Id : $"{FriendlyName} ({Id})";
 
     public void Error(string msg = null)
     {

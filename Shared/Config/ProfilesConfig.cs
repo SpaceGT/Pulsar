@@ -109,7 +109,7 @@ public class ProfilesConfig(string folderPath)
         {
             string id = (string)entry.Attribute("Id");
             string name = plugins[id].FirstOrDefault()?.FriendlyName;
-            if (string.IsNullOrWhiteSpace(name) || name == "Unknown" || name == id)
+            if (name is null || name == id)
                 continue;
 
             name = name.Replace('\r', ' ').Replace('\n', ' ');

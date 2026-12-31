@@ -22,7 +22,6 @@ public class FolderPlugin : SourcePlugin
         Id = new DirectoryInfo(folder).Name;
         Folder = folder;
         Status = PluginStatus.None;
-        FriendlyName = Id;
 
         if (file is not null)
             ReadDataFile(Path.Combine(Folder, file), LoadDescriptor);

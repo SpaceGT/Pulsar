@@ -518,7 +518,7 @@ public class PluginList : IEnumerable<PluginData>
             GitPlugin data;
 
             if (string.IsNullOrEmpty(source.File))
-                data = new() { Id = source.Name, FriendlyName = source.Name };
+                data = new() { Id = source.Name };
             else
             {
                 if (commit.Tree[source.File.TrimStart('/')]?.Target is not Blob file)

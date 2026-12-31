@@ -121,7 +121,8 @@ public class PrebuiltPlugin : PluginData
 
         // Cache path coupled to PluginList.AddRemotePrebuilt
         string id = Tools.GetStringHash(source.Url);
-        return PluginCache.GetLastCheck(GetPluginDirectory(id, source.Name));
+        string name = string.IsNullOrWhiteSpace(source.Name) ? id : source.Name;
+        return PluginCache.GetLastCheck(GetPluginDirectory(id, name));
     }
 
     private static Uri GetUrl(string url)
