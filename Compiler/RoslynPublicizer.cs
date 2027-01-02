@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Newtonsoft.Json;
 using Pulsar.Protocol.Compiler;
 
 namespace Pulsar.Compiler;
@@ -12,6 +13,8 @@ internal static class RoslynPublicizer
 {
     private const string AttributeName =
         "System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute";
+
+    private static readonly Dictionary<(string, string), MetadataReference> cache = [];
 
     public static CSharpCompilation Apply(CSharpCompilation compilation, CompileRequest request)
     {
@@ -43,9 +46,18 @@ internal static class RoslynPublicizer
             if (!includes.Contains(name) && !attributes.Contains(name))
                 continue;
 
-            Publicizer publicizer = new(includes[name], excludes[name]);
-            if (!publicizer.TryPublicize(references[i], resolver, out MetadataReference reference))
-                continue;
+            string path = ((PortableExecutableReference)references[i]).FilePath;
+            var rules = new { Includes = includes[name], Excludes = excludes[name] };
+            var key = (path, JsonConvert.SerializeObject(rules));
+
+            if (!cache.TryGetValue(key, out MetadataReference reference))
+            {
+                Publicizer publicizer = new(rules.Includes, rules.Excludes);
+                if (!publicizer.TryPublicize(path, resolver, out reference))
+                    continue;
+
+                cache.Add(key, reference);
+            }
 
             references[i] = reference;
 

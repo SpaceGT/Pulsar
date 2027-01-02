@@ -43,17 +43,12 @@ internal sealed class Publicizer
         }
     }
 
-    public bool TryPublicize(
-        MetadataReference reference,
-        IAssemblyResolver resolver,
-        out MetadataReference result
-    )
+    public bool TryPublicize(string path, IAssemblyResolver resolver, out MetadataReference result)
     {
         result = null;
         if (assemblyRule is null && included.Count == 0)
             return false;
 
-        string path = ((PortableExecutableReference)reference).FilePath;
         var reader = new ReaderParameters { AssemblyResolver = resolver };
         using var definition = AssemblyDefinition.ReadAssembly(path, reader);
 
