@@ -1,41 +1,38 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Keen.VRage.UI.Shared.Controls.BeveledBorder;assembly=VRage.UI.Shared"
              x:Class="Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen.AddSourceScreen"
 			 xmlns:vm="using:Pulsar.Modern.Screens.SourcesScreen.AddSourceScreen"
 			 x:DataType="vm:AddSourceScreenViewModel"
 			 x:CompileBindings="True">
-	<Grid Width="649" RowDefinitions="Auto" VerticalAlignment="Center">
-		<Border Background="rgba(37,47,53,0.627)"
-			BorderBrush="rgba(66,77,99,0.627)"
-			BorderThickness="1.5" >
-			<Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="30">
-				<Grid Grid.Row="0">
-					<TextBlock HorizontalAlignment="Center"
-						   FontSize="30"
-						   FontWeight="Normal"
-						   Foreground="White"
-						   Name="TitleText"
-						   Text="{Binding Title}"/>
-					<Button Name="CornerCancelButton"  
-							Width="40" 
-							Height="40" 
-							HorizontalAlignment="Right" 
-							HorizontalContentAlignment="Center" 
-							VerticalContentAlignment="Center"
-							FontSize="40"
-							Command="{Binding Cancel}">
-						<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
-					</Button>
-				</Grid>
-				<Separator Grid.Row="1" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
-				<StackPanel Grid.Row="2" Name="ControlsPanel"/>
-				<Separator Grid.Row="3" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
-				<StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
-					<Button Name="CancelButton" Width="264" Height="55" Command="{Binding Cancel}">Cancel</Button>
-					<Button Name="AddButton" Width="264" Height="55" Margin="26,0,0,0" Command="{Binding ConfirmAdd}">Add</Button>
-				</StackPanel>
-			</Grid>
-		</Border>
-	</Grid>
+	<ui:BeveledBorder Background="{StaticResource Border-Background}"
+					  BorderBrush="{StaticResource Decorative-Border-Brush}"
+					  BorderThickness="2"
+					  Bevel="5"
+					  Width="760"
+					  MinHeight="330"
+					  VerticalAlignment="Center">
+		<StackPanel Margin="{StaticResource Margin-Extra-Large}">
+			<TextBlock Name="TitleText"
+					   Classes="DialogHeader"
+					   TextAlignment="Center"
+					   Text="{Binding Title}"/>
+			<StackPanel Grid.Row="2"
+						Name="ControlsPanel"
+						Margin="{StaticResource Margin-Large}"/>
+			<StackPanel Orientation="Horizontal"
+						HorizontalAlignment="Center"
+						Margin="0,16,0,0"
+						Spacing="{StaticResource Spacing-DialogLarge}">
+				<Button Name="CancelButton"
+						Classes="Menu"
+						Width="210"
+						Command="{Binding Cancel}">Cancel</Button>
+				<Button Name="AddButton"
+						Classes="Menu"
+						Width="210"
+						Command="{Binding ConfirmAdd}">Add</Button>
+			</StackPanel>
+		</StackPanel>
+	</ui:BeveledBorder>
 </UserControl>
-

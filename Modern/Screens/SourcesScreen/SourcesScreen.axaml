@@ -2,361 +2,442 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Pulsar.Modern.Screens.SourcesScreen.SourcesScreen"
 			 xmlns:vm="using:Pulsar.Modern.Screens.SourcesScreen"
+			 xmlns:ui="clr-namespace:Keen.VRage.UI.Shared.Controls.BeveledBorder;assembly=VRage.UI.Shared"
+			 xmlns:controls="clr-namespace:Keen.Game2.Client.UI.Library.Controls;assembly=Game2.Client"
 			 x:DataType="vm:SourcesScreenViewModel"
 			 x:CompileBindings="True">
-    <Border Background="rgba(37,47,53,0.627)"
-			BorderBrush="rgba(66,77,99,0.627)"
-			BorderThickness="1.5" 
-			Width="1415" 
-			Height="950">
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="30">
-			<Grid.Styles>
-				<Style Selector="ListBox.SourceList ListBoxItem">
-					<Setter Property="Padding" Value="0"/>
-					<Setter Property="Margin" Value="0"/>
-					<Setter Property="BorderThickness" Value="0"/>
-					<Setter Property="Background" Value="#00000000"/>
-					<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-				</Style>
-				<Style Selector="ListBox.SourceList ListBoxItem /template/ ContentPresenter">
-					<Setter Property="Background" Value="#00000000"/>
-				</Style>
-				<Style Selector="ListBox.SourceList ListBoxItem TextBlock.PluginText">
-					<Setter Property="Foreground" Value="White"/>
-				</Style>
-				<Style Selector="ListBox.SourceList ListBoxItem Grid.SourceItemRow">
-					<Setter Property="Background" Value="#00000000"/>
-				</Style>
-				<Style Selector="ListBox.SourceList ListBoxItem:pointerover Grid.SourceItemRow">
-					<Setter Property="Background" Value="#3C4C52"/>
-				</Style>
-				<Style Selector="ListBox.SourceList ListBoxItem:selected Grid.SourceItemRow">
-					<Setter Property="Background" Value="#8EBCCE"/>
-				</Style>
-				<Style Selector="ListBox.SourceList ListBoxItem:selected TextBlock.PluginText">
-					<Setter Property="Foreground" Value="Black"/>
-				</Style>
-			</Grid.Styles>
-			<Grid Grid.Row="0">
-				<TextBlock HorizontalAlignment="Center"
-					   FontSize="25"
-					   FontWeight="Normal"
-					   Foreground="White"
+	<!-- Full-screen layout modelled on the native Load Game panels. -->
+	<Grid ColumnDefinitions="*,1920,*"
+		  RowDefinitions="*,1080,*">
+		<controls:ScreenBackground Grid.Row="0"
+								   Grid.Column="0"
+								   Grid.RowSpan="3"
+								   Grid.ColumnSpan="3"/>
+		<Canvas Grid.Row="1"
+				Grid.Column="1">
+			<Image Stretch="UniformToFill"
+				   Width="2233"
+				   Height="243"
+				   Canvas.Left="-80"
+				   Canvas.Top="-22"
+				   Source="{DynamicResource MenuAvaloniaConfiguration_ScreenOrnament}"/>
+			<Image Stretch="UniformToFill"
+				   Width="350"
+				   Height="66"
+				   Canvas.Left="-10"
+				   Canvas.Bottom="25"
+				   Source="{DynamicResource MenuAvaloniaConfiguration_TabOrnamentB}"/>
+			<Rectangle Canvas.Top="90"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush-Light}"/>
+			<Rectangle Canvas.Top="110"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush-Lightest}"/>
+			<Rectangle Canvas.Top="130"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush}"/>
+			<Rectangle Canvas.Left="-1"
+					   Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="30"
+					   Height="900"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Left}"/>
+			<Rectangle Canvas.Right="-1"
+					   Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="30"
+					   Height="900"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Right}"/>
+			<Rectangle Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="1920"
+					   Height="30"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Top}"/>
+			<Rectangle Canvas.Bottom="90"
+					   Opacity="0.25"
+					   Width="1920"
+					   Height="30"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Bottom}"/>
+			<Rectangle Canvas.Bottom="90"
+					   Height="2"
+					   Width="1920"
+					   Fill="{StaticResource Decoration-Brush-Lightest}"/>
+			<Rectangle Canvas.Bottom="80"
+					   Height="2"
+					   Width="1920"
+					   Fill="{StaticResource Decoration-Brush}"/>
+			<Path Canvas.Bottom="0"
+				  Stroke="{StaticResource Decoration-Brush-Lightest}"
+				  Data="{StaticResource LineOrnamentTopLeftBottomRight}"
+				  StrokeThickness="1"/>
+			<Path Canvas.Bottom="0"
+				  Canvas.Left="10"
+				  Stroke="{StaticResource Decoration-Brush-Lightest}"
+				  Data="{StaticResource LineOrnamentTopLeftBottomRight}"
+				  StrokeThickness="1"/>
+			<TextBlock Name="TitleText"
+					   Classes="Header"
+					   Canvas.Top="10"
+					   Canvas.Left="80"
+					   HorizontalAlignment="Left"
+					   VerticalAlignment="Center"
 					   Text="Sources"/>
-				<Button Name="CornerCancelButton"
-						Width="40" 
-						Height="40" 
-						HorizontalAlignment="Right" 
-						HorizontalContentAlignment="Center" 
-						VerticalContentAlignment="Center"
-						FontSize="40"
-						Command="{Binding Cancel}">
-					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
-				</Button>
+
+			<Grid Canvas.Left="58"
+				  Canvas.Top="150"
+				  Width="1806"
+				  Height="790"
+				  ColumnDefinitions="*,*,*">
+				<Grid.Styles>
+					<Style Selector="ListBox.LoadMenuList ListBoxItem">
+						<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+					</Style>
+					<!-- The checked box is orange, same as the selected row, so darken it there. The check mark stays white. -->
+					<Style Selector="ListBox.LoadMenuList ListBoxItem:selected CheckBox:checked /template/ ui|BeveledBorder">
+						<Setter Property="Background" Value="Black"/>
+						<Setter Property="BorderBrush" Value="Black"/>
+					</Style>
+				</Grid.Styles>
+				<Grid Grid.Column="0">
+					<ui:BeveledBorder Classes="PrimaryPanel"/>
+					<ui:BeveledBorder Classes="PrimaryBorder"
+									  ClampDirection="None">
+						<DockPanel>
+							<StackPanel DockPanel.Dock="Top"
+										Spacing="{StaticResource Spacing-Tiny}"
+										Margin="16,8,16,8">
+								<TextBlock Height="33"
+										   HorizontalAlignment="Center"
+										   VerticalAlignment="Bottom"
+										   Foreground="{StaticResource HighContrast}"
+										   FontWeight="Normal"
+										   FontSize="{StaticResource Text-Size-Medium}"
+										   Text="Hubs"/>
+								<Rectangle Fill="{StaticResource Primary}"
+										   Height="1"/>
+							</StackPanel>
+							<Grid DockPanel.Dock="Bottom"
+								  Margin="8,8,8,8"
+								  ColumnDefinitions="*,Auto">
+								<ComboBox Name="HubType"
+										  Grid.Column="0"
+										  Classes="Bevelled"
+										  HorizontalAlignment="Stretch"
+										  Margin="0,0,8,0"
+										  ItemsSource="{Binding HubTypes}"
+										  SelectedIndex="{Binding SelectedHubTypeIndex, Mode=TwoWay}"/>
+								<Button Name="AddHubButton"
+										Grid.Column="1"
+										Classes="FixedSize PanelAction"
+										ToolTip.Tip="{Binding AddHubTooltip}"
+										Command="{Binding AddSelectedHub}">
+									<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
+								</Button>
+							</Grid>
+							<Grid>
+								<ListBox Name="HubsList"
+										 Classes="LoadMenuList"
+										 HorizontalAlignment="Stretch"
+										 VerticalAlignment="Stretch"
+										 Background="#00FFFFFF"
+										 BorderBrush="#00FFFFFF"
+										 Padding="{StaticResource Padding-Extra-Small-Vertical}"
+										 Margin="{StaticResource Margin-Medium}"
+										 ItemsSource="{Binding HubSources}"
+										 SelectedItem="{Binding SelectedHub, Mode=TwoWay}">
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="vm:SourceViewModel">
+											<Panel Margin="0,0,4,0"
+												   Background="#00FFFFFF"
+												   Name="HubItem"
+												   PointerPressed="SourceItem_PointerPressed">
+												<Grid RowDefinitions="36,36"
+													  ColumnDefinitions="*,Auto">
+													<StackPanel Grid.Row="0"
+																Grid.Column="0"
+																Orientation="Horizontal">
+												<Image Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
+													   Width="24"
+													   Height="24"
+													   IsVisible="{Binding IsTrusted}"
+													   VerticalAlignment="Center"
+													   Margin="0,0,8,0"/>
+														<TextBlock Classes="SubTitle Bright"
+																   VerticalAlignment="Center"
+																   FontWeight="Normal"
+																   TextTrimming="CharacterEllipsis"
+																   Text="{Binding Name}"/>
+													</StackPanel>
+												<TextBlock Grid.Row="1"
+														   Classes="Bright"
+														   VerticalAlignment="Center"
+														   Margin="0,0,8,0"
+														   Text="{Binding LastCheckedText}"/>
+													<CheckBox Name="HubItemCheckbox"
+															  Grid.Row="0"
+															  Grid.RowSpan="2"
+															  Grid.Column="1"
+															  VerticalAlignment="Center"
+															  Margin="0,0,8,0"
+															  IsChecked="{Binding IsEnabled}"/>
+												</Grid>
+											</Panel>
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+								<TextBlock Text="Add sources with the buttons below"
+										   Classes="Bright"
+										   FontWeight="Normal"
+										   HorizontalAlignment="Center"
+										   VerticalAlignment="Center"
+										   TextAlignment="Center"
+										   IsVisible="{Binding HubSourcesEmpty}"/>
+							</Grid>
+						</DockPanel>
+					</ui:BeveledBorder>
+				</Grid>
+				<Grid Grid.Column="1"
+				  Margin="10,0,0,0">
+					<ui:BeveledBorder Classes="PrimaryPanel"/>
+					<ui:BeveledBorder Classes="PrimaryBorder"
+									  ClampDirection="None">
+						<DockPanel>
+							<StackPanel DockPanel.Dock="Top"
+										Spacing="{StaticResource Spacing-Tiny}"
+										Margin="16,8,16,8">
+								<TextBlock Height="33"
+										   HorizontalAlignment="Center"
+										   VerticalAlignment="Bottom"
+										   Foreground="{StaticResource HighContrast}"
+										   FontWeight="Normal"
+										   FontSize="{StaticResource Text-Size-Medium}"
+										   Text="Plugins"/>
+								<Rectangle Fill="{StaticResource Primary}"
+										   Height="1"/>
+							</StackPanel>
+							<Grid DockPanel.Dock="Bottom"
+								  Margin="8,8,8,8"
+								  ColumnDefinitions="*,Auto">
+								<ComboBox Name="PluginType"
+										  Grid.Column="0"
+										  Classes="Bevelled"
+										  HorizontalAlignment="Stretch"
+										  Margin="0,0,8,0"
+										  ItemsSource="{Binding PluginTypes}"
+										  SelectedIndex="{Binding SelectedPluginTypeIndex, Mode=TwoWay}"/>
+								<Button Name="AddPluginButton"
+										Grid.Column="1"
+										Classes="FixedSize PanelAction"
+										ToolTip.Tip="{Binding AddPluginTypeTooltip}"
+										Command="{Binding AddSelectedPlugin}">
+									<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
+								</Button>
+							</Grid>
+							<Grid>
+								<ListBox Name="PluginsSourceList"
+										 Classes="LoadMenuList"
+										 HorizontalAlignment="Stretch"
+										 VerticalAlignment="Stretch"
+										 Background="#00FFFFFF"
+										 BorderBrush="#00FFFFFF"
+										 Padding="{StaticResource Padding-Extra-Small-Vertical}"
+										 Margin="{StaticResource Margin-Medium}"
+										 ItemsSource="{Binding PluginSources}"
+										 SelectedItem="{Binding SelectedPluginSource, Mode=TwoWay}">
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="vm:SourceViewModel">
+											<Panel Margin="0,0,4,0"
+												   Background="#00FFFFFF"
+												   Name="PluginSourceItem"
+												   PointerPressed="SourceItem_PointerPressed">
+												<Grid RowDefinitions="36,36"
+													  ColumnDefinitions="*,Auto">
+													<StackPanel Grid.Row="0"
+																Grid.Column="0"
+																Orientation="Horizontal">
+												<Image Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
+													   Width="24"
+													   Height="24"
+													   IsVisible="{Binding IsTrusted}"
+													   VerticalAlignment="Center"
+													   Margin="0,0,8,0"/>
+														<TextBlock Classes="SubTitle Bright"
+																   VerticalAlignment="Center"
+																   FontWeight="Normal"
+																   TextTrimming="CharacterEllipsis"
+																   Text="{Binding Name}"/>
+													</StackPanel>
+												<TextBlock Grid.Row="1"
+														   Classes="Bright"
+														   VerticalAlignment="Center"
+														   Margin="0,0,8,0"
+														   Text="{Binding LastCheckedText}"/>
+													<CheckBox Name="PluginSourceItemCheckBox"
+															  Grid.Row="0"
+															  Grid.RowSpan="2"
+															  Grid.Column="1"
+															  VerticalAlignment="Center"
+															  Margin="0,0,8,0"
+															  IsChecked="{Binding IsEnabled}"/>
+												</Grid>
+											</Panel>
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+								<TextBlock Text="Add sources with the buttons below"
+										   Classes="Bright"
+										   FontWeight="Normal"
+										   HorizontalAlignment="Center"
+										   VerticalAlignment="Center"
+										   TextAlignment="Center"
+										   IsVisible="{Binding PluginSourcesEmpty}"/>
+							</Grid>
+						</DockPanel>
+					</ui:BeveledBorder>
+				</Grid>
+				<Grid Grid.Column="2"
+				  Margin="10,0,0,0">
+					<ui:BeveledBorder Classes="PrimaryPanel"/>
+					<ui:BeveledBorder Classes="PrimaryBorder"
+									  ClampDirection="None">
+						<DockPanel>
+							<StackPanel DockPanel.Dock="Top"
+										Spacing="{StaticResource Spacing-Tiny}"
+										Margin="16,8,16,8">
+								<TextBlock Height="33"
+										   HorizontalAlignment="Center"
+										   VerticalAlignment="Bottom"
+										   Foreground="{StaticResource HighContrast}"
+										   FontWeight="Normal"
+										   FontSize="{StaticResource Text-Size-Medium}"
+										   Text="Mods"/>
+								<Rectangle Fill="{StaticResource Primary}"
+										   Height="1"/>
+							</StackPanel>
+							<Grid DockPanel.Dock="Bottom"
+								  Margin="8,8,8,8"
+								  ColumnDefinitions="*,Auto">
+								<Button Name="AddModSourceButton"
+										Grid.Column="1"
+										Classes="FixedSize PanelAction"
+										HorizontalAlignment="Right"
+										ToolTip.Tip="Add Workshop Mod"
+										Command="{Binding AddModSource}">
+									<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
+								</Button>
+							</Grid>
+							<Grid>
+								<ListBox Name="ModSourceList"
+										 Classes="LoadMenuList"
+										 HorizontalAlignment="Stretch"
+										 VerticalAlignment="Stretch"
+										 Background="#00FFFFFF"
+										 BorderBrush="#00FFFFFF"
+										 Padding="{StaticResource Padding-Extra-Small-Vertical}"
+										 Margin="{StaticResource Margin-Medium}"
+										 ItemsSource="{Binding ModSources}"
+										 SelectedItem="{Binding SelectedModSource, Mode=TwoWay}">
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="vm:SourceViewModel">
+											<Panel Margin="0,0,4,0"
+												   Background="#00FFFFFF"
+												   Name="ModItem"
+												   PointerPressed="SourceItem_PointerPressed">
+												<Grid RowDefinitions="36,36"
+													  ColumnDefinitions="*,Auto">
+													<StackPanel Grid.Row="0"
+																Grid.Column="0"
+																Orientation="Horizontal">
+
+														<TextBlock Classes="SubTitle Bright"
+																   VerticalAlignment="Center"
+																   FontWeight="Normal"
+																   TextTrimming="CharacterEllipsis"
+																   Text="{Binding Name}"/>
+													</StackPanel>
+												<TextBlock Grid.Row="1"
+														   Classes="Bright"
+														   VerticalAlignment="Center"
+														   Margin="0,0,8,0"
+														   Text="Workshop mod"/>
+													<CheckBox Name="ModSourceCheckbox"
+															  Grid.Row="0"
+															  Grid.RowSpan="2"
+															  Grid.Column="1"
+															  VerticalAlignment="Center"
+															  Margin="0,0,8,0"
+															  IsChecked="{Binding IsEnabled}"/>
+												</Grid>
+											</Panel>
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+								<TextBlock Text="Add sources with the buttons below"
+										   Classes="Bright"
+										   FontWeight="Normal"
+										   HorizontalAlignment="Center"
+										   VerticalAlignment="Center"
+										   TextAlignment="Center"
+										   IsVisible="{Binding ModSourcesEmpty}"/>
+							</Grid>
+						</DockPanel>
+					</ui:BeveledBorder>
+				</Grid>
 			</Grid>
-			<Separator Grid.Row="1" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
-			<Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto" Margin="0,16,0,0">
-				<StackPanel Grid.Column="0" HorizontalAlignment="Stretch">
-					<TextBlock Grid.Row="0"
-							   HorizontalAlignment="Center"
-							   FontSize="23"
-							   FontWeight="Normal"
-							   Foreground="White" 
-							   Text="Hubs"/>
-					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
-						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="280"/>
-							<ColumnDefinition Width="120"/>
-							<ColumnDefinition Width="78"/>
-						</Grid.ColumnDefinitions>
-						<TextBlock Grid.Column="0" 
-										 Margin="8,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Name"/>
-						<TextBlock Grid.Column="1" 
-										 Margin="0,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Last Check"/>
-						<TextBlock Grid.Column="3" Margin="0,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Enabled"/>
-					</Grid>
-					<ListBox Name="HubsList"
-							 Classes="SourceList"
-							 Background="rgba(41,54,62,0.627)"
-							 BorderThickness="0"
-							 Padding="0"
-							 Height="600"
-							 HorizontalAlignment="Stretch"
-							 ItemsSource="{Binding HubSources}"
-							 SelectedItem="{Binding SelectedHub, Mode=TwoWay}">
-						<ListBox.ItemTemplate>
-							<DataTemplate x:DataType="vm:SourceViewModel">
-								<Grid Margin="0,2"
-									  Classes="SourceItemRow"
-									  Name="HubItem"
-									  PointerPressed="SourceItem_PointerPressed">
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="280"/>
-										<ColumnDefinition Width="120"/>
-										<ColumnDefinition Width="Auto"/>
-									</Grid.ColumnDefinitions>
-									<StackPanel Orientation="Horizontal"
-												Grid.Column="0">
-										<Image 
-										   Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
-										   Width="30" 
-										   Height="30"
-										   IsVisible="{Binding IsTrusted}"
-										   Margin="8,0,0,0"/>
-										<TextBlock Margin="8,16,0,8"
-												   FontWeight="Normal"
-												   Classes="PluginText"
-												   Text="{Binding Name}"/>
-									</StackPanel>
-									<TextBlock Text="{Binding LastCheckedText}" 
-												 Grid.Column="1" 
-												 Margin="0,16,0,8" 
-												 FontWeight="Normal"
-												 Classes="PluginText"/>
-									<CheckBox Name="HubItemCheckbox" 
-												Grid.Column="2" 
-												Margin="16,8,0,8"
-												IsChecked="{Binding IsEnabled}"/>
-								</Grid>
-							</DataTemplate>
-						</ListBox.ItemTemplate>
-					</ListBox>
-					<StackPanel Orientation="Horizontal" 
-								 Grid.Column="3" 
-								 Margin="0,16,0,0" 
-								 HorizontalAlignment="Right">
-						<ComboBox Name="HubType"
-								  ItemsSource="{Binding HubTypes}"
-								  SelectedIndex="{Binding SelectedHubTypeIndex, Mode=TwoWay}"
-								  Width="260"
-								  Height="40"
-								  Margin="0,0,6,0"/>
-						<Button Name="AddHubButton"
-								  Width="30" 
-								  Height="30" 
-								  ToolTip.Tip="{Binding AddHubTooltip}"
-								  Command="{Binding AddSelectedHub}">
-							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
-						</Button>
-					</StackPanel>
-				</StackPanel>
-				<TextBlock Text="Add sources with the buttons below" 
-						   Grid.Column="0" 
-						   FontWeight="Normal"
-						   Foreground="White"
-						   HorizontalAlignment="Center"
-						   VerticalAlignment="Center"
-						   TextAlignment="Center"
-						   IsVisible="{Binding HubSourcesEmpty}"/>
-				<StackPanel Grid.Column="1" HorizontalAlignment="Stretch" Margin="16,0,0,0">
-					<TextBlock Grid.Row="0"
-							   HorizontalAlignment="Center"
-							   FontSize="23"
-							   FontWeight="Normal"
-							   Foreground="White" 
-							   Text="Plugins"/>
-					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
-						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="280"/>
-							<ColumnDefinition Width="120"/>
-							<ColumnDefinition Width="78"/>
-						</Grid.ColumnDefinitions>
-						<TextBlock Grid.Column="0" 
-										 Margin="8,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Name"/>
-						<TextBlock Grid.Column="1" 
-										 Margin="0,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Last Check"/>
-						<TextBlock Grid.Column="3" Margin="0,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Enabled"/>
-					</Grid>
-					<ListBox Name="PluginsSourceList"
-							 Classes="SourceList"
-							 Background="rgba(41,54,62,0.627)"
-							 BorderThickness="0"
-							 Padding="0"
-							 Height="600"
-							 HorizontalAlignment="Stretch"
-							 ItemsSource="{Binding PluginSources}"
-							 SelectedItem="{Binding SelectedPluginSource, Mode=TwoWay}">
-						<ListBox.ItemTemplate>
-							<DataTemplate x:DataType="vm:SourceViewModel">
-								<Grid Margin="0,2"
-									  Classes="SourceItemRow"
-									  Name="PluginSourceItem"
-									  PointerPressed="SourceItem_PointerPressed">
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="280"/>
-										<ColumnDefinition Width="120"/>
-										<ColumnDefinition Width="Auto"/>
-									</Grid.ColumnDefinitions>
-									<StackPanel Orientation="Horizontal"
-												Grid.Column="0">
-										<Image 
-										   Source="{DynamicResource BlueprintAvaloniaConfiguration_DownloadIcon}"
-										   Width="30" 
-										   Height="30"
-										   IsVisible="{Binding IsTrusted}"
-										   Margin="8,0,0,0"/>
-										<TextBlock Margin="8,16,0,8"
-												   FontWeight="Normal"
-												   Classes="PluginText"
-												   Text="{Binding Name}"/>
-									</StackPanel>
-									<TextBlock Text="{Binding LastCheckedText}" 
-												 Grid.Column="1" 
-												 Margin="0,16,0,8" 
-												 FontWeight="Normal"
-												 Classes="PluginText"/>
-									<CheckBox Name="PluginSourceItemCheckBox" 
-												Grid.Column="2" 
-												Margin="16,8,0,8"
-												IsChecked="{Binding IsEnabled}"/>
-								</Grid>
-							</DataTemplate>
-						</ListBox.ItemTemplate>
-					</ListBox>
-					<StackPanel Orientation="Horizontal" 
-								 Grid.Column="3" 
-								 Margin="0,16,0,0" 
-								 HorizontalAlignment="Right">
-						<ComboBox Name="PluginType"
-								  ItemsSource="{Binding PluginTypes}"
-								  SelectedIndex="{Binding SelectedPluginTypeIndex, Mode=TwoWay}"
-								  Width="260"
-								  Height="40"
-								  Margin="0,0,6,0"/>
-						<Button Name="AddPluginButton"
-								  Width="30"
-								  Height="30"
-								  ToolTip.Tip="{Binding AddPluginTypeTooltip}"
-								  Command="{Binding AddSelectedPlugin}">
-							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
-						</Button>
-					</StackPanel>
-				</StackPanel>
-				<TextBlock Text="Add sources with the buttons below" 
-						   Grid.Column="1" 
-						   FontWeight="Normal"
-						   Foreground="White"
-						   HorizontalAlignment="Center"
-						   VerticalAlignment="Center"
-						   TextAlignment="Center"
-						   IsVisible="{Binding PluginSourcesEmpty}"/>
-				<StackPanel Grid.Column="2" HorizontalAlignment="Stretch" Margin="16,0,0,0">
-					<TextBlock Grid.Row="0"
-							   HorizontalAlignment="Center"
-							   FontSize="23"
-							   FontWeight="Normal"
-							   Foreground="White" 
-							   Text="Mods"/>
-					<Grid Height="30" Background="rgba(60,76,82,0.784)" Margin="0,16,0,0">
-						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="280"/>
-							<ColumnDefinition Width="78"/>
-						</Grid.ColumnDefinitions>
-						<TextBlock Grid.Column="0" 
-										 Margin="8,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Name"/>
-						<TextBlock Grid.Column="3" Margin="0,8,0,0" 
-										 FontWeight="Normal"
-										 Foreground="White" 
-										 Text="Enabled"/>
-					</Grid>
-					<ListBox Name="ModSourceList"
-							 Classes="SourceList"
-							 Background="rgba(41,54,62,0.627)"
-							 BorderThickness="0"
-							 Padding="0"
-							 Height="600"
-							 HorizontalAlignment="Stretch"
-							 ItemsSource="{Binding ModSources}"
-							 SelectedItem="{Binding SelectedModSource, Mode=TwoWay}">
-						<ListBox.ItemTemplate>
-							<DataTemplate x:DataType="vm:SourceViewModel">
-								<Grid Margin="0,2"
-									  Classes="SourceItemRow"
-									  Name="ModItem"
-									  PointerPressed="SourceItem_PointerPressed">
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="280"/>
-										<ColumnDefinition Width="Auto"/>
-									</Grid.ColumnDefinitions>
-									<TextBlock Grid.Column="0" 
-												Margin="8,8,0,8"
-												FontWeight="Normal"
-												Classes="PluginText"
-												Text="{Binding Name}"/>
-									<CheckBox Name="ModSourceCheckbox" 
-												Grid.Column="3" 
-												Margin="16,8,0,8"
-												IsChecked="{Binding IsEnabled}"/>
-								</Grid>
-							</DataTemplate>
-						</ListBox.ItemTemplate>
-					</ListBox>
-					<StackPanel Orientation="Horizontal" 
-								 Grid.Column="3" 
-								 Margin="0,16,0,0" 
-								 HorizontalAlignment="Right">
-						<Button Name="AddModSourceButton"
-								  Width="30" 
-								  Height="30" 
-								  ToolTip.Tip="Add Workshop Mod"
-								  Command="{Binding AddModSource}">
-							<Image Source="{DynamicResource IconsConfiguration_PlusIcon}"/>
-						</Button>
-					</StackPanel>
-				</StackPanel>
-				<TextBlock Text="Add sources with the buttons below" 
-						   Grid.Column="2" 
-						   FontWeight="Normal"
-						   Foreground="White"
-						   HorizontalAlignment="Center"
-						   VerticalAlignment="Center"
-						   TextAlignment="Center"
-						   IsVisible="{Binding ModSourcesEmpty}"/>
-			</Grid>
-			<Separator Grid.Row="3" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
-			<StackPanel Orientation="Horizontal" 
-					    Grid.Row="4" 
-					    HorizontalAlignment="Center" 
-					    Margin="0,16,0,0">
-				<Button Name="ApplyButton"
-						Width="264" 
-						Height="55" 
-						Command="{Binding ApplyAndClose}"
-						Content="Apply" />
-				<Button Name="RefreshButton"
-						Width="264" 
-						Height="55" 
-						Margin="26,0,0,0" 
-						Command="{Binding RefreshSources}"
-						Content="Refresh" />
-				<Button Name="CancelButton"
-						Width="264" 
-						Height="55" 
-						Margin="26,0,0,0" 
-						Command="{Binding Cancel}" 
-						Content="Cancel" />
-			</StackPanel>
-        </Grid>
-    </Border>
+
+			<Button Canvas.Bottom="56"
+					Canvas.Left="56"
+					Name="CancelButton"
+					HorizontalContentAlignment="Stretch"
+					VerticalContentAlignment="Stretch"
+					VerticalAlignment="Center"
+					Classes="Menu"
+					Command="{Binding Cancel}">
+				<Grid HorizontalAlignment="Stretch"
+					  Width="296">
+					<Image Source="{DynamicResource MenuAvaloniaConfiguration_BackIcon}"
+						   Height="40"
+						   Width="34"
+						   Margin="{StaticResource Margin-Back-Icon}"
+						   HorizontalAlignment="Left"/>
+					<AccessText Text="Back"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"/>
+				</Grid>
+			</Button>
+			<Button Canvas.Bottom="56"
+					Canvas.Right="396"
+					Name="RefreshButton"
+					HorizontalContentAlignment="Stretch"
+					VerticalContentAlignment="Stretch"
+					VerticalAlignment="Center"
+					Classes="Menu"
+					Command="{Binding RefreshSources}">
+				<Grid HorizontalAlignment="Stretch"
+					  Width="296">
+					<AccessText Text="Refresh"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"/>
+				</Grid>
+			</Button>
+			<Button Canvas.Bottom="56"
+					Canvas.Right="56"
+					Name="ApplyButton"
+					HorizontalContentAlignment="Stretch"
+					VerticalContentAlignment="Stretch"
+					VerticalAlignment="Center"
+					Classes="Menu"
+					Command="{Binding ApplyAndClose}">
+				<Grid HorizontalAlignment="Stretch"
+					  Width="296">
+					<AccessText Text="Apply"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"/>
+				</Grid>
+			</Button>
+		</Canvas>
+	</Grid>
 </UserControl>

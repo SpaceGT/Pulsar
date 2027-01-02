@@ -9,9 +9,12 @@ internal partial class AddPluginScreen : ScreenView
 {
     private AddPluginScreenViewModel ViewModel => (AddPluginScreenViewModel)DataContext;
 
+    private readonly PluginCardPressTracker _pressTracker;
+
     public AddPluginScreen()
     {
         InitializeComponent();
+        _pressTracker = new PluginCardPressTracker(this);
     }
 
     // View-only behavior: jump back to the top of the list when the search text changes.

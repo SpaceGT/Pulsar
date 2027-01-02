@@ -10,7 +10,8 @@
 				   FontWeight="Normal"
 				   Foreground="White"
                    HorizontalAlignment="Center"/>
-        <ComboBox Name="VersionSelectorBox" 
+        <ComboBox Name="VersionSelectorBox"
+                  Classes="Bevelled" 
                   HorizontalAlignment="Stretch"
                   Height="60" 
                   Width="400"

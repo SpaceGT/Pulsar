@@ -1,60 +1,45 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Keen.VRage.UI.Shared.Controls.BeveledBorder;assembly=VRage.UI.Shared"
              xmlns:local="using:Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen"
              x:Class="Pulsar.Modern.Screens.SourcesScreen.SourceInfoScreen.SourceInfoScreen"
 			 x:DataType="local:SourceInfoScreenViewModel"
 			 x:CompileBindings="True">
-    <Border Background="rgba(37,47,53,0.627)"
-			BorderBrush="rgba(66,77,99,0.627)"
-			BorderThickness="1.5" 
-			Width="1076" 
-			Height="600">
-        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="30">
-			<Grid Grid.Row="0">
-				<TextBlock HorizontalAlignment="Center"
-					   FontSize="25"
-					   FontWeight="Normal"
-					   Foreground="White"
+	<ui:BeveledBorder Background="{StaticResource Border-Background}"
+					  BorderBrush="{StaticResource Decorative-Border-Brush}"
+					  BorderThickness="2"
+					  Bevel="5"
+					  Width="900"
+					  MinHeight="420"
+					  VerticalAlignment="Center">
+		<Grid RowDefinitions="Auto,*,Auto"
+			  Margin="{StaticResource Margin-Extra-Large}">
+			<TextBlock Grid.Row="0"
+					   Classes="DialogHeader"
+					   TextAlignment="Center"
 					   Text="Source Info"/>
-				<Button Name="CornerCancelButton"  
-						Width="40" 
-						Height="40" 
-						HorizontalAlignment="Right" 
-						HorizontalContentAlignment="Center" 
-						VerticalContentAlignment="Center"
-						FontSize="40"
-						Command="{Binding Cancel}">
-					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
-				</Button>
-			</Grid>
-			<Separator Grid.Row="1" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
-			<SelectableTextBlock Name="SourceInfoText" 
-						Margin="0,16,0,0" 
-						Background="rgba(41,54,62,0.784)"
-						Text="{Binding SourceInfoText}" 
-						TextWrapping="Wrap" 
-						FontSize="20" 
-						Foreground="White" 
-						LineSpacing="10"
-						Grid.Row="2"/>
-			<Separator Grid.Row="3" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
-			<StackPanel Orientation="Horizontal" 
-						Margin="0,16,0,0" 
-						HorizontalAlignment="Center" 
-						Grid.Row="4">
-				<Button Name="BackButton" 
-						Content="Back"
-						Width="264" 
-						Height="55" 
-						Command="{Binding Cancel}"/>
-				<Button Name="RemoveButton" 
-						Content="Remove"
-						Width="264" 
-						Height="55" 
-						Margin="26,0,0,0"  
-						Command="{Binding ConfirmRemoveSource}"/>
+			<SelectableTextBlock Name="SourceInfoText"
+								 Grid.Row="1"
+								 Classes="SubTitle"
+								 Foreground="White"
+								 Margin="{StaticResource Margin-Large}"
+								 Text="{Binding SourceInfoText}"
+								 TextWrapping="Wrap"
+								 LineSpacing="10"/>
+			<StackPanel Grid.Row="2"
+						Orientation="Horizontal"
+						HorizontalAlignment="Center"
+						Margin="0,16,0,0"
+						Spacing="{StaticResource Spacing-DialogLarge}">
+				<Button Name="BackButton"
+						Classes="Menu"
+						Width="210"
+						Command="{Binding Cancel}">Back</Button>
+				<Button Name="RemoveButton"
+						Classes="Menu"
+						Width="210"
+						Command="{Binding ConfirmRemoveSource}">Remove</Button>
 			</StackPanel>
 		</Grid>
-    </Border>
+	</ui:BeveledBorder>
 </UserControl>
-

@@ -3,95 +3,198 @@
              x:Class="Pulsar.Modern.Screens.PluginConfigurationScreen.PluginConfigurationScreen"
              xmlns:vm="using:Pulsar.Modern.Screens"
              xmlns:vm2="using:Pulsar.Modern.Screens.PluginConfigurationScreen"
+			 xmlns:ui="clr-namespace:Keen.VRage.UI.Shared.Controls.BeveledBorder;assembly=VRage.UI.Shared"
+			 xmlns:controls="clr-namespace:Keen.Game2.Client.UI.Library.Controls;assembly=Game2.Client"
              x:DataType="vm2:PluginConfigurationScreenViewModel"
              x:CompileBindings="True">
-    <Border Background="rgba(37,47,53,0.627)"
-			BorderBrush="rgba(66,77,99,0.627)"
-			BorderThickness="1.5" 
-			Width="850" 
-			Height="700">
-        <StackPanel Margin="30">
-			<Grid Grid.Row="0">
-				<TextBlock Name="TitleText" 
-						HorizontalAlignment="Center"
-						FontSize="25"
-						FontWeight="Normal"
-						Foreground="White"
-						Text="Configure a plugin"/>
-				<Button Name="CornerCancelButton"  
-						Width="40" 
-						Height="40" 
-						HorizontalAlignment="Right" 
-						HorizontalContentAlignment="Center" 
-						VerticalContentAlignment="Center"
-						FontSize="40"
-						Command="{Binding Cancel}">
-					<Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
-				</Button>
-			</Grid>
-			<Separator Grid.Row="1" Background="rgb(77,99,96)" Margin="0,16,0,0"/>
-            <Grid>
-			    <ScrollViewer Margin="0,16,0,16" 
-                              Height="535" 
-                              Background="rgba(41,54,62,0.627)"
-                              Grid.Row="3">
-				    <ItemsRepeater Name="PluginList" 
-                                    HorizontalAlignment="Stretch" 
-                                    ItemsSource="{Binding Plugins}"
-                                    Margin="0,0,0,16">
-                        <ItemsRepeater.Layout>
-                            <UniformGridLayout />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-					        <DataTemplate x:DataType="vm:PluginViewModel">
-                                <Border BorderThickness="1" 
-                                        Name="PluginItem" 
-                                        Margin="20,20,0,0" 
-                                        Width="365" 
-                                        Height="65" 
-                                        Background="rgba(60,76,82,0.784)"
-                                        PointerPressed="PluginItem_PointerPressed">
-                                    <Border.Styles>
-								        <Style Selector="Border:pointerover">
-	                                        <Setter Property="BorderBrush" 
-                                                    Value="White"/>	
-                                        </Style>
-                                    </Border.Styles>
-							        <Grid Margin="10">
-							            <StackPanel>
-									        <TextBlock Text="{Binding FriendlyName}" 
-							                        FontSize="16"
-							                        FontWeight="Normal"
-                                                    Foreground="White"
-                                                    HorizontalAlignment="Left"
-                                                    MaxWidth="250"/>
-                                            <TextBlock Text="{Binding Author}" 
-                                                        Margin="0,4,0,0"
-                                                        FontWeight="Normal"
-                                                        Foreground="White"
-                                                        HorizontalAlignment="Left"/>
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding SourceString}" 
-                                                        FontWeight="Normal"
-                                                        Foreground="White"
-                                                        HorizontalAlignment="Right"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </ScrollViewer>
-                <TextBlock Text="No plugins available to configure" 
-					   FontWeight="Normal"
-					   Foreground="White"
-					   HorizontalAlignment="Center"
+	<!-- Full-screen layout modelled on the native Workshop card grid. -->
+	<UserControl.Styles>
+		<Style Selector="Border.PluginCard:pointerover ui|BeveledBorder.ConfigCardPanel">
+			<Setter Property="Background" Value="{StaticResource World-ListboxItem-Background-Hover}"/>
+		</Style>
+		<Style Selector="Border.PluginCard:pointerover ui|BeveledBorder.ConfigCardBorder">
+			<Setter Property="BorderBrush" Value="{StaticResource Button-Stroke-Focus}"/>
+		</Style>
+		<Style Selector="ui|BeveledBorder.ConfigCardBorder:pressed">
+			<Setter Property="Background" Value="{StaticResource World-ListboxItem-Background-Active}"/>
+			<Setter Property="BorderBrush" Value="{StaticResource Button-Stroke-Active}"/>
+		</Style>
+		<Style Selector="ui|BeveledBorder.ConfigCardBorder:pressed TextBlock">
+			<Setter Property="Foreground" Value="{StaticResource ListboxItem-Text-Active}"/>
+		</Style>
+	</UserControl.Styles>
+	<Grid ColumnDefinitions="*,1920,*"
+		  RowDefinitions="*,1080,*">
+		<controls:ScreenBackground Grid.Row="0"
+								   Grid.Column="0"
+								   Grid.RowSpan="3"
+								   Grid.ColumnSpan="3"/>
+		<Canvas Grid.Row="1"
+				Grid.Column="1">
+			<Image Stretch="UniformToFill"
+				   Width="2233"
+				   Height="243"
+				   Canvas.Left="-80"
+				   Canvas.Top="-22"
+				   Source="{DynamicResource MenuAvaloniaConfiguration_ScreenOrnament}"/>
+			<Image Stretch="UniformToFill"
+				   Width="350"
+				   Height="66"
+				   Canvas.Left="-10"
+				   Canvas.Bottom="25"
+				   Source="{DynamicResource MenuAvaloniaConfiguration_TabOrnamentB}"/>
+			<Rectangle Canvas.Top="90"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush-Light}"/>
+			<Rectangle Canvas.Top="110"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush-Lightest}"/>
+			<Rectangle Canvas.Top="130"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush}"/>
+			<Rectangle Canvas.Left="-1"
+					   Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="30"
+					   Height="900"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Left}"/>
+			<Rectangle Canvas.Right="-1"
+					   Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="30"
+					   Height="900"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Right}"/>
+			<Rectangle Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="1920"
+					   Height="30"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Top}"/>
+			<Rectangle Canvas.Bottom="90"
+					   Opacity="0.25"
+					   Width="1920"
+					   Height="30"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Bottom}"/>
+			<Rectangle Canvas.Bottom="90"
+					   Height="2"
+					   Width="1920"
+					   Fill="{StaticResource Decoration-Brush-Lightest}"/>
+			<Rectangle Canvas.Bottom="80"
+					   Height="2"
+					   Width="1920"
+					   Fill="{StaticResource Decoration-Brush}"/>
+			<Path Canvas.Bottom="0"
+				  Stroke="{StaticResource Decoration-Brush-Lightest}"
+				  Data="{StaticResource LineOrnamentTopLeftBottomRight}"
+				  StrokeThickness="1"/>
+			<Path Canvas.Bottom="0"
+				  Canvas.Left="10"
+				  Stroke="{StaticResource Decoration-Brush-Lightest}"
+				  Data="{StaticResource LineOrnamentTopLeftBottomRight}"
+				  StrokeThickness="1"/>
+			<TextBlock Name="TitleText"
+					   Classes="Header"
+					   Canvas.Top="10"
+					   Canvas.Left="80"
+					   HorizontalAlignment="Left"
 					   VerticalAlignment="Center"
-					   TextAlignment="Center"
-                       FontSize="30"
-					   IsVisible="{Binding NoPlugins}"/>
-            </Grid>
-			<Separator Background="rgb(77,99,96)" Margin="0,8,0,0"/>
-		</StackPanel>
-    </Border>
-</UserControl>
+					   Text="Configure a plugin"/>
 
+			<Grid Canvas.Left="75"
+				  Canvas.Top="150"
+				  Width="1770"
+				  Height="800">
+				<ui:BeveledBorder Classes="PrimaryPanel"
+								  ClampDirection="None"/>
+				<ui:BeveledBorder Classes="PrimaryBorder"
+								  ClampDirection="None">
+					<Grid>
+						<ScrollViewer Margin="8"
+									  VerticalScrollBarVisibility="Auto">
+							<ItemsRepeater Name="PluginList"
+										   HorizontalAlignment="Left"
+										   ItemsSource="{Binding Plugins}"
+										   Margin="0,0,0,12">
+								<ItemsRepeater.Layout>
+									<UniformGridLayout />
+								</ItemsRepeater.Layout>
+								<ItemsRepeater.ItemTemplate>
+									<DataTemplate x:DataType="vm:PluginViewModel">
+										<Border BorderThickness="1"
+												Name="PluginItem"
+												Classes="PluginCard"
+												Margin="12,12,0,0"
+												Width="420"
+												Height="120"
+												Background="Transparent"
+												BorderBrush="Transparent"
+												PointerPressed="PluginItem_PointerPressed">
+											<Grid>
+												<ui:BeveledBorder Classes="PrimaryPanel ConfigCardPanel"
+															  ClampDirection="None"/>
+												<ui:BeveledBorder Classes="PrimaryBorder ConfigCardBorder"
+															  ClampDirection="None">
+													<Grid Margin="16">
+														<StackPanel VerticalAlignment="Center"
+																	Margin="0,0,140,0">
+															<TextBlock Text="{Binding FriendlyName}"
+																	   Classes="SubTitle Bright"
+																	   FontWeight="Normal"
+																	   TextTrimming="CharacterEllipsis"
+																	   HorizontalAlignment="Left"/>
+															<TextBlock Text="{Binding Author}"
+																	   Classes="Bright"
+																	   Margin="0,4,0,0"
+																	   FontWeight="Normal"
+																	   HorizontalAlignment="Left"/>
+														</StackPanel>
+														<TextBlock Text="{Binding SourceString}"
+																   Classes="Bright"
+																   FontWeight="Normal"
+																   VerticalAlignment="Bottom"
+																   HorizontalAlignment="Right"/>
+													</Grid>
+												</ui:BeveledBorder>
+											</Grid>
+										</Border>
+									</DataTemplate>
+								</ItemsRepeater.ItemTemplate>
+							</ItemsRepeater>
+						</ScrollViewer>
+						<TextBlock Text="No plugins available to configure"
+								   Classes="SubTitle"
+								   Foreground="{StaticResource HighContrast}"
+								   FontWeight="Normal"
+								   HorizontalAlignment="Center"
+								   VerticalAlignment="Center"
+								   TextAlignment="Center"
+								   IsVisible="{Binding NoPlugins}"/>
+					</Grid>
+				</ui:BeveledBorder>
+			</Grid>
+
+			<Button Canvas.Bottom="56"
+					Canvas.Left="56"
+					Name="CornerCancelButton"
+					HorizontalContentAlignment="Stretch"
+					VerticalContentAlignment="Stretch"
+					VerticalAlignment="Center"
+					Classes="Menu"
+					Command="{Binding Cancel}">
+				<Grid HorizontalAlignment="Stretch"
+					  Width="296">
+					<Image Source="{DynamicResource MenuAvaloniaConfiguration_BackIcon}"
+						   Height="40"
+						   Width="34"
+						   Margin="{StaticResource Margin-Back-Icon}"
+						   HorizontalAlignment="Left"/>
+					<AccessText Text="Back"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"/>
+				</Grid>
+			</Button>
+		</Canvas>
+	</Grid>
+</UserControl>

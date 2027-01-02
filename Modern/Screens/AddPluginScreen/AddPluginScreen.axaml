@@ -3,182 +3,266 @@
              x:Class="Pulsar.Modern.Screens.AddPluginScreen.AddPluginScreen"
              xmlns:vm="using:Pulsar.Modern.Screens.AddPluginScreen"
              xmlns:vm2="using:Pulsar.Modern.Screens"
+			 xmlns:ui="clr-namespace:Keen.VRage.UI.Shared.Controls.BeveledBorder;assembly=VRage.UI.Shared"
+			 xmlns:controls="clr-namespace:Keen.Game2.Client.UI.Library.Controls;assembly=Game2.Client"
              x:DataType="vm:AddPluginScreenViewModel"
              x:CompileBindings="True">
-    <Border Background="rgba(37,47,53,0.627)"
-			BorderBrush="rgba(66,77,99,0.627)"
-			BorderThickness="1.5" 
-			Width="1152" 
-			Height="972">
-        <Grid Margin="30">
-            <Grid.RowDefinitions>
-				<RowDefinition Height="Auto"/>
-				<RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-				<RowDefinition Height="Auto"/>
-			</Grid.RowDefinitions>
-            <Grid Grid.Row="0">
-				<TextBlock Name="TitleText"
-                        HorizontalAlignment="Center"
-                        FontSize="25"
-						FontWeight="Normal"
-						Foreground="White"
-                        Text="{Binding Title}"/>
-                <Button Name="CancelButton"
-						Width="40" 
-						Height="40" 
-						HorizontalAlignment="Right" 
-						HorizontalContentAlignment="Center" 
-						VerticalContentAlignment="Center"
-						FontSize="40"
-						Command="{Binding Cancel}">
-				    <Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
-				</Button>
-            </Grid>
-            <Separator Grid.Row="1" 
-                       Background="rgb(77,99,96)" 
-                       Margin="0,16,0,0"/>
-            <Grid Grid.Row="2" Margin="0,16,0,0">
-                <Grid.ColumnDefinitions>
-					<ColumnDefinition Width="Auto"/>
-					<ColumnDefinition Width="*"/>
-				</Grid.ColumnDefinitions>
-				<TextBox Name="SearchBox" 
-                            Grid.Column="0" 
-                            HorizontalAlignment="Stretch" 
-                            Margin="0,0,16,0" 
-                            Watermark="Search" 
-                            Text="{Binding SearchText, Mode=TwoWay}" 
-                            TextChanged="SearchBox_TextChanged"
-                            Width="900">
-                    <TextBox.InnerRightContent>
-						<Button Name="SearchClearButton" 
-                                MaxHeight="15" 
-                                MaxWidth="15" 
-                                IsVisible="{Binding HasSearchText}" 
-                                Command="{Binding ClearSearch}">
-                            <Image Source="{DynamicResource IconsConfiguration_CrossIcon}"/>
-                        </Button>
-                    </TextBox.InnerRightContent>
-                </TextBox>
-                <ComboBox Name="SortButton" 
-                          Grid.Column="1" 
-                          HorizontalAlignment="Stretch" 
-                          Height="55" 
-                          ItemsSource="{Binding SortMethods}" SelectedItem="{Binding SelectedSortMethod, Mode=TwoWay}" 
-                          PlaceholderText="Sort By"/>
-            </Grid>
-            <ScrollViewer Name="PluginScrollViewer"
-                          Margin="0,16,0,16"
-                          Height="765" 
-                          Background="rgba(41,54,62,0.627)"
-                          Grid.Row="3">
-				<ItemsRepeater Name="PluginList" 
-                                HorizontalAlignment="Stretch" 
-                                ItemsSource="{Binding Plugins}"
-                                Margin="0,0,0,16">
-                    <ItemsRepeater.Layout>
-                        <UniformGridLayout />
-                    </ItemsRepeater.Layout>
-                    <ItemsRepeater.ItemTemplate>
-					    <DataTemplate x:DataType="vm2:PluginViewModel">
-                            <Border BorderThickness="1" 
-                                    Name="PluginItem" 
-                                    Margin="20,20,0,0" 
-                                    Width="505" 
-                                    Height="241" 
-                                    Classes.Unavailable="{Binding !IsSupportedEnvironment}"
-                                    PointerPressed="PluginItem_PointerPressed">
-                                <Border.Styles>
-                                    <Style Selector="Border#PluginItem">
-                                        <Setter Property="Background" Value="rgba(60,76,82,0.784)"/>
-                                    </Style>
-                                    <Style Selector="Border.Unavailable">
-                                        <Setter Property="Background" Value="rgba(33,42,46,0.706)"/>
-                                    </Style>
-								    <Style Selector="Border:pointerover">
-	                                    <Setter Property="BorderBrush" 
-                                                Value="White"/>	
-                                    </Style>
-                                </Border.Styles>
-							    <Grid Margin="20">
-							        <Grid.RowDefinitions>
-				                        <RowDefinition Height="*"/>
-				                        <RowDefinition Height="Auto"/>
-			                        </Grid.RowDefinitions>
-                                    <Grid Grid.Row="0">
-                                        <StackPanel Opacity="{Binding CardOpacity}">
-									        <TextBlock Text="{Binding FriendlyName}" 
-							                        FontSize="23"
-							                        FontWeight="Normal"
-                                                    Foreground="White"
-                                                    HorizontalAlignment="Left"
-                                                    MaxWidth="420"/>
-                                            <TextBlock Text="{Binding Author}" 
-                                                       Margin="0,4,0,0" FontSize="19" 
-                                                       FontWeight="Normal"
-                                                       Foreground="White"
-                                                       HorizontalAlignment="Left"/>
-                                            <TextBlock Text="{Binding ShortDescription}" 
-                                                       Margin="0,4,0,0"
-                                                       TextWrapping="Wrap" 
-                                                       MaxHeight="90" 
-                                                       FontWeight="Normal"
-                                                       Foreground="White"
-                                                       HorizontalAlignment="Left"/>
-                                        </StackPanel>
-                                        <CheckBox Name="PluginEnabledCheckbox" 
-                                                  Grid.Column="1" 
-                                                  VerticalAlignment="Top" 
-                                                  HorizontalAlignment="Right" 
-                                                  IsEnabled="{Binding CanToggle}"
-                                                  IsChecked="{Binding DraftEnabled}"/>
-                                    </Grid>
-                                    <Grid Grid.Row="1">
-                                        <StackPanel VerticalAlignment="Bottom">
-                                            <TextBlock Name="UsersText" 
-                                                       IsVisible="{Binding ShowStatElements}" 
-                                                       Text="{Binding Players, StringFormat='\{0\} users'}"
-                                                       FontWeight="Normal"
-                                                       Foreground="White"/>
-                                            <TextBlock Text="{Binding SourceString}" 
-                                                       Opacity="{Binding CardOpacity}"
-                                                       FontWeight="Normal"
-                                                       Foreground="White"/>
-                                        </StackPanel>
-                                        <StackPanel IsVisible="{Binding ShowStatElements}" 
-                                                    Orientation="Horizontal" 
-                                                    VerticalAlignment="Bottom" 
-                                                    HorizontalAlignment="Right">
-										    <Image Source="{DynamicResource BlueprintAvaloniaConfiguration_UpvoteIcon}" 
-                                                   MaxHeight="32"/>
-                                            <TextBlock Name="UpvotesText" 
-                                                       Text="{Binding Upvotes}" 
-                                                       VerticalAlignment="Center" 
-									                   HorizontalAlignment="Center" 
-									                   FontWeight="Normal" 
-									                   Foreground="White"
-									                   Margin="5,0,5,0" 
-									                   MinWidth="20"/>
-                                            <Image Source="{DynamicResource BlueprintAvaloniaConfiguration_DownvoteIcon}" 
-                                                   MaxHeight="32"/>
-                                            <TextBlock Name="DownvotesText" 
-                                                       Text="{Binding Downvotes}" 
-                                                       VerticalAlignment="Center" 
-									                   HorizontalAlignment="Center" 
-									                   FontWeight="Normal" 
-									                   Foreground="White"
-									                   Margin="5,0,5,0" 
-									                   MinWidth="20"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsRepeater.ItemTemplate>
-                </ItemsRepeater>
-            </ScrollViewer>
-        </Grid>
-    </Border>
-</UserControl>
+	<!-- Full-screen layout modelled on the native Workshop screen. -->
+	<UserControl.Styles>
+		<Style Selector="Border.PluginCard:pointerover ui|BeveledBorder.ConfigCardPanel">
+			<Setter Property="Background" Value="{StaticResource World-ListboxItem-Background-Hover}"/>
+		</Style>
+		<Style Selector="Border.PluginCard:pointerover ui|BeveledBorder.ConfigCardBorder">
+			<Setter Property="BorderBrush" Value="{StaticResource Button-Stroke-Focus}"/>
+		</Style>
+		<Style Selector="ui|BeveledBorder.ConfigCardBorder:pressed">
+			<Setter Property="Background" Value="{StaticResource World-ListboxItem-Background-Active}"/>
+			<Setter Property="BorderBrush" Value="{StaticResource Button-Stroke-Active}"/>
+		</Style>
+		<Style Selector="ui|BeveledBorder.ConfigCardBorder:pressed TextBlock">
+			<Setter Property="Foreground" Value="{StaticResource ListboxItem-Text-Active}"/>
+		</Style>
+	</UserControl.Styles>
+	<Grid ColumnDefinitions="*,1920,*"
+		  RowDefinitions="*,1080,*">
+		<controls:ScreenBackground Grid.Row="0"
+								   Grid.Column="0"
+								   Grid.RowSpan="3"
+								   Grid.ColumnSpan="3"/>
+		<Canvas Grid.Row="1"
+				Grid.Column="1">
+			<Image Stretch="UniformToFill"
+				   Width="2233"
+				   Height="243"
+				   Canvas.Left="-80"
+				   Canvas.Top="-22"
+				   Source="{DynamicResource MenuAvaloniaConfiguration_ScreenOrnament}"/>
+			<Image Stretch="UniformToFill"
+				   Width="350"
+				   Height="66"
+				   Canvas.Left="-10"
+				   Canvas.Bottom="25"
+				   Source="{DynamicResource MenuAvaloniaConfiguration_TabOrnamentB}"/>
+			<Rectangle Canvas.Top="90"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush-Light}"/>
+			<Rectangle Canvas.Top="110"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush-Lightest}"/>
+			<Rectangle Canvas.Top="130"
+					   Width="1920"
+					   Height="2"
+					   Fill="{StaticResource Decoration-Brush}"/>
+			<Rectangle Canvas.Left="-1"
+					   Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="30"
+					   Height="900"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Left}"/>
+			<Rectangle Canvas.Right="-1"
+					   Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="30"
+					   Height="900"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Right}"/>
+			<Rectangle Canvas.Top="90"
+					   Opacity="0.25"
+					   Width="1920"
+					   Height="30"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Top}"/>
+			<Rectangle Canvas.Bottom="90"
+					   Opacity="0.25"
+					   Width="1920"
+					   Height="30"
+					   Fill="{StaticResource Backlight-Bleeding-Brush-Bottom}"/>
+			<Rectangle Canvas.Bottom="90"
+					   Height="2"
+					   Width="1920"
+					   Fill="{StaticResource Decoration-Brush-Lightest}"/>
+			<Rectangle Canvas.Bottom="80"
+					   Height="2"
+					   Width="1920"
+					   Fill="{StaticResource Decoration-Brush}"/>
+			<Path Canvas.Bottom="0"
+				  Stroke="{StaticResource Decoration-Brush-Lightest}"
+				  Data="{StaticResource LineOrnamentTopLeftBottomRight}"
+				  StrokeThickness="1"/>
+			<Path Canvas.Bottom="0"
+				  Canvas.Left="10"
+				  Stroke="{StaticResource Decoration-Brush-Lightest}"
+				  Data="{StaticResource LineOrnamentTopLeftBottomRight}"
+				  StrokeThickness="1"/>
+			<TextBlock Name="TitleText"
+					   Classes="Header"
+					   Canvas.Top="10"
+					   Canvas.Left="80"
+					   HorizontalAlignment="Left"
+					   VerticalAlignment="Center"
+					   Text="{Binding Title}"/>
 
+			<Grid Canvas.Left="75"
+				  Canvas.Top="150"
+				  Width="1770"
+				  Height="800"
+				  RowDefinitions="Auto,*">
+				<Grid Grid.Row="0"
+					  ColumnDefinitions="Auto,Auto,*"
+					  Margin="0,0,0,12">
+					<TextBox Name="SearchBox"
+							 Grid.Column="0"
+							 Classes="SearchBox"
+							 Width="650"
+							 Watermark="Search"
+							 Text="{Binding SearchText, Mode=TwoWay}"
+							 TextChanged="SearchBox_TextChanged"/>
+					<ComboBox Name="SortButton"
+							  Grid.Column="1"
+							  Classes="Bevelled"
+							  Width="320"
+							  Margin="16,0,0,0"
+							  VerticalAlignment="Center"
+							  ItemsSource="{Binding SortMethods}"
+							  SelectedItem="{Binding SelectedSortMethod, Mode=TwoWay}"
+							  PlaceholderText="Sort By"/>
+				</Grid>
+				<Grid Grid.Row="1">
+					<ui:BeveledBorder Classes="PrimaryPanel"
+									  ClampDirection="None"/>
+					<ui:BeveledBorder Classes="PrimaryBorder"
+									  ClampDirection="None">
+						<ScrollViewer Name="PluginScrollViewer"
+									  Margin="8"
+									  VerticalScrollBarVisibility="Auto">
+							<ItemsRepeater Name="PluginList"
+										   HorizontalAlignment="Left"
+										   ItemsSource="{Binding Plugins}"
+										   Margin="0,0,0,12">
+								<ItemsRepeater.Layout>
+									<UniformGridLayout />
+								</ItemsRepeater.Layout>
+								<ItemsRepeater.ItemTemplate>
+									<DataTemplate x:DataType="vm2:PluginViewModel">
+							<Border BorderThickness="1"
+									Name="PluginItem"
+									Classes="PluginCard"
+									Margin="12,12,0,0"
+									Width="420"
+									Height="230"
+									Background="Transparent"
+									BorderBrush="Transparent"
+									Classes.Unavailable="{Binding !IsSupportedEnvironment}"
+									PointerPressed="PluginItem_PointerPressed">
+								<Border.Styles>
+									<Style Selector="Border.Unavailable">
+										<Setter Property="Opacity" Value="0.55"/>
+									</Style>
+								</Border.Styles>
+								<Grid>
+									<ui:BeveledBorder Classes="PrimaryPanel ConfigCardPanel"
+														  ClampDirection="None"/>
+									<ui:BeveledBorder Classes="PrimaryBorder ConfigCardBorder"
+														  ClampDirection="None">
+										<Grid RowDefinitions="*,Auto"
+											  Margin="16">
+											<Grid Grid.Row="0">
+												<StackPanel Opacity="{Binding CardOpacity}"
+															Margin="0,0,48,0">
+													<TextBlock Text="{Binding FriendlyName}"
+															   Classes="SubTitle Bright"
+															   FontWeight="Normal"
+															   TextTrimming="CharacterEllipsis"
+															   HorizontalAlignment="Left"/>
+													<TextBlock Text="{Binding Author}"
+															   Classes="Bright"
+															   Margin="0,4,0,0"
+															   FontWeight="Normal"
+															   HorizontalAlignment="Left"/>
+													<TextBlock Text="{Binding ShortDescription}"
+															   Classes="Bright"
+															   Margin="0,4,0,0"
+															   TextWrapping="Wrap"
+															   MaxHeight="72"
+															   FontWeight="Normal"
+															   HorizontalAlignment="Left"/>
+												</StackPanel>
+												<CheckBox Name="PluginEnabledCheckbox"
+														  VerticalAlignment="Top"
+														  HorizontalAlignment="Right"
+														  IsEnabled="{Binding CanToggle}"
+														  IsChecked="{Binding DraftEnabled}"/>
+											</Grid>
+											<Grid Grid.Row="1">
+												<StackPanel VerticalAlignment="Bottom">
+													<TextBlock Name="UsersText"
+															   IsVisible="{Binding ShowStatElements}"
+															   Classes="Bright"
+															   Text="{Binding Players, StringFormat='\{0\} users'}"
+															   FontWeight="Normal"/>
+													<TextBlock Text="{Binding SourceString}"
+															   Opacity="{Binding CardOpacity}"
+															   Classes="Bright"
+															   FontWeight="Normal"/>
+												</StackPanel>
+												<StackPanel IsVisible="{Binding ShowStatElements}"
+															Orientation="Horizontal"
+															VerticalAlignment="Bottom"
+															HorizontalAlignment="Right">
+													<Image Source="{DynamicResource BlueprintAvaloniaConfiguration_UpvoteIcon}"
+														   Width="24"
+														   Height="24"/>
+													<TextBlock Name="UpvotesText"
+															   Text="{Binding Upvotes}"
+															   VerticalAlignment="Center"
+															   Classes="Bright"
+															   FontWeight="Normal"
+															   Margin="5,0,12,0"
+															   MinWidth="20"/>
+													<Image Source="{DynamicResource BlueprintAvaloniaConfiguration_DownvoteIcon}"
+														   Width="24"
+														   Height="24"/>
+													<TextBlock Name="DownvotesText"
+															   Text="{Binding Downvotes}"
+															   VerticalAlignment="Center"
+															   Classes="Bright"
+															   FontWeight="Normal"
+															   Margin="5,0,5,0"
+															   MinWidth="20"/>
+												</StackPanel>
+											</Grid>
+										</Grid>
+									</ui:BeveledBorder>
+								</Grid>
+							</Border>
+									</DataTemplate>
+								</ItemsRepeater.ItemTemplate>
+							</ItemsRepeater>
+						</ScrollViewer>
+					</ui:BeveledBorder>
+				</Grid>
+			</Grid>
+
+			<Button Canvas.Bottom="56"
+					Canvas.Left="56"
+					Name="CancelButton"
+					HorizontalContentAlignment="Stretch"
+					VerticalContentAlignment="Stretch"
+					VerticalAlignment="Center"
+					Classes="Menu"
+					Command="{Binding Cancel}">
+				<Grid HorizontalAlignment="Stretch"
+					  Width="296">
+					<Image Source="{DynamicResource MenuAvaloniaConfiguration_BackIcon}"
+						   Height="40"
+						   Width="34"
+						   Margin="{StaticResource Margin-Back-Icon}"
+						   HorizontalAlignment="Left"/>
+					<AccessText Text="Back"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"/>
+				</Grid>
+			</Button>
+		</Canvas>
+	</Grid>
+</UserControl>

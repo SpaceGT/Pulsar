@@ -58,6 +58,7 @@ internal partial class AddSourceScreen : ScreenView
         Button browse = new()
         {
             Content = "Browse",
+            Classes = { "Menu" },
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch,
             Margin = new Thickness(8, 8, 0, 0),
         };
@@ -111,6 +112,8 @@ internal partial class AddSourceScreen : ScreenView
         TextBox inputBox = new()
         {
             Text = defaultText,
+            Classes = { "TextInput" },
+
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             Margin = new Thickness(0, 8, 0, 0),
             MinHeight = 55.5,
